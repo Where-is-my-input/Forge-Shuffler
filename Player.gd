@@ -23,9 +23,9 @@ var PlayerHand = []
 @onready var pause_menu: CanvasLayer = $PauseMenu
 
 
-@onready var CentreCardOval = Vector2(get_viewport().size.x, get_viewport().size.y) * Vector2(0.5, 1)
-@onready var Hor_rad = get_viewport().size.x * 0.65
-@onready var Ver_rad = get_viewport().size.y * 0.4
+@onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
+@onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
+@onready var Ver_rad: float = get_viewport_rect().size.y * 0.4
 var angle = deg_to_rad(90) - 0.3
 var OvalAngleVector = Vector2()
 
