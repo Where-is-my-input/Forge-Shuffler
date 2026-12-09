@@ -1,13 +1,10 @@
 extends TextureButton
-@onready var player = $"../.."
-@onready var deck = $".."
+
+@onready var player: Player = $"../.."
+@onready var deck: Deck = $".."
 
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	pass # Replace with function body.
-
-func _gui_input(event):
+func _gui_input(_event: InputEvent) -> void:
 	if Input.is_action_just_released("action"):
 		if deck.getDeckSize() > 0 && !player.viewingCards:
 			player.viewCards(deck.getCards())

@@ -1,23 +1,25 @@
+class_name Cemetery
 extends Node2D
+## The discard pile's card nodes, in the BattleModel's discard pile order.
 
-@onready var text_edit = $TextEdit
-@onready var cemetery_cards = $CemeteryCards
-
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	pass # Replace with function body.
+@onready var text_edit: Label = $TextEdit
+@onready var cemetery_cards: Node = $CemeteryCards
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
+func _process(_delta: float) -> void:
 	# TODO optimize
 	text_edit.text = str(getCemeterySize())
 
-func getCemeterySize():
+
+func getCemeterySize() -> int:
 	return cemetery_cards.get_child_count()
 
-func getCards():
-	return cemetery_cards.get_children()
 
-func addCard(card):
+func getCards() -> Array[Card]:
+	var nodes: Array[Card] = []
+	nodes.assign(cemetery_cards.get_children())
+	return nodes
+
+
+func addCard(card: Card) -> void:
 	cemetery_cards.add_child(card)

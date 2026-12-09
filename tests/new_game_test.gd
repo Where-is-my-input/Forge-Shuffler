@@ -37,7 +37,8 @@ func after_each() -> void:
 	Global.ores = _original_ores
 	Global.regenerateOres = _original_regenerate
 	Global.buffLvlOres = _original_buff
-	Global.deck = _original_deck
+	# A typed Global.deck refuses the freed deck of an earlier test.
+	Global.deck = _original_deck if is_instance_valid(_original_deck) else null
 	Engine.time_scale = _original_time_scale
 	OS.remove_logger(_errors)
 	var errors: PackedStringArray = _errors.take()
@@ -81,7 +82,7 @@ func test_restart_after_game_over_keeps_stocks_and_deck() -> void:
 	var cards: Array[Node] = player.get_node("Deck/DeckCards").get_children()
 	check_eq(cards.size(), 15, "game over gathers the existing deck")
 	# An upgrade must survive too, not just the number of cards.
-	cards[0].set("atk", 42)
+	(cards[0] as Card).data.power = 42
 	battle.call("_on_btn_restart_pressed")
 	await settle()
 	check_eq(Global.ores, 17, "Restart keeps ore")
@@ -89,7 +90,7 @@ func test_restart_after_game_over_keeps_stocks_and_deck() -> void:
 	check_eq(Global.buffLvlOres, 4, "Restart keeps buff ore")
 	check_eq(Global.deck, deck, "Restart keeps the same deck")
 	check_eq(deck.get_node("DeckCards").get_children(), cards, "Restart keeps every card")
-	check_eq(cards[0].get("atk"), 42, "Restart keeps card upgrades")
+	check_eq((cards[0] as Card).data.power, 42, "Restart keeps card upgrades")
 	check((battle.get_node("GameScene") as CanvasItem).visible, "Restart returns to battle")
 
 

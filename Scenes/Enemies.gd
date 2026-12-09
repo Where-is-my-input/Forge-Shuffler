@@ -1,32 +1,41 @@
+class_name Enemies
 extends Node
+## Holds the current enemy's node.
 
-const EnemyBase = preload("res://Scenes/enemy.tscn")
-@onready var main = $"../.."
+const EnemyBase: PackedScene = preload("res://Scenes/enemy.tscn")
+
+@onready var main: BattleScene = $"../.."
 
 
-func getHit(value, damageType = 0):
-	get_child(0).getHit(value, damageType)
+func current() -> Enemy:
+	return get_child(0) as Enemy
 
-func newEnemy():
-	var generateNewEnemy = EnemyBase.instantiate()
+
+## A card hit the enemy (BattleRules.preview_card's keys).
+func showHit(played: Dictionary) -> void:
+	current().showHit(played)
+
+
+## Rolls the floor's enemy (BattleModel.new_enemy) and shows it.
+func newEnemy() -> void:
+	var generateNewEnemy: Enemy = EnemyBase.instantiate() as Enemy
 	self.add_child(generateNewEnemy)
-	generateNewEnemy.generate(randi_range(main.floor / 2, main.floor), main.floor)
+	generateNewEnemy.setup(main.battle.new_enemy())
 
-func playTurn():
-	get_child(0).playTurn()
 
-func restart():
+func playTurn() -> void:
+	current().playTurn()
+
+
+func restart() -> void:
 	get_child(0).queue_free()
 	newEnemy()
 
-func getType():
-	return get_child(0).getType()
 
-func getTypeVariation():
-	return get_child(0).getTypeVariation()
+## A Heal card fed the enemy (BattleRules.preview_card's keys).
+func showHeal(played: Dictionary) -> void:
+	current().showHeal(played)
 
-func heal(value):
-	get_child(0).heal(value)
 
-func die():
+func die() -> void:
 	get_child(0).queue_free()

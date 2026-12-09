@@ -1,22 +1,28 @@
+class_name PlayerSfx
 extends Node
 
-@onready var sfx_get_block = $sfxGetBlock
-@onready var sfx_heal = $sfxHeal
-@onready var sfx_break_block = $sfxBreakBlock
-@onready var sfx_get_hit = $sfxGetHit
-@onready var sfx_miss = $sfxMiss
+@onready var sfx_get_block: AudioStreamPlayer2D = $sfxGetBlock
+@onready var sfx_heal: AudioStreamPlayer2D = $sfxHeal
+@onready var sfx_break_block: AudioStreamPlayer2D = $sfxBreakBlock
+@onready var sfx_get_hit: AudioStreamPlayer2D = $sfxGetHit
+@onready var sfx_miss: AudioStreamPlayer2D = $sfxMiss
 
-func playGetBlock():
+
+func playGetBlock() -> void:
 	sfx_get_block.play()
 
-func playHeal():
+
+func playHeal() -> void:
 	sfx_heal.play()
 
-func playBreakBlock():
+
+func playBreakBlock() -> void:
 	sfx_break_block.play()
 
-func playGetHit():
+
+func playGetHit() -> void:
 	sfx_get_hit.play()
 
-func playMiss():
+
+func playMiss() -> void:
 	sfx_miss.play()

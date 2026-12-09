@@ -1,147 +1,143 @@
+class_name Enemy
 extends Node2D
+## The enemy's node: shows its EnemyData (art, attack, HP) and plays back what
+## the cards do to it.
 
-const FADE_OUT_COLOR = Color(0,0,0,1)
-const FADE_IN_COLOR = Color(0,0,0,0)
+const FADE_OUT_COLOR: Color = Color(0,0,0,1)
+const FADE_IN_COLOR: Color = Color(0,0,0,0)
 
-@onready var hp = $HP
-@onready var enemies = $".."
-@onready var text_edit = $TextEdit
-@onready var sprite_2d = $Sprite2D
-@onready var hp_label = $HP/hpLabel
-@onready var animation_player = $AnimationPlayer
-@onready var damaged = $AnimationPlayer/damaged
-@onready var lbl_damage_taken = $lblDamageTaken
-@onready var timer_damage_taken = $lblDamageTaken/timerDamageTaken
-@onready var timer_fadeout = $timerFadeout
-@onready var lbl_heal = $lblHeal
-@onready var timer_flash = $timerFlash
-@onready var sfx = $sfx
+@onready var hp: ProgressBar = $HP
+@onready var enemies: Enemies = $".."
+@onready var text_edit: Label = $TextEdit
+@onready var sprite_2d: AnimatedSprite2D = $Sprite2D
+@onready var hp_label: Label = $HP/hpLabel
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
+@onready var lbl_damage_taken: Label = $lblDamageTaken
+@onready var timer_damage_taken: Timer = $lblDamageTaken/timerDamageTaken
+@onready var timer_fadeout: Timer = $timerFadeout
+@onready var lbl_heal: Label = $lblHeal
+@onready var timer_flash: Timer = $timerFlash
+@onready var sfx: EnemySfx = $sfx
 
-var maxHP = 10
-var currentHP = maxHP
+## The enemy this node shows (BattleModel.enemy, from setup()).
+var data: EnemyData = EnemyData.new()
 
-var atk = 1
-var type = 0
-var typeVariation = 0
+var flashing: int = 0
 
-var flashing = 0
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
+func _ready() -> void:
 	#hp.max_value = maxHP
 	lbl_heal.visible = false
 	damaged.visible = false
 	lbl_damage_taken.visible = false
 	updateHud()
 
-func getHit(value, damageType = 0):
+
+## A card hit it (BattleRules.preview_card's keys): flash, "-N", the sword
+## sound, and its death if that killed it.
+func showHit(played: Dictionary) -> void:
 	timer_flash.start(0.1)
 	flashing = 6
 	animation_player.play("getHit")
 	damaged.visible = true
-	if damageType == 1 && type == 1:
-		match typeVariation:
-			0: value = value *1.5
-			1: value = value *2
-			2: value = value *2.5
-	currentHP -= floor(value)
-	lbl_damage_taken.text = str("-",floor(value))
+	lbl_damage_taken.text = str("-", played["enemy_damage"])
 	lbl_damage_taken.visible = true
 	timer_damage_taken.start(10)
 	updateHud()
 	sfx.playGetHit()
-	if currentHP <= 0:
-		currentHP = 0
-		updateHud()
+	if played["enemy_dies"]:
 		die()
 
-func updateHud():
-	text_edit.text = str(atk)
-	hp.max_value = maxHP
-	hp.value = currentHP
-	hp_label.text = str(currentHP, "/", maxHP)
 
-func die():
+func updateHud() -> void:
+	text_edit.text = str(data.attack)
+	hp.max_value = data.max_hp
+	hp.value = data.hp
+	hp_label.text = str(data.hp, "/", data.max_hp)
+
+
+func die() -> void:
 	#enemies.newEnemy()
 	Global.enemyDead.emit()
 	timer_fadeout.start(0.1)
 
-func playTurn():
-	if currentHP > 0:
+
+func playTurn() -> void:
+	if data.hp > 0:
 		Global.enemyAction.emit(self)
 
-func generate(value, floor):
-	atk = value + 1
-	type = randi_range(0,3)
-	typeVariation = randi_range(0,2)
-	maxHP = randi_range(value-5, value + (5*floor)) +10
-	if maxHP <= 0:
-		maxHP = 1
-	currentHP = maxHP
-	match type:
-		0:
-			selectChupaCuAnimation(typeVariation)
-		1:
-			selectGreatoDoggoAnimation(typeVariation)
-		2:
-			selectSamaraAnimation(typeVariation)
-		3:
-			selectOrcAnimation(typeVariation)
+
+## Shows `enemy` (rolled by BattleModel.new_enemy): its art, attack and HP.
+func setup(enemy: EnemyData) -> void:
+	data = enemy
+	match data.kind:
+		EnemyData.Kind.CHUPA_CU:
+			selectChupaCuAnimation(data.variant)
+		EnemyData.Kind.GREATO_DOGGO:
+			selectGreatoDoggoAnimation(data.variant)
+		EnemyData.Kind.SAMARA:
+			selectSamaraAnimation(data.variant)
+		EnemyData.Kind.ORC:
+			selectOrcAnimation(data.variant)
 	updateHud()
 
-func selectChupaCuAnimation(v):
+
+func selectChupaCuAnimation(v: int) -> void:
 	match v:
 		0: sprite_2d.animation = "ChupaCu"
 		1: sprite_2d.animation = "ChupaCu2"
 		2: sprite_2d.animation = "ChupaCu3"
 
-func selectGreatoDoggoAnimation(v):
+
+func selectGreatoDoggoAnimation(v: int) -> void:
 	match v:
 		0: sprite_2d.animation = "GreatoDoggo"
 		1: sprite_2d.animation = "GreatoDoggo2"
 		2: sprite_2d.animation = "GreatoDoggo3"
-	
-func selectSamaraAnimation(v):
+
+
+func selectSamaraAnimation(v: int) -> void:
 	match v:
 		0: sprite_2d.animation = "Samara"
 		1: sprite_2d.animation = "Samara2"
 		2: sprite_2d.animation = "Samara3"
-	
-func selectOrcAnimation(v):
+
+
+func selectOrcAnimation(v: int) -> void:
 	match v:
 		0: sprite_2d.animation = "Orc0"
 		1: sprite_2d.animation = "Orc2"
 		2: sprite_2d.animation = "Orc3"
 
-func getType():
-	return type
 
-func getTypeVariation():
-	return typeVariation
-
-func heal(value):
-	currentHP += floor(value)
-	if currentHP > maxHP:
-		currentHP = maxHP
-	if floor(value) > 0:
-		lbl_heal.text = str("+",floor(value))
+## A Heal card fed it (BattleRules.preview_card's keys): the "+N" it took.
+func showHeal(played: Dictionary) -> void:
+	var stolen: int = played["heal_stolen"]
+	if stolen > 0:
+		lbl_heal.text = str("+", stolen)
 		lbl_heal.visible = true
 	updateHud()
 
-func _on_animation_player_animation_finished(anim_name):
+
+## The looping "getHit" animation calls this from a method track at 0.3 s,
+## with a null argument: hence Variant, not StringName.
+func _on_animation_player_animation_finished(_anim_name: Variant) -> void:
 	animation_player.play("none")
 	damaged.visible = false
 	lbl_heal.visible = false
 
-func _on_timer_damage_taken_timeout():
+
+func _on_timer_damage_taken_timeout() -> void:
 	lbl_damage_taken.visible = false
 
-func _on_timer_fadeout_timeout():
+
+func _on_timer_fadeout_timeout() -> void:
 	sprite_2d.modulate.a -= 0.05
 	timer_fadeout.start(0.1)
 
 
-func _on_timer_flash_timeout():
+func _on_timer_flash_timeout() -> void:
 	if flashing <= 0:
 		sprite_2d.modulate.a = 1
 		timer_flash.stop()
