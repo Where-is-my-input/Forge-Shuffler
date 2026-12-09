@@ -57,7 +57,7 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N2 (S) - the hand lands off screen in a bigger window or the web build
+- N2 (S) - the hand lands off screen in a bigger window or the web build (being built: Codex)
 - N3 (S) - a new game from the menu keeps the last run's ore
 
 **Tier B**
