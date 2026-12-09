@@ -85,6 +85,50 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
 
 ## B. Small improvements
 
+### N4. The battle rules in one place, typed and tested
+
+- <a id="n4"></a>N4. **The battle rules in one place, typed and tested (M).** Added 9 December
+  2026, for "clearer to play": the screen can only say what will happen if one place knows.
+  - The rules in [docs/how-it-plays.md](how-it-plays.md) move out of the scenes into a pure
+    model: card effects, the enemy's hit range and trait, block, bleeding, block break, stolen
+    healing, magic weakness, enemy and card rolls, ore rewards and forge prices. It can answer
+    "what happens if I play this card?" and "what can this enemy's next hit do?" without
+    changing anything, which N5–N8 show on screen.
+  - Randomness goes through one seeded random number generator, so tests replay a fight.
+  - Every script is typed and GDScript warnings are errors in `project.godot`.
+  - The game plays exactly as before: same numbers, same odds, same timings.
+  - **Done when:** suites check every rule in the doc (each card type, each enemy trait and
+    variant, block, bleed, block break, a seeded fight replayed twice gives the same log), the
+    smoke suite still passes, and a played floor looks and sounds as it did.
+  - ✅ **Built (9 December 2026).** Every rule now lives in `scripts/model/`: `BattleRules`
+    (each rule as a function, every number a named constant) and `BattleModel` (a run's piles,
+    hand, floor, record, player, enemy and ore), with small data classes for cards, enemies,
+    the player and the ore stock. The scenes keep their nodes, sounds and timings and only play
+    back what the model returns. Previews that change nothing are ready for N5–N8:
+    `preview_card`, `enemy_hit_range`, `enemy_trait`, `preview_hit`, `preview_bleed`,
+    `preview_upgrade` and the roll ranges. All gameplay randomness draws from one seedable
+    generator (`Global.rng`, `Global.seed_rng(n)`), in the jam build's order; sound choices stay
+    on Godot's own. Every script is typed, 42 GDScript warnings are errors in `project.godot`,
+    and the unused `CardDatabase.gd` and three editor `.tmp` files are gone.
+    - **The game plays the same.** Recorded frame by frame against the jam build with the same 9
+      seeds (about 7,800 screen changes over 466 turns, 81 forge visits, 18 restarts): same
+      numbers, same timings. The one visible change: labels no longer show ".0" ("9.0/10",
+      "-7.0", "x2.0" after a block, a halved hit or a bleed now read "9/10", "-7", "x2").
+    - **The numbers:** 40 tests, 9,819 checks, 9.5 s (was 15 tests, 135 checks). The model is
+      842 lines; the scenes 1,121.
+    - **Tests:** `tests/rules_test.gd` checks every rule in the doc, that every preview changes
+      nothing and equals what playing it does (each card kind against each enemy kind, variant
+      and buff, every hit roll), and that a seeded fight replays to the same log.
+      `tests/battle_scene_test.gd` plays each card kind with a fixed seed through the real scene
+      and checks the labels and piles against the model, plus floor end, Restart and the forge's
+      three buttons.
+    - **The doc** ([how-it-plays.md](how-it-plays.md)) was corrected where the code differs: card
+      power is rolled in two steps, the record resets on the main menu, heal and theft round
+      down separately, buffs act before the card, the bleed tick comes before the enemy's hit,
+      traits compare the hit as rolled, Regenerate also rerolls the threshold.
+    - **Try by hand:** play a few floors and a forge visit: it should feel exactly as before.
+    - **For you to decide:** nothing. The jam quirks found on the way are under Loose ends.
+
 ## C. Bigger improvements
 
 ## D. New features (last)

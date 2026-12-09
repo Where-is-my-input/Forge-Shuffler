@@ -59,11 +59,10 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N4 (M) - the battle rules in one place, typed and tested (being built: Claude)
-- N5 (M) - see what the enemy will do (after N4)
+- N5 (M) - see what the enemy will do
 - N6 (M) - see what a card will do before you play it (after N5)
-- N7 (S) - HP, block and bleeding you can read at a glance (after N4)
-- N8 (M) - a forge that shows its prices and what each card will become (after N4)
+- N7 (S) - HP, block and bleeding you can read at a glance
+- N8 (M) - a forge that shows its prices and what each card will become
 - N9 (S) - whose turn it is, and a How to play page
 
 **Tier C**
@@ -109,19 +108,8 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   ([notes](docs/roadmap-built.md#n3-a-new-game-from-the-menu-keeps-the-last-runs-ore)).
 
 #### B. Small improvements
-- <a id="n4"></a>N4. **The battle rules in one place, typed and tested (M).** Added 9 December
-  2026, for "clearer to play": the screen can only say what will happen if one place knows.
-  - The rules in [docs/how-it-plays.md](docs/how-it-plays.md) move out of the scenes into a pure
-    model: card effects, the enemy's hit range and trait, block, bleeding, block break, stolen
-    healing, magic weakness, enemy and card rolls, ore rewards and forge prices. It can answer
-    "what happens if I play this card?" and "what can this enemy's next hit do?" without
-    changing anything, which N5–N8 show on screen.
-  - Randomness goes through one seeded random number generator, so tests replay a fight.
-  - Every script is typed and GDScript warnings are errors in `project.godot`.
-  - The game plays exactly as before: same numbers, same odds, same timings.
-  - **Done when:** suites check every rule in the doc (each card type, each enemy trait and
-    variant, block, bleed, block break, a seeded fight replayed twice gives the same log), the
-    smoke suite still passes, and a played floor looks and sounds as it did.
+- N4. The battle rules in one place, typed and tested. ✅ Built 9 December 2026
+  ([notes](docs/roadmap-built.md#n4-the-battle-rules-in-one-place-typed-and-tested)).
 - <a id="n5"></a>N5. **See what the enemy will do (M).** Added 9 December 2026, from "making it
   clearer to play".
   - Under the enemy's HP bar: its name and variant, its next hit as a range ("hits 3–10"
@@ -247,6 +235,19 @@ Bugs and gaps found while building something else, not fixed on the way.
   `Scenes/plaA400.tmp`); `sfx/interface1.wav` is in the repo but unused.
 - The deck and discard counters are rewritten every frame (`# TODO optimize` in `Deck.gd` and
   `Cemetery.gd`).
+- Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
+  of the labels involved):
+  - The HP label shows a negative number after a killing hit or bleed.
+  - After the last bleed tick, the bleed mark and its "−N" stay up until the next HUD refresh;
+    the enemy's "+N" heal label stays until its next hit.
+  - A −Bleed buff played while not bleeding counts the turns below 0.
+  - A damage label from an earlier hit can show again when a block-breaking hit deals 0.
+  - Pressing a forge button again within 0.09 s starts a second loop at double speed.
+  - If your card kills the enemy and the bleed tick kills you in the same turn, the forge
+    opens at 3 s and Game Over appears on top of it at 5 s.
+  - The enemy's fade-out keeps lowering its alpha below 0 until it is freed.
+  - `Global.regenerateOreSpent` and `buffLvlOreSpent` have no listeners; `Player.createCard` is
+    unused; "+Block", "+MaxHP", "−Bleed" and "miss" don't go through `tr()`.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.
