@@ -36,6 +36,28 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       forge, open the credits.
     - **For you to decide:** nothing.
 
+### N2. The hand lands off screen in a bigger window or the web build
+
+- <a id="n2"></a>N2. **The hand lands off screen in a bigger window or the web build (S).**
+  Added 9 December 2026, found while reading the game.
+  - `Player.gd` places the hand from `get_viewport().size`, the window's size in pixels, but the
+    game draws in a 1152×648 view scaled to the window. Maximise the window on the menu (or
+    play the web build in a big browser tab) and the hand is laid out past the bottom right.
+  - Place it from the game's own view size instead, as the deck viewer already does.
+  - **Done when:** a test that starts a battle in a 1920×1080 window finds all three cards
+    inside the 1152×648 view, and a windowed screenshot at that size shows them.
+  - ✅ **Built (9 December 2026, by Codex, checked by Claude).** The hand is laid out from the
+    game's own 1152×648 view, so it stays at the bottom centre in a maximised window, at
+    fullscreen or in a big browser tab. At the default window size the cards sit exactly where
+    they did.
+    - **The numbers:** 12 tests, 113 checks, 3.6 s.
+    - **Tests:** `tests/hand_layout_test.gd` opens a battle in a 1920×1080 window and finds all
+      three cards wholly inside the view (it failed before the fix), and pins today's positions
+      at 1152×648.
+    - **Try by hand:** maximise the window on the menu, then press Play: the hand is at the
+      bottom centre.
+    - **For you to decide:** nothing.
+
 ## B. Small improvements
 
 ## C. Bigger improvements

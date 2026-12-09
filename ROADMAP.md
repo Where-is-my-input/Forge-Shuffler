@@ -57,7 +57,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N2 (S) - the hand lands off screen in a bigger window or the web build (being built: Codex)
 - N3 (S) - a new game from the menu keeps the last run's ore
 
 **Tier B**
@@ -105,14 +104,8 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
 #### A. Top priority: performance, bugs and broken controls
 - N1. Tests run, the game starts without errors, the menu gets its logo back. ✅ Built 9
   December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
-- <a id="n2"></a>N2. **The hand lands off screen in a bigger window or the web build (S).**
-  Added 9 December 2026, found while reading the game.
-  - `Player.gd` places the hand from `get_viewport().size`, the window's size in pixels, but the
-    game draws in a 1152×648 view scaled to the window. Maximise the window on the menu (or
-    play the web build in a big browser tab) and the hand is laid out past the bottom right.
-  - Place it from the game's own view size instead, as the deck viewer already does.
-  - **Done when:** a test that starts a battle in a 1920×1080 window finds all three cards
-    inside the 1152×648 view, and a windowed screenshot at that size shows them.
+- N2. The hand lands off screen in a bigger window or the web build. ✅ Built 9 December 2026, by Codex
+  ([notes](docs/roadmap-built.md#n2-the-hand-lands-off-screen-in-a-bigger-window-or-the-web-build)).
 - <a id="n3"></a>N3. **A new game from the menu keeps the last run's ore (S).** Added 9 December
   2026, found while reading the game.
   - The Game Over and pause menus warn that going to the main menu loses all progress, but the
