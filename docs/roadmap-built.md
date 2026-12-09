@@ -58,6 +58,31 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       bottom centre.
     - **For you to decide:** nothing.
 
+### N3. A new game from the menu keeps the last run's ore
+
+- <a id="n3"></a>N3. **A new game from the menu keeps the last run's ore (S).** Added 9 December
+  2026, found while reading the game.
+  - The Game Over and pause menus warn that going to the main menu loses all progress, but the
+    ore (kept in the `Global` autoload) carries into the next game. The regenerate and buff
+    ore stocks (3 and 5) are never reset either. The game speed set to 0 by the pause menu is
+    also left at 0 on the main menu.
+  - A new game from the main menu starts with 0 ore, 3 regenerate ores and 5 buff ores.
+    **Restart** after a game over keeps them, as it keeps the deck (its rule today).
+  - **Done when:** a test plays a run to some ore, goes to the main menu, starts again and
+    finds 0 / 3 / 5.
+  - ✅ **Built (9 December 2026, by Codex, checked by Claude).** Play on the main menu starts a
+    fresh game: 0 ore, 3 regenerate ores, 5 buff ores (named constants in `global.gd`, set by
+    `Global.newGame()`). The main menu always runs at normal speed, also after leaving a paused
+    battle. Restart after a game over keeps the ore stocks and the forged deck, as before.
+    - **The numbers:** 15 tests, 135 checks, 4.3 s.
+    - **Tests:** `tests/new_game_test.gd` goes Game Over → Main Menu → Play and Pause → Main
+      Menu → Play and finds 0 / 3 / 5 and normal speed (both failed before the fix), and checks
+      Restart keeps ore, regenerate and buff ore, every card and its upgrades.
+    - **Try by hand:** clear a floor or two, forge, lose (or pause and go to the menu), press
+      Play: the ore counter reads x0.
+    - **For you to decide:** whether the regenerate and buff ores should also be earned during
+      a run is asked in [QUESTIONS.md](../QUESTIONS.md).
+
 ## B. Small improvements
 
 ## C. Bigger improvements

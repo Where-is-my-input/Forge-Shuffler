@@ -57,7 +57,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N3 (S) - a new game from the menu keeps the last run's ore (being built: Codex)
 
 **Tier B**
 - N4 (M) - the battle rules in one place, typed and tested (after N1)
@@ -106,16 +105,8 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
 - N2. The hand lands off screen in a bigger window or the web build. ✅ Built 9 December 2026, by Codex
   ([notes](docs/roadmap-built.md#n2-the-hand-lands-off-screen-in-a-bigger-window-or-the-web-build)).
-- <a id="n3"></a>N3. **A new game from the menu keeps the last run's ore (S).** Added 9 December
-  2026, found while reading the game.
-  - The Game Over and pause menus warn that going to the main menu loses all progress, but the
-    ore (kept in the `Global` autoload) carries into the next game. The regenerate and buff
-    ore stocks (3 and 5) are never reset either. The game speed set to 0 by the pause menu is
-    also left at 0 on the main menu.
-  - A new game from the main menu starts with 0 ore, 3 regenerate ores and 5 buff ores.
-    **Restart** after a game over keeps them, as it keeps the deck (its rule today).
-  - **Done when:** a test plays a run to some ore, goes to the main menu, starts again and
-    finds 0 / 3 / 5.
+- N3. A new game from the menu keeps the last run's ore. ✅ Built 9 December 2026, by Codex
+  ([notes](docs/roadmap-built.md#n3-a-new-game-from-the-menu-keeps-the-last-runs-ore)).
 
 #### B. Small improvements
 - <a id="n4"></a>N4. **The battle rules in one place, typed and tested (M).** Added 9 December
