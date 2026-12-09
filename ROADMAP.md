@@ -57,7 +57,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N1 (S) - tests run, the game starts without errors, the menu gets its logo back (being built: Codex)
 - N2 (S) - the hand lands off screen in a bigger window or the web build
 - N3 (S) - a new game from the menu keeps the last run's ore
 
@@ -104,19 +103,8 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   today.
 
 #### A. Top priority: performance, bugs and broken controls
-- <a id="n1"></a>N1. **Tests run, the game starts without errors, the menu gets its logo back
-  (S).** Added 9 December 2026, found while reading the game for your request ("let's finish up
-  this project").
-  - Install the shared `wimi_test` module and a `tests/` folder, so every later item can ship a
-    headless test. `build/` goes into `.gitignore` (test logs land there).
-  - A smoke suite opens the main menu, the battle, the forge and the credits, and fails on any
-    script error.
-  - It finds two today, logged at the start of every battle: `PlayerSFX.gd` looks for an
-    `sfxSword` node and `Enemies.gd` for an `Enemy` node, neither of which exists. Fix both.
-  - The main menu shows its logo and the forge background again (both textures were dropped
-    from `main_menu.tscn` by the 16 July 2024 commit "enemy attack anim").
-  - **Done when:** `bash addons/wimi_test/run_tests.sh` passes, the battle starts with a clean
-    log, and a windowed screenshot of the menu shows the logo over the forge.
+- N1. Tests run, the game starts without errors, the menu gets its logo back. ✅ Built 9
+  December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
 - <a id="n2"></a>N2. **The hand lands off screen in a bigger window or the web build (S).**
   Added 9 December 2026, found while reading the game.
   - `Player.gd` places the hand from `get_viewport().size`, the window's size in pixels, but the
