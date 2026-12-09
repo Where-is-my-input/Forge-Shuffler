@@ -1,7 +1,6 @@
 extends Node
 
 const EnemyBase = preload("res://Scenes/enemy.tscn")
-@onready var enemy = $Enemy
 @onready var main = $"../.."
 
 
