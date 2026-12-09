@@ -1,50 +1,67 @@
 # How Forge Shuffler plays (as built)
 
-The rules as the code has them on 9 December 2026, read from `Scenes/main.gd`,
-`Player.gd`, `Scenes/enemy.gd` and `Scenes/card.gd`. The roadmap's clarity items
+The rules as the code has them on 9 December 2026. The roadmap's clarity items
 show these to the player; when a landed item changes a rule, it changes it here too.
+
+**Where the rules live:** in one pure, typed model, `scripts/model/`:
+`BattleRules` (every rule and number, with previews that change nothing),
+`BattleModel` (a run's piles, floor, enemy and player, stepped in the game's
+order) and the data it works on (`CardData`, `EnemyData`, `PlayerState`,
+`OreStock`). The scenes only play back what it returns. `tests/rules_test.gd`
+checks every line of this page against it.
+
+All amounts are whole numbers: anything multiplied (10%, half, ×1.5) is rounded
+down, and so is every "÷" and "/" below.
 
 ## The loop
 
 1. A battle per floor, starting at floor 0. One enemy each.
-2. Each turn you draw 3 cards and play 1. All 3 go to the discard pile. When the
-   deck pile is empty, the discard pile is shuffled back into it.
-3. One second later the enemy hits back. Two seconds after that you draw again.
+2. Each turn you draw 3 cards and play 1. All 3 go to the discard pile. Each
+   card drawn is picked at random from the deck pile; when the deck pile is
+   empty, the discard pile goes back into it.
+3. One second after you play, you bleed (if you are bleeding) and the enemy
+   hits back. Two seconds after that you draw again.
 4. Killing the enemy ends the floor: three seconds later the floor goes up, you
    get ore and the **forge** opens with every card of your deck.
 5. At 0 HP the run is over. Five seconds later the Game Over panel offers
-   **Restart** (back to floor 0, keeping your forged deck, ore, max HP and max
-   block) or **Main Menu** (a new deck; "all progress will be lost").
-6. **Record** is the best floor reached since the game was started.
+   **Restart** (back to floor 0, keeping your forged deck, ore, max HP, max
+   block and the record) or **Main Menu** (a new deck; "all progress will be
+   lost").
+6. **Record** is the best floor reached since you pressed Play: Restart keeps
+   it, going back to the main menu starts it again from 0.
 
 ## Cards
 
 A deck of 15 cards. Each has a type, a power (the big number) and a level (the
-small number, from 1). New cards roll a power from 1 to 10.
+small number, from 1). A new card rolls `r` from 1 to 10, then its power from
+`r ÷ 2` to `r` (a 0 counts as 1), so low powers come up more often than high
+ones.
 
 | Type (frame) | Playing it |
 |---|---|
 | Attack (red, "Deals damage") | The enemy loses `power` HP. |
 | Magic (blue, "Deals magic damage") | The enemy loses `power` HP; a Greato Doggo takes ×1.5, ×2 or ×2.5 (by variant). |
-| Heal (blue, "Heals") | You heal `power`, up to max HP. A Chupa-Cu steals part of it: you get 70%, 50% or 20% (by variant) and it heals the rest. |
+| Heal (blue, "Heals") | You heal `power`, up to max HP. A Chupa-Cu steals part of it: you get 70%, 50% or 20% (by variant) and it heals the rest, up to its max HP. Each part is rounded down on its own, so a point can be lost (a heal of 5 against the first Chupa-Cu: you 3, it 1). |
 | Block (green, "Gain block") | You gain `power` block, up to max block (3 at the start). |
 
 **Buffs.** Each card also has a hidden buff type (+Block, +MaxHP or −Bleed) and a
 hidden level threshold (between its power and twice its power, plus 1, rolled at
 creation). Every time the forge raises its level to a multiple of the threshold,
-its buff level goes up by 1. A card with a buff also does this when played:
+its buff level goes up by 1. A card with a buff also does this when played,
+before the card's own effect (so a +Block block card fills the new max, and a
++MaxHP heal can fill the new max HP):
 
 | Buff | When played |
 |---|---|
 | +Block | Max block +buff level, for the rest of the run. |
-| +MaxHP | Max HP +buff level, for the rest of the run. |
-| −Bleed | Bleeding turns −buff level. |
+| +MaxHP | Max HP +buff level, for the rest of the run (it doesn't heal). |
+| −Bleed | Bleeding turns −buff level; at 0 or below the bleeding stops before that turn's tick. |
 
 ## Enemies
 
 Four kinds, three variants each (the art changes). An enemy on floor `f` rolls
-`v` from `f/2` to `f`; its attack is `v + 1`, its HP `v − 5` to `v + 5f`, plus 10
-(at least 1).
+`v` from `f ÷ 2` to `f`; its attack is `v + 1`, its HP `v − 5` to `v + 5f`, plus
+10 (at least 1).
 
 | Kind | Its hit | Its trait |
 |---|---|---|
@@ -53,27 +70,37 @@ Four kinds, three variants each (the art changes). An enemy on floor `f` rolls
 | Samara | attack −5 to +5 | A hit above attack +2 / attack / attack −2 makes you bleed. |
 | Orc | attack −3 to +3 | A hit above attack +2 / attack / attack −5 breaks your block. |
 
-A hit of 0 or less is a **miss**.
+Every hit in the range is as likely. The traits compare the hit as rolled,
+before your block. A hit of 0 or less is a **miss**: no damage and no block
+lost.
 
 ## Block and bleeding
 
 - **Block** counts charges, up to max block. When a hit lands:
-  - block ≥ damage: you take 10% (rounded down, so usually 0) and lose 1 block;
+  - block ≥ damage: you take 10% (so 0 below a hit of 10) and lose 1 block;
   - otherwise, with any block: you take half and lose 1 block;
-  - a block-breaking hit with block left then drops block to 0 and you take 10%.
-- **Bleeding** lasts `damage ÷ 3` turns (the damage after block). After each
-  card you play, you lose 10% of max HP (rounded down) and a turn comes off.
+  - then a block-breaking hit drops what block is left to 0 and you take 10%
+    of the damage still due, if any was (so a covered hit under 10 breaks
+    nothing).
+- **Bleeding** lasts `damage ÷ 3` turns (the damage you took, after block); a
+  bleeding hit that deals less than 3 doesn't start it. One second after each
+  card you play, you lose 10% of max HP and a turn comes off; the last turn
+  ends it. A bleeding hit while you already bleed sets the turns to its own
+  `damage ÷ 3`, even when that is 0 (then you bleed once more).
 
 ## Ore and the forge
 
-- Clearing floor `f` gives ore from `f/2` to `2f`.
+- Clearing a floor takes you to floor `n` (one up) and gives ore from `n ÷ 2` to
+  `2n`: clearing floor 0 gives 0 to 2, floor 1 gives 1 to 4.
 - In the forge, under each card:
   - **Upgrade:** 1 ore: power +1, level +1 (and maybe a buff level, above).
   - **Buff+:** 1 buff ore: buff level +1 (switches the buff on). 5 buff ores per
     game, never refilled.
-  - **Regenerate:** 1 regenerate ore: the card is rerolled (type, power, buff),
-    back to level 1. 3 per game, never refilled.
-  - Hold a button to repeat it about 11 times a second.
+  - **Regenerate:** 1 regenerate ore: the card is rerolled like a new card
+    (type, power, buff, threshold), back to level 1 with its buff off. 3 per
+    game, never refilled.
+  - Hold Upgrade or Buff+ to repeat it about 11 times a second (Regenerate
+    acts once per press).
 - **Continue** starts the next floor.
 
 ## Controls
