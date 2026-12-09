@@ -59,7 +59,7 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N4 (M) - the battle rules in one place, typed and tested (after N1)
+- N4 (M) - the battle rules in one place, typed and tested (being built: Claude)
 - N5 (M) - see what the enemy will do (after N4)
 - N6 (M) - see what a card will do before you play it (after N5)
 - N7 (S) - HP, block and bleeding you can read at a glance (after N4)
