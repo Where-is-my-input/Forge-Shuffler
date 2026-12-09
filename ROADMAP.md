@@ -57,7 +57,7 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N3 (S) - a new game from the menu keeps the last run's ore
+- N3 (S) - a new game from the menu keeps the last run's ore (being built: Codex)
 
 **Tier B**
 - N4 (M) - the battle rules in one place, typed and tested (after N1)
