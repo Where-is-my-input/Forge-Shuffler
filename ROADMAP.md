@@ -60,7 +60,7 @@ items wait for that one to land first (they change the same code).
 - N17 (S) - our own sounds in place of the uncredited ones
 
 **Tier B**
-- N5 (M) - see what the enemy will do (being built: Codex)
+- N5 (M) - see what the enemy will do (being built: Claude)
 - N6 (M) - see what a card will do before you play it (after N5)
 - N7 (S) - HP, block and bleeding you can read at a glance
 - N8 (M) - a forge that shows its prices and what each card will become
