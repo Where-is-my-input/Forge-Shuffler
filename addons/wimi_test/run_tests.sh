@@ -10,7 +10,7 @@
 #   bash addons/wimi_test/run_tests.sh --test=storage::atomic  # some methods
 #
 # Environment:
-#   GODOT              the Godot 4.7 executable (default: the Steam build if
+#   GODOT              the Godot 4.8 executable (default: the Steam build if
 #                      present, else `godot` on PATH)
 #   WIMI_TEST_LOGS     log folder (default build/test-logs)
 #   WIMI_TEST_TIMEOUT  seconds per step before it is killed (default 900)

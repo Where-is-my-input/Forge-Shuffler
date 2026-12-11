@@ -18,7 +18,7 @@ Environment:
 
 | Variable | Meaning |
 |---|---|
-| `GODOT` | Path to the Godot executable. Defaults to the Steam 4.7 build if present, otherwise `godot`. |
+| `GODOT` | Path to the Godot executable. Defaults to the Steam 4.8 build if present, otherwise `godot`. |
 | `WIMI_TEST_LOGS` | Log folder. Default `build/test-logs`. |
 | `WIMI_TEST_TIMEOUT` | Seconds before a step is killed. |
 | `WIMI_GODOT_ARGS` | Extra engine flags. Default `--xr-mode off`. |
@@ -83,6 +83,17 @@ A test fails if any of these happen:
   clock. When the code under test measures real time (`Time.get_ticks_*`),
   wait on the clock instead:
   `await wait_until(func() -> bool: return Time.get_ticks_msec() >= until)`.
+- Send input the way a player does, `Input.parse_input_event(e)` then
+  `Input.flush_buffered_events()`: it reaches `_input`, the focused control
+  and `_unhandled_input`, and updates the action states.
+- A key event to send must come from the keyboard: Godot 4.8 gives keys
+  device 16 (what `InputEventKey.new()` starts with), and the default `ui_*`
+  key bindings listen to that device only. `WimiInputEvents.key()` builds a
+  binding for any device (-1), which presses no `ui_accept` when sent. Set
+  both `physical_keycode` and `keycode`, as a real key press has.
+- A headless root is 64×64, stretched to the project's window size, so a sent
+  mouse motion's `relative` arrives scaled (×20 for a 1280 px project). Set
+  and read `screen_relative` for distances in screen pixels.
 
 ## Screenshots: WimiShot
 
