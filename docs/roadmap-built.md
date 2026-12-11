@@ -85,6 +85,56 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       - **Your answer (10 December 2026):** "They should be earned". Now
         [N18](../ROADMAP.md#n18).
 
+### N19. The game on wimi-components
+
+- <a id="n19"></a>N19. **The game on wimi-components (S).** Added 11 December 2026, from the
+  dashboard: "Use wimi-components wherever it already does the job, so nothing gets built
+  twice. Compare this project's own code with the library: in `J:\GitHub
+  Repositories\wimi-components` run `bash tools/wimi.sh list` and `bash tools/wimi.sh status
+  "../Forge-Shuffler"`.
+  - Each system the game wrote itself that a module already does (the test runner, input and
+    rebinding, controller menus, settings, saves, scene loading, synth audio, Steam and ENet
+    sessions, the debug overlay, and the rest) moves onto the module, as long as the game
+    plays the same.
+  - Installed modules that differ from the library are brought up to date; harvest any change
+    made here first.
+  - A module that almost fits is improved in the library, not copied here. What only this game
+    needs stays here.
+  Split it into items by system if it's big, and say what moved, what stayed and why."
+  - **Done when:** every installed module is the library's version and the tests pass; each
+    system the game wrote that a module does has an item that moves it, and the rest say why
+    they stay.
+  - ✅ **Built (11 December 2026).** Compared with `wimi.sh list` and `wimi.sh status`: the only
+    module installed was `wimi_test` (1.0.0, the library at 1.0.2). The game's copy had no
+    changes of its own (only the library's later fixes differed), so there was nothing to
+    harvest: it is now 1.0.2. The rest is small, because the game is small:
+
+    | The game's own | Module | Where |
+    |---|---|---|
+    | Test runner (`addons/wimi_test`) | `wimi_test` 1.0.2 | moved now |
+    | Battle and game over sounds: `Scenes/PlayerSFX.gd`, `Scenes/enemySfx.gd`, nine players with random streams | `wimi_audio` (WimiSynth recipes for the new sounds, `WimiSfx` to play them) | [N17](../ROADMAP.md#n17) |
+    | Hit stop and screen shake (not written yet) | `wimi_gameplay` (hit stop), `wimi_camera` (shake) | [N11](../ROADMAP.md#n11) |
+    | Mouse-only controls, the menus and pause | `wimi_input`, `wimi_ui` | [N16](../ROADMAP.md#n16) |
+    | Hover tips that wrap (`Scenes/hover_hint.gd`, from N5) | `wimi_ui`, which gets a wrapping tooltip in the library | [N16](../ROADMAP.md#n16) |
+    | Windowed screenshots (`tools/shot.gd`, from N5) | already on `wimi_test`'s `WimiShot`; its steps-loaded-at-run-time trick is listed in the library's `docs/HARVEST.md` | — |
+
+    What stays, and why:
+    - **Scene changes:** four `change_scene_to_file()` calls, Godot's own. `wimi_scene` would
+      add fades and threaded loading the game doesn't have, and its scenes load at once.
+    - **The battle music:** one looping player in the battle scene. `WimiMusic` adds crossfades
+      and stings the game doesn't use; N17 can move it if the sound bank wants it.
+    - **The rules model** (`scripts/model/`): this game's own rules.
+    - **Settings, saves, rebinding, Steam and ENet, a debug overlay:** the game has none, so
+      nothing moves. The "Later" ideas would use `wimi_settings` (a settings page) and
+      `wimi_storage` (a best floor kept between sessions) when you start them.
+    - **From now on** (in the work-queue rules): every item looks in the library
+      first, and its notes say which modules it used.
+    - **The numbers:** 44 tests, 14,296 checks, all pass on `wimi_test` 1.0.2 (34 s of tests on
+      a busy PC).
+    - **Tests:** the whole suite, run by the new runner.
+    - **Try by hand:** nothing to see: the game plays the same.
+    - **For you to decide:** nothing.
+
 ## B. Small improvements
 
 ### N4. The battle rules in one place, typed and tested

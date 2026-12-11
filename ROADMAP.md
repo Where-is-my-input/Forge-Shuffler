@@ -52,6 +52,11 @@ text through `tr()`; rules in a pure model that the scenes play back (from N4 on
 ships a headless test (`bash addons/wimi_test/run_tests.sh`, from N1 on); Godot runs from bash
 with `--log-file` and a timeout. Generated sounds and art are listed in `CREDITS.md`.
 
+**wimi-components first** (your request of 11 December 2026, N19). Before building an item, look
+in the library (`bash tools/wimi.sh list` in `J:\GitHub Repositories\wimi-components`, then the
+module's README) and build on the module that does the job; a module that almost fits is
+improved in the library, not copied here. Each item's notes say which modules it used.
+
 #### Open items
 The queue at a glance, in its order. "being built" items are in a worktree now; "after N..."
 items wait for that one to land first (they change the same code).
@@ -109,6 +114,14 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   that shows them (N8).
 - **N5:** the enemy names stay as the art files have them; noted in N5.
 
+**Added 11 December 2026, from the dashboard:** your request to use wimi-components wherever it
+already does the job, as N19. The comparison is in its notes: only the test runner was a module
+already (brought up to date at once); the battle sounds move onto `wimi_audio` with N17, hit stop
+and shake use `wimi_gameplay` and `wimi_camera` in N11, controls, menus and the hover tips use
+`wimi_input` and `wimi_ui` in N16. Scene changes, the music player and the rules model stay
+(why is in the notes). A standing rule from it, now in the work-queue rules: every item looks in
+the library first.
+
 #### A. Top priority: performance, bugs and broken controls
 - N1. Tests run, the game starts without errors, the menu gets its logo back. ✅ Built 9
   December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
@@ -130,8 +143,15 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
     of the music and the forge hammers, as that licence asks.
   - Kept as they are: "Forging Flames" and "Black Smith Sounds" (CC-BY 3.0), and the Houshou
     Marine clip (**your answer, 10 December 2026:** "It can stay").
+  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** install
+    `wimi_audio`; the new sounds are WimiSynth recipes (baked to WAVs by a committed script, or
+    rendered at start), and the battle and game over sounds play through its `WimiSfx` bank
+    instead of the game's own `PlayerSFX.gd` / `enemySfx.gd` players, as long as the game sounds
+    the same where a sound is kept.
   - **Done when:** no file in `sfx/` lacks a licence or a source in `CREDITS.md`, a test plays
     every battle and game over sound and finds each one loaded, and a playthrough sounds right.
+- N19. The game on wimi-components. ✅ Built 11 December 2026
+  ([notes](docs/roadmap-built.md#n19-the-game-on-wimi-components)).
 
 #### B. Small improvements
 - N4. The battle rules in one place, typed and tested. ✅ Built 9 December 2026
@@ -209,6 +229,9 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
     on big hits.
   - The whole view shakes, fading out, scaled by the damage (today only the background
     jumps ±10 px).
+  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** the hit stop
+    from `wimi_gameplay`, the shake from `wimi_camera` (or improved there, if neither fits a
+    Node2D battle without a Camera2D).
   - **Done when:** a test deals small and big hits and checks the number, the shake strength
     and that the game clock resumes after the hit stop; a windowed capture of hits looks right.
 - <a id="n12"></a>N12. **The enemy's attack you can see coming and feel (M).** Added 9 December
@@ -247,6 +270,10 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
     way; holding confirm on Upgrade repeats like the mouse.
   - Every menu (main, pause, game over, credits, How to play) works with the keyboard and a
     pad; Esc or Start opens and closes pause.
+  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** `wimi_input`
+    for the actions and `wimi_ui` for the menus' focus and pad Accept / Back; N5's hover tips
+    (`Scenes/hover_hint.gd`, a tooltip that wraps on a solid panel) move onto `wimi_ui`, which
+    gets that tooltip in the library, and on a pad the tips show for the focused card or line.
   - **Done when:** a test drives a whole floor and a forge visit with input events only (no
     mouse), and the menus by focus.
 
