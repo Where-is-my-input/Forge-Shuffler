@@ -131,6 +131,64 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **Try by hand:** play a few floors and a forge visit: it should feel exactly as before.
     - **For you to decide:** nothing. The jam quirks found on the way are under Loose ends.
 
+### N5. See what the enemy will do
+
+- <a id="n5"></a>N5. **See what the enemy will do (M).** Added 9 December 2026, from "making it
+  clearer to play".
+  - Under the enemy's HP bar: its name and variant, its next hit as a range ("hits 3–10"
+    instead of today's lone attack number) and its trait in a short line: "Strong hits make
+    you bleed", "Strong hits break your block", "Weak to magic ×2", "Steals 50% of your
+    healing". Where a trait has a threshold, the line says it ("hits above 6 make you bleed").
+  - Hovering the line explains it in a sentence.
+  - **Your answer (10 December 2026)** on the names (Chupa-Cu, Greato Doggo, Samara and Orc,
+    with I, II, III for the variants, from the art files): "Fine."
+  - **Done when:** for every kind and variant, the shown range and trait match the model (a
+    test reads them from the screen nodes), and a windowed screenshot shows them readable over
+    the art.
+  - ✅ **Built (11 December 2026).** Under the enemy's HP bar, on a dark panel, the enemy now
+    shows its name with I, II or III for the variant ("Samara II"), the hits it can land next
+    to the sword ("Hits 3–10", or "Hits 1–6, can miss" when some rolls are 0 or less) and its
+    trait: "Steals 50% of your healing", "Weak to magic ×2", "Hits above 6 make you bleed",
+    "Hits above 9 break your block", or "Every hit ..." where every hit that lands is above the
+    threshold. Pointing at the hit or trait line (or the sword) shows a sentence explaining it,
+    wrapped on a solid panel. The lone attack number is gone. All the words come from one
+    place, `EnemyIntent` (`scripts/model/enemy_intent.gd`), worked out from `BattleRules`; the
+    scene only shows them. `docs/how-it-plays.md` says what the panel shows. New for later
+    items: `tools/shot.gd` takes windowed screenshots of a seeded battle, by enemy kind, variant
+    and attack, with a card played or a line hovered.
+    - **The numbers:** 44 tests, 14,296 checks, all pass; 28 s for the tests (about 45 s with
+      the import and compile check). The PC was busy: the same run without N5 took 32 s just
+      before, and N5's own tests take about 1 s of it.
+    - **Tests:** `tests/enemy_intent_test.gd` (4 tests, 4,477 checks) opens a seeded battle and,
+      for the 4 kinds × 3 variants at attacks 1 to 25, sets the enemy up and reads the name, hit
+      and trait lines and both hover texts from the screen nodes. The expected words are worked
+      out from the rules roll by roll: which rolls land and which bleed or break block (every
+      "Hits above N" is checked true for every hit that lands), and what a Heal or Magic card
+      of 100 does against it. It also checks the panel stays in the view, under the HP bar, as
+      wide as its longest line; that the lines take the mouse and the hover panel wraps; the
+      words at every attack from 1 to 40; and the edge cases. `tests/battle_scene_test.gd` reads
+      the three lines where it read the attack number.
+    - **Screenshots** (windowed, 1152×648): a Samara II and a Greato Doggo III on floor 0, an
+      Orc III, a Samara III with its bleed hover, a Chupa-Cu II with its hit hover, and the
+      panel next to the red "−N" after a card: readable over the wall and the torches.
+    - **Try by hand:** play a few floors and read the panel under the enemy's HP bar; point at
+      the "Hits" line and the trait line. On floor 0 every kind can miss, and a Samara or Orc
+      shows a low threshold; an Orc III always says "Every hit breaks your block".
+    - **For you to decide:**
+      - Misses: "Hits 1–6, can miss" (the hits that land, then "can miss"); the hover gives the
+        chance ("misses 45% of the time").
+      - "Every hit makes you bleed" / "Every hit breaks your block" when every hit that lands
+        is above the threshold (an Orc III always, a Samara III at attack 1 or 2). "Hits too
+        weak to ..." is written too, but today's numbers never reach it.
+      - The block-break hover says the hit knocks all your block away, and leaves out that the
+        breaking hit then deals only 10% of what got through (true only when block was left
+        after the usual one charge: too long for one sentence).
+      - The look: a 72% dark panel, right-aligned under the HP bar, growing left for long
+        lines; gold name; the small sword kept as the hit line's icon. When the panel is wide,
+        the red "−N" damage number overlaps its top-left corner (N11 replaces that number).
+      - The hover texts need a mouse (the game is mouse-only today); the lines themselves are
+        always shown.
+
 ## C. Bigger improvements
 
 ## D. New features (last)

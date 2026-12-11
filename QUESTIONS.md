@@ -11,6 +11,17 @@ taken in. So save, then say so.
 **Tier A**
 
 **Tier B**
+- [N5](docs/roadmap-built.md#n5-see-what-the-enemy-will-do) (what the enemy will do, under its HP
+  bar). The words and look chosen while building it:
+  - Misses: "Hits 1–6, can miss" shows the hits that land; the hover gives the chance ("misses
+    45% of the time"). Keep, or another wording?
+  - "Every hit makes you bleed" / "Every hit breaks your block" when every hit that lands is
+    above the threshold (an Orc III always). Keep?
+  - The block-break hover leaves out that the breaking hit then deals only 10% of what got
+    through (too long for one sentence). Fine?
+  - The panel: dark, right-aligned under the HP bar, gold name, the small sword as the hit
+    line's icon. While it's wide, the red "−N" after your card overlaps its corner (N11 replaces
+    that number). Fine?
 
 **Tier C**
 
