@@ -1,14 +1,18 @@
 class_name Enemy
 extends Node2D
-## The enemy's node: shows its EnemyData (art, attack, HP) and plays back what
-## the cards do to it.
+## The enemy's node: shows its EnemyData (art, HP, and under the HP bar what
+## EnemyIntent says about it) and plays back what the cards do to it.
 
 const FADE_OUT_COLOR: Color = Color(0,0,0,1)
 const FADE_IN_COLOR: Color = Color(0,0,0,0)
 
 @onready var hp: ProgressBar = $HP
 @onready var enemies: Enemies = $".."
-@onready var text_edit: Label = $TextEdit
+@onready var intent_panel: PanelContainer = $Intent
+@onready var lbl_name: Label = $Intent/Lines/lblName
+@onready var sword: TextureRect = $Intent/Lines/Hit/Sword
+@onready var lbl_hit: Label = $Intent/Lines/Hit/lblHit
+@onready var lbl_trait: Label = $Intent/Lines/lblTrait
 @onready var sprite_2d: AnimatedSprite2D = $Sprite2D
 @onready var hp_label: Label = $HP/hpLabel
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -51,10 +55,25 @@ func showHit(played: Dictionary) -> void:
 
 
 func updateHud() -> void:
-	text_edit.text = str(data.attack)
 	hp.max_value = data.max_hp
 	hp.value = data.hp
 	hp_label.text = str(data.hp, "/", data.max_hp)
+	showIntent()
+
+
+## Under the HP bar: its name, the hits it can land and its trait, with a
+## sentence on hover for the last two (EnemyIntent's words for `data`).
+func showIntent() -> void:
+	var intent: EnemyIntent = EnemyIntent.new(data)
+	lbl_name.text = intent.name_text
+	lbl_hit.text = intent.hit_text
+	lbl_hit.tooltip_text = intent.hit_tooltip
+	sword.tooltip_text = intent.hit_tooltip
+	lbl_trait.text = intent.trait_text
+	lbl_trait.tooltip_text = intent.trait_tooltip
+	# As wide as the HP bar, and wider to the left when a line needs it
+	# (grow_horizontal is "begin"), never kept wide for an earlier, longer line.
+	intent_panel.offset_left = intent_panel.offset_right - hp.size.x
 
 
 func die() -> void:
@@ -68,7 +87,7 @@ func playTurn() -> void:
 		Global.enemyAction.emit(self)
 
 
-## Shows `enemy` (rolled by BattleModel.new_enemy): its art, attack and HP.
+## Shows `enemy` (rolled by BattleModel.new_enemy): its art, HP, hits and trait.
 func setup(enemy: EnemyData) -> void:
 	data = enemy
 	match data.kind:

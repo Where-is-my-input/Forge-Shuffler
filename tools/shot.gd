@@ -1,0 +1,47 @@
+extends SceneTree
+## Windowed screenshots of the game, to look at what a change put on screen.
+## Run it windowed (a headless run draws nothing), from bash, with a timeout:
+##
+##   timeout 60 "$GODOT" --path . --resolution 1152x648 --log-file build/shot.log \
+##       --script res://tools/shot.gd -- --out=build/shots --kind=samara --variant=1
+##
+## Options (after `--`):
+##   --out=<dir>        where the PNG goes (default build/shots)
+##   --name=<file>      the PNG's name (default shot.png)
+##   --scene=<res://…>  the scene to open (default the battle, res://Scenes/main.tscn)
+##   --seed=<n>         Global.rng's seed before the scene opens (default 1)
+##   --kind=<k>         battle only: open with the first seed, from --seed on,
+##                      whose opening enemy is this kind (chupa, doggo, samara,
+##                      orc, or 0-3)
+##   --variant=<0-2>    battle only: ... and this variant
+##   --attack=<n>       battle only: then set the enemy's attack to n
+##   --play=<i>         battle only: then play the hand's card i (0-2); --wait
+##                      then times the capture (the enemy hits back at 1 s)
+##   --hover=<path>     point the mouse at this Control (a node path from the
+##                      scene's root; "enemy/..." is under the battle's enemy)
+##                      and wait for its tooltip
+##   --wait=<seconds>   wait this long after opening, before the capture (default 0.5)
+##
+## Prints "shot: <png> (seed <n>)" and quits with 0, or 1 when nothing was saved.
+##
+## The work is in shot_steps.gd, loaded once the game is up: a --script main
+## loop is compiled before the autoloads exist, and naming the game's classes
+## here would load their scripts too early (their scenes then fail to type-check).
+
+const STEPS_PATH: String = "res://tools/shot_steps.gd"
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var options: Dictionary = {}
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--") and arg.contains("="):
+			var parts: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
+			options[parts[0]] = parts[1]
+	var steps_script: GDScript = load(STEPS_PATH) as GDScript
+	var steps: Object = steps_script.new()
+	var code: int = await steps.call("run", self, options)
+	quit(code)

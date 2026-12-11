@@ -122,7 +122,8 @@ func test_each_card_kind_plays_as_the_model_says() -> void:
 		_check_piles(battle, kind_name + " opening")
 		var enemy_path: String = "GameScene/Enemies/" + String(battle.get_node("GameScene/Enemies").get_child(0).name)
 		check_eq(_text(battle, enemy_path + "/HP/hpLabel"), "%d/%d" % [model.enemy.hp, model.enemy.max_hp], "%s: enemy HP label" % kind_name)
-		check_eq(_text(battle, enemy_path + "/TextEdit"), str(model.enemy.attack), "%s: enemy attack label" % kind_name)
+		var intent: EnemyIntent = EnemyIntent.new(model.enemy)
+		check_eq([_text(battle, enemy_path + "/Intent/Lines/lblName"), _text(battle, enemy_path + "/Intent/Lines/Hit/lblHit"), _text(battle, enemy_path + "/Intent/Lines/lblTrait")], [intent.name_text, intent.hit_text, intent.trait_text], "%s: the enemy's name, hits and trait" % kind_name)
 		var card: Card = battle.get_node("GameScene/Player/Cards").get_child(0) as Card
 		check_eq(_text(card, "TextEdit"), str(card.data.power), "%s: the card shows its power" % kind_name)
 		var preview: Dictionary = model.preview_card(card.data)

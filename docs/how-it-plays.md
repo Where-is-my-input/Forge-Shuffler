@@ -74,6 +74,15 @@ Every hit in the range is as likely. The traits compare the hit as rolled,
 before your block. A hit of 0 or less is a **miss**: no damage and no block
 lost.
 
+**On screen**, under the enemy's HP bar: its name, with I, II or III for the
+variant ("Samara II"); the hits it can land ("Hits 3–10", or "Hits 1–6, can
+miss" when some rolls are 0 or less); and its trait, with the threshold where
+it has one ("Hits above 6 make you bleed", "Weak to magic ×2"). The thresholds
+sit close to the attack, so an Orc III breaks your block with every hit, and a
+Samara III makes every hit bleed at attack 1 or 2: the line then says "Every
+hit ...". Pointing at the hit or trait line explains it in a sentence.
+`EnemyIntent` (`scripts/model/enemy_intent.gd`) words all of it from the rules.
+
 ## Block and bleeding
 
 - **Block** counts charges, up to max block. When a hit lands:
@@ -106,4 +115,5 @@ lost.
 ## Controls
 
 Mouse only: click a card in the hand to play it; click the deck or discard pile
-to look through it; Esc pauses.
+to look through it; point at the enemy's hit or trait line for what it means;
+Esc pauses.

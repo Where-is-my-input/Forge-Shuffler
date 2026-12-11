@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://drq5pagqeyruy"]
+[gd_scene load_steps=30 format=3 uid="uid://drq5pagqeyruy"]
 
 [ext_resource type="Script" path="res://Scenes/enemy.gd" id="1_jn0b0"]
 [ext_resource type="Texture2D" uid="uid://j20hpo1p60sh" path="res://Art/chupa_cu.png" id="2_b1hmp"]
@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://bl0ebcehbx6qi" path="res://Art/slash.png" id="16_bgdhu"]
 [ext_resource type="AudioStream" uid="uid://dnosuostfg8ei" path="res://sfx/sword-1a.wav" id="17_4wak2"]
 [ext_resource type="Script" path="res://Scenes/enemySfx.gd" id="17_sptya"]
+[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="21_hint"]
 [ext_resource type="AudioStream" uid="uid://h5huu2n2y8a5" path="res://sfx/sword-1b.wav" id="18_r4vy4"]
 [ext_resource type="AudioStream" uid="uid://bbgrfrijkv1e7" path="res://sfx/sword-arm-2a.wav" id="19_ni0p3"]
 [ext_resource type="AudioStream" uid="uid://bqdvrc5auwpgg" path="res://sfx/sword-arm-2b.wav" id="20_g6pei"]
@@ -217,6 +218,17 @@ stream_2/weight = 1.0
 stream_3/stream = ExtResource("20_g6pei")
 stream_3/weight = 1.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intent"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.06, 0.04, 0.04, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="Enemy" type="Node2D"]
 position = Vector2(4, -4)
 script = ExtResource("1_jn0b0")
@@ -243,18 +255,61 @@ offset_bottom = 25.0
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TextEdit" type="Label" parent="."]
-offset_left = 1043.0
-offset_top = 43.0
-offset_right = 1094.0
-offset_bottom = 86.0
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Intent" type="PanelContainer" parent="."]
+offset_left = 965.0
+offset_top = 41.0
+offset_right = 1143.0
+offset_bottom = 121.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_intent")
 
-[node name="SwordSprite" type="Sprite2D" parent="."]
-position = Vector2(1115, 63)
-scale = Vector2(0.106825, 0.106825)
+[node name="Lines" type="VBoxContainer" parent="Intent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="lblName" type="Label" parent="Intent/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Chupa-Cu I"
+horizontal_alignment = 2
+
+[node name="Hit" type="HBoxContainer" parent="Intent/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Sword" type="TextureRect" parent="Intent/Lines/Hit"]
+custom_minimum_size = Vector2(25, 22)
+layout_mode = 2
+script = ExtResource("21_hint")
+mouse_filter = 1
 texture = ExtResource("3_c3wkf")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="lblHit" type="Label" parent="Intent/Lines/Hit"]
+layout_mode = 2
+script = ExtResource("21_hint")
+mouse_filter = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Hits 1–8, can miss"
+horizontal_alignment = 2
+
+[node name="lblTrait" type="Label" parent="Intent/Lines"]
+layout_mode = 2
+script = ExtResource("21_hint")
+mouse_filter = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Steals 30% of your healing"
+horizontal_alignment = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
