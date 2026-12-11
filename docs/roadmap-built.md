@@ -82,6 +82,8 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       Play: the ore counter reads x0.
     - **For you to decide:** whether the regenerate and buff ores should also be earned during
       a run is asked in [QUESTIONS.md](../QUESTIONS.md).
+      - **Your answer (10 December 2026):** "They should be earned". Now
+        [N18](../ROADMAP.md#n18).
 
 ## B. Small improvements
 

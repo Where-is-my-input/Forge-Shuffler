@@ -57,12 +57,14 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
+- N17 (S) - our own sounds in place of the uncredited ones
 
 **Tier B**
 - N5 (M) - see what the enemy will do (being built: Codex)
 - N6 (M) - see what a card will do before you play it (after N5)
 - N7 (S) - HP, block and bleeding you can read at a glance
 - N8 (M) - a forge that shows its prices and what each card will become
+- N18 (S) - regenerate and buff ore earned as you climb
 - N9 (S) - whose turn it is, and a How to play page
 
 **Tier C**
@@ -99,6 +101,15 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   and controller play (N16) closes it: a house rule for every game, and the game is mouse-only
   today.
 
+**Added 11 December 2026:** your answers of 10 December in QUESTIONS.md, as N17–N18.
+- **Credits:** "Forging Flames" and "Black Smith Sounds" are both CC-BY 3.0 on OpenGameArt
+  (read from the pages you linked); `CREDITS.md` now says so, with the links. The Houshou Marine
+  clip stays, as you said. The uncredited sounds are swapped for ones we own: N17, in Tier A
+  because a public repo can't carry sounds of unknown licence.
+- **N3:** the regenerate and buff ores are earned as you climb: N18, in Tier B after the forge
+  that shows them (N8).
+- **N5:** the enemy names stay as the art files have them; noted in N5.
+
 #### A. Top priority: performance, bugs and broken controls
 - N1. Tests run, the game starts without errors, the menu gets its logo back. ✅ Built 9
   December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
@@ -106,6 +117,22 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
   ([notes](docs/roadmap-built.md#n2-the-hand-lands-off-screen-in-a-bigger-window-or-the-web-build)).
 - N3. A new game from the menu keeps the last run's ore. ✅ Built 9 December 2026, by Codex
   ([notes](docs/roadmap-built.md#n3-a-new-game-from-the-menu-keeps-the-last-runs-ore)).
+- <a id="n17"></a>N17. **Our own sounds in place of the uncredited ones (S).** Added 11 December
+  2026, from your answer in QUESTIONS.md (10 December 2026) on the sounds nobody credited
+  (punches, swords, swings, metal, spells, armour, `GameOver.wav`): "No, swap them for the ones
+  we own."
+  - Every sound in `sfx/` without a known licence is replaced: the hits, block, heal, magic,
+    miss and swing sounds and the first game over sound. The team's own sounds in
+    `Original-Assets/audio/SFX` (hit, slice, cracking, snap, click, box) are used where they
+    fit; the rest are made by the studio's synth (`wimi_audio`'s WimiSynth) from recipes kept
+    in the repo.
+  - The old files leave the repo (and `sfx/interface1.wav`, unused). `CREDITS.md` lists each
+    new sound and where it comes from; the in-game credits screen names the CC-BY 3.0 licence
+    of the music and the forge hammers, as that licence asks.
+  - Kept as they are: "Forging Flames" and "Black Smith Sounds" (CC-BY 3.0), and the Houshou
+    Marine clip (**your answer, 10 December 2026:** "It can stay").
+  - **Done when:** no file in `sfx/` lacks a licence or a source in `CREDITS.md`, a test plays
+    every battle and game over sound and finds each one loaded, and a playthrough sounds right.
 
 #### B. Small improvements
 - N4. The battle rules in one place, typed and tested. ✅ Built 9 December 2026
@@ -117,6 +144,8 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
     you bleed", "Strong hits break your block", "Weak to magic ×2", "Steals 50% of your
     healing". Where a trait has a threshold, the line says it ("hits above 6 make you bleed").
   - Hovering the line explains it in a sentence.
+  - **Your answer (10 December 2026)** on the names (Chupa-Cu, Greato Doggo, Samara and Orc,
+    with I, II, III for the variants, from the art files): "Fine."
   - **Done when:** for every kind and variant, the shown range and trait match the model (a
     test reads them from the screen nodes), and a windowed screenshot shows them readable over
     the art.
@@ -151,6 +180,16 @@ from the code and a playthrough on Godot 4.7, as N1–N16.
     Lvl 6: +Block").
   - **Done when:** a test spends each kind of ore and finds the counters, the greyed buttons
     and the next-buff line right; a windowed screenshot shows the forge.
+- <a id="n18"></a>N18. **Regenerate and buff ore earned as you climb (S).** Added 11 December
+  2026, from your answer in QUESTIONS.md (10 December 2026) to "Should they also be earned, say
+  one of each every few floors?": "They should be earned".
+  - Today a game has 3 regenerate ores and 5 buff ores, never refilled. Clearing floors now
+    earns more: one of each every few floors (the rate is for you to decide; the build starts
+    from a default and says which).
+  - The reward shows where the ore reward shows, and the forge's counters (N8) count it.
+  - A new game still starts from 3 and 5; Restart keeps them, as it keeps the ore.
+  - **Done when:** a test clears floors in the model and finds the earned ores at the right
+    floors, and how-it-plays says the rule.
 - <a id="n9"></a>N9. **Whose turn it is, and a How to play page (S).** Added 9 December 2026,
   from "making it clearer to play".
   - A short "Your turn" banner when the hand is dealt; the deck and discard counters say what
