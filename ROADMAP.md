@@ -62,7 +62,7 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N17 (S) - our own sounds in place of the uncredited ones
+- N17 (S) - our own sounds in place of the uncredited ones (being built: Claude)
 
 **Tier B**
 - N6 (M) - see what a card will do before you play it
