@@ -19,6 +19,7 @@ config/icon="res://Art/logo2.png"
 [autoload]
 
 Global="*res://global.gd"
+Sfx="*res://scripts/audio/game_sfx.gd"
 
 [debug]
 

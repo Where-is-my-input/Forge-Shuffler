@@ -43,7 +43,7 @@ offset_bottom = 413.0
 scale = Vector2(0.573405, 0.573405)
 theme_override_font_sizes/font_size = 50
 text = "Soundtrack:
-Forging Flames by Patrick Maney"
+Forging Flames by Patrick Maney (CC-BY 3.0)"
 
 [node name="lblSfx" type="Label" parent="."]
 offset_left = 400.0
@@ -53,8 +53,9 @@ offset_bottom = 573.0
 scale = Vector2(0.507308, 0.507308)
 theme_override_font_sizes/font_size = 50
 text = "Sfx:
-Black Smith Sounds by ItsEddie
-Houshou Marine"
+Black Smith Sounds by ItsEddie (CC-BY 3.0)
+Houshou Marine
+Where Is My Input"
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 z_index = -50

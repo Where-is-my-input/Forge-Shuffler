@@ -18,10 +18,17 @@ or the script that makes it. The in-game credits screen is `Scenes/credits.tscn`
 
 | File | What | Source | Licence |
 |---|---|---|---|
-| `sfx/blacksmith_1.wav` – `blacksmith_4.wav` | Forge hammer hits | "Black Smith Sounds" by ItsEddie, [OpenGameArt](https://opengameart.org/content/black-smith-sounds) | CC-BY 3.0 |
+| `sfx/blacksmith_1.wav`, `sfx/blacksmith_2.wav`, `sfx/blacksmith_3.wav`, `sfx/blacksmith_4.wav` | Forge hammer hits | "Black Smith Sounds" by ItsEddie, [OpenGameArt](https://opengameart.org/content/black-smith-sounds) | CC-BY 3.0 |
 | `sfx/GameOverMarine.wav` | Game over voice clip | credited to Houshou Marine | unknown; kept by the owner's answer (10 December 2026) |
-| `sfx/GameOver.wav` | Game over sound | not credited | unknown: to be replaced by our own (N17) |
-| `sfx/punch_*.wav`, `sfx/sword-*.wav`, `sfx/swing*.wav`, `sfx/metal-small*.wav`, `sfx/spell*.wav`, `sfx/armor-light.wav`, `sfx/interface1.wav` | Hits, block, heal, miss | not credited | unknown: to be replaced by our own (N17) |
+| `sfx/hit.wav` | You get hit | the team's own (Where Is My Input's Original-Assets library, `audio/SFX/hit.wav`) | the team's own |
+| `sfx/cracking.wav`, `sfx/snap.wav` | Your block breaks | the team's own (Original-Assets, `audio/SFX/`) | the team's own |
+| `sfx/synth/enemy_hit_1.wav`, `sfx/synth/enemy_hit_2.wav`, `sfx/synth/enemy_hit_3.wav` | A card hits the enemy | generated: `scripts/audio/battle_sounds.gd` recipes, baked by `tools/bake_sounds.gd` with wimi_audio's WimiSynth | the team's own |
+| `sfx/synth/block_1.wav`, `sfx/synth/block_2.wav` | Block up, a hit glancing off it | generated, as above | the team's own |
+| `sfx/synth/heal_c.wav`, `sfx/synth/heal_g.wav` | A Heal card | generated, as above | the team's own |
+| `sfx/synth/miss_1.wav`, `sfx/synth/miss_2.wav`, `sfx/synth/miss_3.wav` | The enemy misses | generated, as above | the team's own |
+| `sfx/synth/game_over.wav` | Game over | generated, as above | the team's own |
+
+`sfx/synth/baked.cfg` holds the baked recipes' fingerprints (see `tools/bake_sounds.gd`).
 
 ## Code
 

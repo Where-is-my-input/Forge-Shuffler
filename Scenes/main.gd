@@ -13,8 +13,6 @@ const MAIN_MENU_SCENE: String = "res://Scenes/main_menu.tscn"
 @onready var lbl_floor_record: Label = $GameScene/lblRecord/lblFloorRecord
 @onready var game_scene: Node2D = $GameScene
 @onready var forge: Forge = $Forge
-@onready var game_over_audio_0: AudioStreamPlayer2D = $GameOverMenu/gameOverAudio0
-@onready var game_over_audio_1: AudioStreamPlayer2D = $GameOverMenu/GameOverAudio1
 @onready var background_song: AudioStreamPlayer2D = $BackgroundSong
 @onready var timer_floor_end: Timer = $timerFloorEnd
 @onready var timer_game_over: Timer = $timerGameOver
@@ -111,9 +109,9 @@ func gameOver() -> void:
 	# Which jingle is a sound choice, not a rule: Godot's global generator.
 	match randi_range(0, 1):
 		0:
-			game_over_audio_0.play()
+			Sfx.play(BattleSounds.GAME_OVER)
 		1:
-			game_over_audio_1.play()
+			Sfx.play(BattleSounds.GAME_OVER_VOICE)
 
 
 func _on_btn_restart_pressed() -> void:

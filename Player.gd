@@ -30,7 +30,6 @@ var battle: BattleModel
 @onready var timer_draw_hand: Timer = $timerDrawHand
 @onready var lbl_heal: Label = $lblHeal
 @onready var lbl_max_block: Label = $Block/lblMaxBlock
-@onready var sfx: PlayerSfx = $SFX
 @onready var lbl_bleed: Label = $sprBleeding/lblBleed
 @onready var pause_menu: CanvasLayer = $PauseMenu
 
@@ -130,13 +129,13 @@ func showHit(hit: Dictionary) -> bool:
 	var damage: int = hit["damage"]
 	if hit["blocked"]:
 		if !hit["breaks_block"]:
-			sfx.playGetBlock()
+			Sfx.play(BattleSounds.BLOCK)
 		if hit["block_emptied"]:
-			sfx.playBreakBlock()
+			Sfx.play(BattleSounds.BLOCK_BREAK)
 	if hit["block_broken"]:
-		sfx.playBreakBlock()
+		Sfx.play(BattleSounds.BLOCK_BREAK)
 	if damage > 0:
-		sfx.playGetHit()
+		Sfx.play(BattleSounds.HURT)
 		lbl_damage_taken.visible = true
 		lbl_damage_taken.text = str("-", damage)
 		timer_damage_taken.start(3)
@@ -144,7 +143,7 @@ func showHit(hit: Dictionary) -> bool:
 		lbl_damage_taken.visible = true
 		if hit["miss"]:
 			lbl_damage_taken.text = str("miss")
-			sfx.playMiss()
+			Sfx.play(BattleSounds.MISS)
 		timer_damage_taken.start(3)
 	updateHUD()
 	if hit["dead"]:
@@ -168,13 +167,13 @@ func showCardBuff(played: Dictionary) -> void:
 
 ## Block or max block went up.
 func showBlock() -> void:
-	sfx.playGetBlock()
+	Sfx.play(BattleSounds.BLOCK)
 	updateHUD()
 
 
 ## A Heal card: the "+N" it gives (before the max HP cap).
 func showHeal(played: Dictionary) -> void:
-	sfx.playHeal()
+	Sfx.play(BattleSounds.HEAL)
 	var heal: int = played["heal"]
 	if heal > 0:
 		lbl_heal.text = str("+", heal)

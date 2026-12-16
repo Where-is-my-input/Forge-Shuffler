@@ -22,7 +22,6 @@ const FADE_IN_COLOR: Color = Color(0,0,0,0)
 @onready var timer_fadeout: Timer = $timerFadeout
 @onready var lbl_heal: Label = $lblHeal
 @onready var timer_flash: Timer = $timerFlash
-@onready var sfx: EnemySfx = $sfx
 
 ## The enemy this node shows (BattleModel.enemy, from setup()).
 var data: EnemyData = EnemyData.new()
@@ -49,7 +48,7 @@ func showHit(played: Dictionary) -> void:
 	lbl_damage_taken.visible = true
 	timer_damage_taken.start(10)
 	updateHud()
-	sfx.playGetHit()
+	Sfx.play(BattleSounds.ENEMY_HIT)
 	if played["enemy_dies"]:
 		die()
 
