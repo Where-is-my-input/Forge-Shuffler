@@ -85,6 +85,89 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       - **Your answer (10 December 2026):** "They should be earned". Now
         [N18](../ROADMAP.md#n18).
 
+### N17. Our own sounds in place of the uncredited ones
+
+- <a id="n17"></a>N17. **Our own sounds in place of the uncredited ones (S).** Added 11 December
+  2026, from your answer in QUESTIONS.md (10 December 2026) on the sounds nobody credited
+  (punches, swords, swings, metal, spells, armour, `GameOver.wav`): "No, swap them for the ones
+  we own."
+  - Every sound in `sfx/` without a known licence is replaced: the hits, block, heal, magic,
+    miss and swing sounds and the first game over sound. The team's own sounds in
+    `Original-Assets/audio/SFX` (hit, slice, cracking, snap, click, box) are used where they
+    fit; the rest are made by the studio's synth (`wimi_audio`'s WimiSynth) from recipes kept
+    in the repo.
+  - The old files leave the repo (and `sfx/interface1.wav`, unused). `CREDITS.md` lists each
+    new sound and where it comes from; the in-game credits screen names the CC-BY 3.0 licence
+    of the music and the forge hammers, as that licence asks.
+  - Kept as they are: "Forging Flames" and "Black Smith Sounds" (CC-BY 3.0), and the Houshou
+    Marine clip (**your answer, 10 December 2026:** "It can stay").
+  - **Modules ([N19](#n19-the-game-on-wimi-components)):** install
+    `wimi_audio`; the new sounds are WimiSynth recipes (baked to WAVs by a committed script, or
+    rendered at start), and the battle and game over sounds play through its `WimiSfx` bank
+    instead of the game's own `PlayerSFX.gd` / `enemySfx.gd` players, as long as the game sounds
+    the same where a sound is kept.
+  - **Done when:** no file in `sfx/` lacks a licence or a source in `CREDITS.md`, a test plays
+    every battle and game over sound and finds each one loaded, and a playthrough sounds right.
+  - ✅ **Built (16 December 2026).** Every battle and game over sound is now the team's own or
+    made from a recipe in the repo:
+
+    | When | Was (uncredited) | Now |
+    |---|---|---|
+    | You get hit | four punches | the team's `hit.wav` (Original-Assets) |
+    | Your block breaks or empties | three metal clangs | the team's `cracking.wav` and `snap.wav` |
+    | Your card hits the enemy | four sword hits | a synth blade: a bright swish, a steel "shing", a thump (3 takes) |
+    | Block goes up, or a hit glances off it | an armour rattle | a synth shield: a hard tick, a short clank of struck steel, a dull knock (2 takes) |
+    | A Heal card | two spells | a synth rising arpeggio over a shimmering pad, in C and in G |
+    | The enemy misses | three swings | a synth whoosh (3 takes) |
+    | Game over (one time in two) | `GameOver.wav` | a synth phrase: three falling notes in D minor, then a low D that sinks out over a deep boom |
+    | Game over (the other time) | the Houshou Marine clip | the same clip, at the same volume (your answer) |
+
+    - The recipes are in `scripts/audio/battle_sounds.gd`, baked into `sfx/synth/` by
+      `tools/bake_sounds.gd` (its header has the command), which also writes their
+      fingerprints to `sfx/synth/baked.cfg`. Baked rather than rendered at start: rendering
+      them took about 0.25 s on this PC, more on the web build.
+    - They play through `wimi_audio`'s `WimiSfx`: the autoload `Sfx` is `GameSfx`
+      (`scripts/audio/game_sfx.gd`), a `WimiSfx` with this bank, the buttons left silent and
+      the library's example sounds left out. `Scenes/PlayerSFX.gd`, `Scenes/enemySfx.gd` and
+      their nine players are gone. The music and the forge's hammers keep their own players
+      (both are kept sounds, and the forge is N14's).
+    - The sounds play from the middle now. The old players sat at the top-left corner of the
+      screen (a plain `Node` parent gave them no position), so every sound came about 3.5 dB
+      down and from the left.
+    - The team's `slice.wav` wasn't used: about 16% of its samples sit at full scale, so it
+      would play as a harsh burst. The blade is a recipe instead.
+    - The 18 uncredited files and `sfx/interface1.wav` (unused) left the repo. `CREDITS.md`
+      lists every sound file by name; the credits screen names the CC-BY 3.0 licence of the
+      music and the forge hammers, and the studio.
+    - **The numbers:** each sound sits where the old one played (short-term loudness, dBFS):
+      you get hit −17.5, the blade −19, the shield −17, the block breaking −20.3 and −18.9,
+      a heal −14 (the old spells were −12.5: a little tamer), a miss −18.5, game over −31 and
+      the voice clip −32 (the old two were −33.5, under the music that plays on). No sound
+      peaks above −4.5 dBFS as played. The battle sounds' files went from 3.2 MB of
+      uncompressed WAVs to 0.7 MB, imported compressed (QOA, about 150 KB in a build).
+    - **Modules ([N19](#n19-the-game-on-wimi-components)):** installed `wimi_audio` 1.0.1
+      (WimiSynth bakes the recipes, WimiSfx plays the bank); the game's `GameSfx`
+      is configuration on top of it. The bake and its checks are listed in the library's
+      `docs/HARVEST.md`, to become `WimiSynth.bake()` later.
+    - **Tests:** `tests/battle_sounds_test.gd` (5 tests, 187 checks): every sound file in
+      `sfx/` is named in `CREDITS.md` and none is waiting to be replaced; each event loads its
+      sounds; each baked file is its recipe's (it fails when a recipe changes without a bake);
+      each sound sits within 1 dB of its level and peaks under −1 dBFS; and in the battle scene
+      a miss, a hit, a glancing hit, a hit taking the last block, a block-breaking hit, block
+      up, a heal, a card hit and game over each play their sound through `Sfx` (both game over
+      sounds come up), with no battle sound left on a player of its own. The whole suite (87
+      tests) passes; a windowed battle run logs no errors.
+    - **Try by hand:** play a few floors with sound on: take a hit, a miss, a hit on your block
+      and one that breaks it, heal, attack and use magic; die twice or more to hear both game
+      over sounds. Are they loud enough over the music, and do they fit? You can also play the
+      files in `sfx/synth/` on their own.
+    - **For you to decide:**
+      - How the new sounds sound (I can't hear them). Each is a recipe in
+        `scripts/audio/battle_sounds.gd`: tell me which to change ("the heal is too sweet",
+        "louder hits") and it gets re-baked.
+      - Menu and forge buttons stay silent, as before. `WimiSfx` can give every button a soft
+        click (and a back sound for Back). Want that?
+
 ### N19. The game on wimi-components
 
 - <a id="n19"></a>N19. **The game on wimi-components (S).** Added 11 December 2026, from the
@@ -112,7 +195,7 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     | The game's own | Module | Where |
     |---|---|---|
     | Test runner (`addons/wimi_test`) | `wimi_test` 1.0.2 | moved now |
-    | Battle and game over sounds: `Scenes/PlayerSFX.gd`, `Scenes/enemySfx.gd`, nine players with random streams | `wimi_audio` (WimiSynth recipes for the new sounds, `WimiSfx` to play them) | [N17](../ROADMAP.md#n17) |
+    | Battle and game over sounds: `Scenes/PlayerSFX.gd`, `Scenes/enemySfx.gd`, nine players with random streams | `wimi_audio` (WimiSynth recipes for the new sounds, `WimiSfx` to play them) | [N17](#n17-our-own-sounds-in-place-of-the-uncredited-ones) |
     | Hit stop and screen shake (not written yet) | `wimi_gameplay` (hit stop), `wimi_camera` (shake) | [N11](../ROADMAP.md#n11) |
     | Mouse-only controls, the menus and pause | `wimi_input`, `wimi_ui` | [N16](../ROADMAP.md#n16) |
     | Hover tips that wrap (`Scenes/hover_hint.gd`, from N5) | `wimi_ui`, which gets a wrapping tooltip in the library | [N16](../ROADMAP.md#n16) |

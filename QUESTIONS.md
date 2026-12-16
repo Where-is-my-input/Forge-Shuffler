@@ -9,6 +9,12 @@ committed: the questions of items landed meanwhile wait, and are added once your
 taken in. So save, then say so.
 
 **Tier A**
+- [N17](docs/roadmap-built.md#n17-our-own-sounds-in-place-of-the-uncredited-ones) (our own
+  sounds). Chosen while building it:
+  - The new sounds (the blade, the shield, the heal, the miss, the game over phrase) and every
+    sound's loudness were set without hearing them. Play a few floors: which should change?
+  - Menu and forge buttons stay silent, as before. The sound library can give every button a
+    soft click (and a back sound for Back). Want that?
 
 **Tier B**
 - [N5](docs/roadmap-built.md#n5-see-what-the-enemy-will-do) (what the enemy will do, under its HP

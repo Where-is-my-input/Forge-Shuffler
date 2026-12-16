@@ -62,7 +62,6 @@ The queue at a glance, in its order. "being built" items are in a worktree now; 
 items wait for that one to land first (they change the same code).
 
 **Tier A**
-- N17 (S) - our own sounds in place of the uncredited ones (being built: Claude)
 
 **Tier B**
 - N6 (M) - see what a card will do before you play it
@@ -129,27 +128,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n2-the-hand-lands-off-screen-in-a-bigger-window-or-the-web-build)).
 - N3. A new game from the menu keeps the last run's ore. ✅ Built 9 December 2026, by Codex
   ([notes](docs/roadmap-built.md#n3-a-new-game-from-the-menu-keeps-the-last-runs-ore)).
-- <a id="n17"></a>N17. **Our own sounds in place of the uncredited ones (S).** Added 11 December
-  2026, from your answer in QUESTIONS.md (10 December 2026) on the sounds nobody credited
-  (punches, swords, swings, metal, spells, armour, `GameOver.wav`): "No, swap them for the ones
-  we own."
-  - Every sound in `sfx/` without a known licence is replaced: the hits, block, heal, magic,
-    miss and swing sounds and the first game over sound. The team's own sounds in
-    `Original-Assets/audio/SFX` (hit, slice, cracking, snap, click, box) are used where they
-    fit; the rest are made by the studio's synth (`wimi_audio`'s WimiSynth) from recipes kept
-    in the repo.
-  - The old files leave the repo (and `sfx/interface1.wav`, unused). `CREDITS.md` lists each
-    new sound and where it comes from; the in-game credits screen names the CC-BY 3.0 licence
-    of the music and the forge hammers, as that licence asks.
-  - Kept as they are: "Forging Flames" and "Black Smith Sounds" (CC-BY 3.0), and the Houshou
-    Marine clip (**your answer, 10 December 2026:** "It can stay").
-  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** install
-    `wimi_audio`; the new sounds are WimiSynth recipes (baked to WAVs by a committed script, or
-    rendered at start), and the battle and game over sounds play through its `WimiSfx` bank
-    instead of the game's own `PlayerSFX.gd` / `enemySfx.gd` players, as long as the game sounds
-    the same where a sound is kept.
-  - **Done when:** no file in `sfx/` lacks a licence or a source in `CREDITS.md`, a test plays
-    every battle and game over sound and finds each one loaded, and a playthrough sounds right.
+- N17. Our own sounds in place of the uncredited ones. ✅ Built 16 December 2026
+  ([notes](docs/roadmap-built.md#n17-our-own-sounds-in-place-of-the-uncredited-ones)).
 - N19. The game on wimi-components. ✅ Built 11 December 2026
   ([notes](docs/roadmap-built.md#n19-the-game-on-wimi-components)).
 
@@ -287,7 +267,7 @@ Bugs and gaps found while building something else, not fixed on the way.
 - The battle music is a 32 MB WAV imported uncompressed, so it alone makes the web download
   about 32 MB. Importing it compressed (QOA) or as an OGG would cut that down a lot.
 - Three Godot editor temp files are committed (`Scenes/car7273.tmp`, `Scenes/mai9A62.tmp`,
-  `Scenes/plaA400.tmp`); `sfx/interface1.wav` is in the repo but unused.
+  `Scenes/plaA400.tmp`).
 - The deck and discard counters are rewritten every frame (`# TODO optimize` in `Deck.gd` and
   `Cemetery.gd`).
 - Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
