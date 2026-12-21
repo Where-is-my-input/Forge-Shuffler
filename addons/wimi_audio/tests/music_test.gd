@@ -290,9 +290,13 @@ func test_duck_lowers_and_muffles_the_bus() -> void:
 	music.clear_duck(0.2)
 	check(await wait_until(func() -> bool: return is_equal_approx(amplify.volume_db, 0.0), 2.0), "clear_duck fades the bus back")
 	check_near(music.duck_db(), 0.0, 0.001, "duck_db is 0 again")
-	for slot in AudioServer.get_bus_effect_count(index):
-		if AudioServer.get_bus_effect(index, slot) is AudioEffectLowPassFilter:
-			check(not AudioServer.is_bus_effect_enabled(index, slot), "the muffle is off again")
+	# The level can be back a frame before the fade reports its end.
+	var muffled := func() -> bool:
+		for slot in AudioServer.get_bus_effect_count(index):
+			if AudioServer.get_bus_effect(index, slot) is AudioEffectLowPassFilter:
+				return AudioServer.is_bus_effect_enabled(index, slot)
+		return true
+	check(await wait_until(func() -> bool: return not muffled.call(), 2.0), "the muffle is off again")
 	# A fade is gradual.
 	music.duck(-20.0, 0.5)
 	await tree.process_frame

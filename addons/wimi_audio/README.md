@@ -65,7 +65,9 @@ variant), `takes` (renders each recipe N times with different noise seeds),
 first variant, no jitter: interface sounds), `voices` (cap; the oldest of the
 event gives way; a voice counts for as long as it really sounds, not until its estimated end, so a late mixer on a loaded machine cannot push a cue above its cap), `cooldown` (s), `max_per_frame`, `important` (never stolen
 when the pool is full), `max_distance` (placed sounds: gone by this distance;
-default `max_distance_3d` / `max_distance_2d`). Missing files are skipped
+default `max_distance_3d` / `max_distance_2d`), `unit_size` (3D: full volume within
+this many metres; default `unit_size_3d`), `filter_cutoff_hz` (3D: distance muffles
+it above this frequency; default `filter_cutoff_hz_3d`). Missing files are skipped
 silently.
 
 API: `add_event`, `add_bank`, `remove_event`, `has_event`, `get_event`,
@@ -104,10 +106,12 @@ on where it last was). The physics tick runs only while something follows.
 A node that can't be followed (null, a plain Node, one outside the tree)
 plays the sound at `position`, or flat.
 
-3D voices: `unit_size_3d` (8 m at full volume), `max_distance_3d` (220 m;
+3D voices: `unit_size_3d` (8 m at full volume; an entry's `unit_size` overrides
+it), `max_distance_3d` (220 m;
 an entry's `max_distance` overrides it), `max_db_3d` (0: a sound next to the
-listener is never louder than its file; Godot's own default is +3), no
-Doppler.
+listener is never louder than its file; Godot's own default is +3),
+`filter_cutoff_hz_3d` (5000, Godot's own: distance muffles a sound above it; an
+entry's `filter_cutoff_hz` overrides it), no Doppler.
 
 2D voices: `max_distance_2d` (2000 px; an entry's `max_distance` overrides it),
 `attenuation_2d` (1, Godot's own fall-off; 0 plays a sound as loud at the
@@ -278,6 +282,6 @@ loudness, loops, WAV round trip, wrap guard, ping-pong loops, full scale,
 recipes, caches, export), the
 example recipes (no clipping, on their loudness targets, seamless loop), SFX
 pools (caps, stealing, important cues, cooldowns, frame cap, missing files,
-buttons, voices that follow a moving node in 2D and 3D, per-event distance),
+buttons, voices that follow a moving node in 2D and 3D, per-event distance, unit size and distance filter),
 music (fallbacks, equal-power crossfade, stings, paused tree, track gains, no-repeat random picks, ducking, a silent mode) and
 the gate (exact restore, fades, kept buses), plus the demo's controls.

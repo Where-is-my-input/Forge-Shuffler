@@ -62,15 +62,18 @@ func test_fade_back_in() -> void:
 	var rises := true
 	var steps := 0
 	var cab_stayed_muted := true
+	# The fade runs on game time, which a project whose tests run at --fixed-fps gets through faster
+	# than the clock.
+	var took := 0.0
 	while gate.is_silenced() and Time.get_ticks_msec() - started < 4000:
 		await tree.process_frame
+		took += tree.root.get_process_delta_time()
 		if not AudioServer.is_bus_mute(world):
 			var volume := AudioServer.get_bus_volume_db(world)
 			rises = rises and volume >= last
 			last = volume
 			steps += 1
 		cab_stayed_muted = cab_stayed_muted and AudioServer.is_bus_mute(AudioServer.get_bus_index(CAB))
-	var took := (Time.get_ticks_msec() - started) / 1000.0
 	check(_restored() and not gate.is_silenced(), "faded back in, then every bus exactly as it was")
 	check(rises and steps >= 5 and took >= 0.4 and took < 2.5, "over %d steps in %.2f s, rising all the way" % [steps, took])
 	check(cab_stayed_muted, "the bus the player had muted stayed muted throughout")

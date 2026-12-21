@@ -469,3 +469,27 @@ func test_preload_variants_loads_every_event() -> void:
 	check(not sfx._streams.has(&"one") and not sfx._streams.has(&"two"), "variants are loaded on first use")
 	sfx.preload_variants()
 	check(sfx._streams.has(&"one") and sfx._streams.has(&"two"), "preload_variants() loads every event up front")
+
+
+func test_each_3d_event_carries_its_own_unit_size_and_filter() -> void:
+	var sfx := _make(func(s: WimiSfx) -> void:
+		s.voices_3d = 1
+		s.unit_size_3d = 3.0
+		s.filter_cutoff_hz_3d = 9000.0)
+	sfx.add_event(&"step", {"streams": [_long]})
+	sfx.add_event(&"cannon", {"streams": [_long], "unit_size": 14.0, "filter_cutoff_hz": 7000.0})
+	var voice := sfx.play_3d(&"cannon", Vector3.ZERO)
+	check_eq(voice.unit_size, 14.0, "an entry's unit_size carries it further at full volume")
+	check_eq(voice.attenuation_filter_cutoff_hz, 7000.0, "and its filter_cutoff_hz sets where distance muffles it")
+	var next := sfx.play_3d(&"step", Vector3.ZERO)
+	check(next == voice, "the next sound takes the same pooled voice")
+	check_eq(next.unit_size, 3.0, "and is back to unit_size_3d")
+	check_eq(next.attenuation_filter_cutoff_hz, 9000.0, "and to filter_cutoff_hz_3d")
+	var own := sfx.create_player(&"cannon", WimiSfx.Space.SPACE_3D) as AudioStreamPlayer3D
+	check(own.unit_size == 14.0 and own.attenuation_filter_cutoff_hz == 7000.0, "create_player reads both as well")
+	own.free()
+	var plain := _make()
+	plain.add_event(&"step", {"streams": [_long]})
+	var usual := plain.play_3d(&"step", Vector3.ZERO)
+	check_eq(usual.unit_size, 8.0, "a game that sets neither keeps the 8 m")
+	check_eq(usual.attenuation_filter_cutoff_hz, 5000.0, "and Godot's own filter")

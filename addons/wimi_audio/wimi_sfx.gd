@@ -90,13 +90,18 @@ static var instance: WimiSfx
 ## On: an event with several variants never plays the same one twice running
 ## (the default). Off: every play picks at random from all of them.
 @export var avoid_repeats: bool = true
-## 3D: full volume within this many metres.
+## 3D: full volume within this many metres; an entry's "unit_size"
+## overrides it.
 @export var unit_size_3d: float = 8.0
 ## 3D: gone by this distance; an entry's "max_distance" overrides it.
 @export var max_distance_3d: float = 220.0
 ## 3D: the most a sound near the listener is raised, dB. 0 plays it no louder
 ## than its file; Godot's own AudioStreamPlayer3D default is 3.
 @export var max_db_3d: float = 0.0
+## 3D: distance muffles a sound above this frequency, Hz (the player's
+## attenuation_filter_cutoff_hz; 5000 is Godot's own, higher keeps far sounds
+## brighter); an entry's "filter_cutoff_hz" overrides it.
+@export var filter_cutoff_hz_3d: float = 5000.0
 ## 2D: gone by this distance, pixels; an entry's "max_distance" overrides it.
 @export var max_distance_2d: float = 2000.0
 ## 2D: how fast a sound fades with distance (AudioStreamPlayer2D.attenuation:
@@ -206,6 +211,10 @@ func _exit_tree() -> void:
 ##   important           - never stolen by another event when the pool is full
 ##   max_distance        - placed sounds (2D, 3D): gone by this distance
 ##                         (default max_distance_2d / max_distance_3d)
+##   unit_size           - 3D: full volume within this many metres
+##                         (default unit_size_3d)
+##   filter_cutoff_hz    - 3D: distance muffles it above this frequency
+##                         (default filter_cutoff_hz_3d)
 func add_event(event: StringName, entry: Dictionary) -> void:
 	_events[event] = entry
 	_streams.erase(event)
@@ -407,7 +416,9 @@ func create_player(event: StringName, space: Space = Space.FLAT) -> Node:
 	player.set("bus", _bus_for(entry))
 	player.set("pitch_scale", maxf(0.05, float(entry.get("pitch", 1.0))))
 	player.set("volume_db", float(entry.get("db", 0.0)))
-	if space != Space.FLAT:
+	if space == Space.SPACE_3D:
+		_set_reach_3d(player as AudioStreamPlayer3D, entry)
+	elif space == Space.SPACE_2D:
 		player.set("max_distance", _max_distance(space, entry))
 	return player
 
@@ -485,7 +496,7 @@ func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pi
 				"local": (follow as Node2D).global_transform.affine_inverse() * player_2d.global_position}
 	elif space == Space.SPACE_3D:
 		var player_3d := player as AudioStreamPlayer3D
-		player_3d.max_distance = _max_distance(space, entry)
+		_set_reach_3d(player_3d, entry)
 		player_3d.global_position = where
 		if follow is Node3D:
 			_follows[player] = {"node": follow.get_instance_id(),
@@ -597,6 +608,7 @@ func _make_player(space: Space) -> Node:
 		# max_db_3d 0: Godot's default (+3) makes a sound next to the listener
 		# louder than its file.
 		player_3d.max_db = max_db_3d
+		player_3d.attenuation_filter_cutoff_hz = filter_cutoff_hz_3d
 		player_3d.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 		player_3d.bus = bus
 		return player_3d
@@ -616,6 +628,14 @@ func _bus_for(entry: Dictionary) -> StringName:
 func _max_distance(space: Space, entry: Dictionary) -> float:
 	var fallback := max_distance_2d if space == Space.SPACE_2D else max_distance_3d
 	return float(entry.get("max_distance", fallback))
+
+
+## How `player` carries a placed sound of `entry`: set on every play, since a
+## pooled voice still has what the sound before it asked for.
+func _set_reach_3d(player: AudioStreamPlayer3D, entry: Dictionary) -> void:
+	player.max_distance = _max_distance(Space.SPACE_3D, entry)
+	player.unit_size = float(entry.get("unit_size", unit_size_3d))
+	player.attenuation_filter_cutoff_hz = float(entry.get("filter_cutoff_hz", filter_cutoff_hz_3d))
 
 
 static func _loops(stream: AudioStream) -> bool:
