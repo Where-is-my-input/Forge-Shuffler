@@ -66,7 +66,7 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N12 (M) - the enemy's attack you can see coming and feel (after N11)
+- N12 (M) - the enemy's attack you can see coming and feel (after N11) (being built: Claude)
 - N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11)
 - N14 (M) - forge effects: sparks, ticks and unlocks (after N8)
 - N15 (S) - a game over screen worth reading (after N13)
