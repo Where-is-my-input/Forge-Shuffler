@@ -51,6 +51,11 @@ taken in. So save, then say so.
     another rhythm?
   - After a Restart you climb from floor 0 again and earn them again at 3, 6, 9, as the plain ore
     does, so restarting over and over collects them. Fine, or only on floors above your record?
+- [N9](docs/roadmap-built.md#n9-whose-turn-it-is-and-a-how-to-play-page) (How to play and the turn
+  banner):
+  - Read the How to play page (main menu): is anything missing or badly put? To stay at five lines
+    it leaves out bleeding, buffs unlocking through Upgrade, and the ores earned every 3 floors.
+  - "Your turn" sits over the middle of the enemy for about a second. Fine there?
 
 **Tier C**
 

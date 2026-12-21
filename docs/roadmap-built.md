@@ -483,6 +483,39 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the rate, and earning them again after a Restart
       ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N9. Whose turn it is, and a How to play page
+
+- <a id="n9"></a>N9. **Whose turn it is, and a How to play page (S).** Added 9 December 2026,
+  from "making it clearer to play".
+  - A short "Your turn" banner when the hand is dealt; the deck and discard counters say what
+    they are ("Deck 9", "Discard 6").
+  - A How to play page from the main menu and the pause menu: one screen, the loop in five
+    lines and the four card types, taken from the doc.
+  - **Done when:** a test opens the page from both menus and finds the banner each turn; a
+    windowed screenshot shows the page.
+  - ✅ **Built (21 December 2026).** "Your turn" shows over each new hand for about a second (a
+    floor's first hand and the one after Restart too). It takes no mouse, cards can be played at
+    once, and it goes as soon as one is played or the game is paused. The piles say "Deck 12" and
+    "Discard 0". A How to play button in the main menu and the pause menu opens one page: the loop
+    in five lines, the four card types as real cards, and what the forge is for. Back, Esc or a pad's
+    B returns to the menu it came from; over the pause menu the battle stays paused as it was.
+    - The page is `Scenes/how_to_play.tscn`, used by both menus; the banner is `TurnBanner`
+      (`Scenes/turn_banner.gd`). The counters change only when their pile does (they were rewritten
+      every frame: a Loose end).
+    - **The numbers:** 78 tests in 11 suites, 38 s.
+    - **Tests:** `tests/how_to_play_test.gd` (3 tests, 147 checks) opens and closes the page from
+      both menus, with the battle unchanged and still paused behind it, and checks that everything
+      sits inside the view; `tests/battle_scene_test.gd` follows the banner and the counters through
+      six turns with a reshuffle, a floor's end, game over and Restart.
+    - **Screenshots** (windowed): the page, the banner over a hand with a card lifted, the main
+      menu and the pause menu with the new button.
+    - **Not checked:** a real controller (its B was a simulated press) and the web build.
+    - **Try by hand:** play a card while the banner is up; pause, open How to play, press Esc, then
+      Resume.
+    - **Modules:** `wimi_ui` (Back, focus and the theme).
+    - **Built by** an Opus 5.6 agent at medium effort, checked by Claude.
+    - **For you to decide:** the page's words and the banner's place ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## C. Bigger improvements
 
 ## D. New features (last)

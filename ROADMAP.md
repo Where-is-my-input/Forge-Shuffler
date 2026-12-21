@@ -64,7 +64,6 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N9 (S) - whose turn it is, and a How to play page (being built: Claude)
 
 **Tier C**
 - N10 (M) - cards that deal, lift, fly and shuffle
@@ -142,14 +141,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n8-a-forge-that-shows-its-prices-and-what-each-card-will-become)).
 - N18. Regenerate and buff ore earned as you climb. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n18-regenerate-and-buff-ore-earned-as-you-climb)).
-- <a id="n9"></a>N9. **Whose turn it is, and a How to play page (S).** Added 9 December 2026,
-  from "making it clearer to play".
-  - A short "Your turn" banner when the hand is dealt; the deck and discard counters say what
-    they are ("Deck 9", "Discard 6").
-  - A How to play page from the main menu and the pause menu: one screen, the loop in five
-    lines and the four card types, taken from the doc.
-  - **Done when:** a test opens the page from both menus and finds the banner each turn; a
-    windowed screenshot shows the page.
+- N9. Whose turn it is, and a How to play page. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n9-whose-turn-it-is-and-a-how-to-play-page)).
 
 #### C. Bigger improvements
 - <a id="n10"></a>N10. **Cards that deal, lift, fly and shuffle (M).** Added 9 December 2026,
@@ -231,8 +224,6 @@ Bugs and gaps found while building something else, not fixed on the way.
   about 32 MB. Importing it compressed (QOA) or as an OGG would cut that down a lot.
 - Three Godot editor temp files are committed (`Scenes/car7273.tmp`, `Scenes/mai9A62.tmp`,
   `Scenes/plaA400.tmp`).
-- The deck and discard counters are rewritten every frame (`# TODO optimize` in `Deck.gd` and
-  `Cemetery.gd`).
 - Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
   of the labels involved):
   - The enemy's "+N" heal label stays until its next hit.
