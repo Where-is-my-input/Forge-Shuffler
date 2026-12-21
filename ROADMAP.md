@@ -64,7 +64,7 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N18 (S) - regenerate and buff ore earned as you climb
+- N18 (S) - regenerate and buff ore earned as you climb (being built: Claude)
 - N9 (S) - whose turn it is, and a How to play page
 
 **Tier C**
