@@ -30,6 +30,11 @@ down, and so is every "÷" and "/" below.
 6. **Record** is the best floor reached since you pressed Play: Restart keeps
    it, going back to the main menu starts it again from 0.
 
+**On screen:** each time a hand is dealt, a "Your turn" banner shows over it for
+about a second (`TurnBanner`). It is gone sooner if you play or pause, takes no
+click, and the cards can be played at once. The counters over the two piles say
+how many cards are in each: "Deck 9", "Discard 6".
+
 ## Cards
 
 A deck of 15 cards. Each has a type, a power (the big number) and a level (the
@@ -161,3 +166,8 @@ it; click the deck or discard pile to look through it; point at the enemy's hit
 or trait line, or at your block, for what it means; in the forge, point at a
 button, a buff line or an ore for what it does, and hold Upgrade or Buff+ to
 repeat it; Esc pauses.
+
+**How to play**, in the main menu and the pause menu, opens one page with the loop in
+five lines, the four card types and what the forge is for (`Scenes/how_to_play.tscn`:
+its words change with the rules here). Back, Esc or a pad's B goes back to the menu
+it came from; opened from the pause menu, the battle stays paused.

@@ -252,3 +252,72 @@ func test_forge_buttons_follow_the_rules() -> void:
 	slot.btn_upgrade.button_up.emit()
 	check_eq(card.data.to_dict(), kept, "no ore, no upgrade")
 	await tree.create_timer(0.2).timeout
+
+
+## The counters say what they count, as the model has it.
+func _check_counters(battle: BattleScene, label: String) -> void:
+	check_eq(_text(battle, "GameScene/Player/Deck/TextEdit"), "Deck %d" % battle.battle.draw_pile.size(), "%s: the deck's counter" % label)
+	check_eq(_text(battle, "GameScene/Player/Cemetery/TextEdit"), "Discard %d" % battle.battle.discard_pile.size(), "%s: the discard pile's counter" % label)
+
+
+## The banner is up, clear of the hand and out of the mouse's way.
+func _check_banner(battle: BattleScene, label: String) -> void:
+	var banner: TurnBanner = battle.player.turn_banner
+	check(banner.is_visible_in_tree(), "%s: the banner shows" % label)
+	check_eq(_text(banner, "lblTurn"), "Your turn", "%s: it says whose turn it is" % label)
+	check_eq([banner.mouse_filter, (banner.get_node("lblTurn") as Control).mouse_filter], [Control.MOUSE_FILTER_IGNORE, Control.MOUSE_FILTER_IGNORE], "%s: it takes no click" % label)
+	for card: Card in battle.player.cards.get_children():
+		check_eq(card.state, 1, "%s: the cards can be played at once" % label)
+		battle.player.cards.previewCard(card)
+		check(not banner.get_global_rect().intersects(card.drawnRect()), "%s: clear of the hand" % label)
+		check(not banner.get_global_rect().intersects(battle.player.preview_panel.get_global_rect()), "%s: clear of the preview" % label)
+	battle.player.cards.clearPreview()
+	check(not banner.get_global_rect().intersects((battle.enemies.current().get_node("Intent") as Control).get_global_rect()), "%s: clear of the enemy's panel" % label)
+
+
+func test_the_banner_and_the_counters_through_turns_and_floors() -> void:
+	var battle: BattleScene = await _open_battle(321)
+	var model: BattleModel = battle.battle
+	var banner: TurnBanner = battle.player.turn_banner
+	# Nobody dies: 15 cards last five turns, so the sixth hand needs a reshuffle.
+	var reshuffled: bool = false
+	for turn: int in 6:
+		var label: String = "turn %d" % turn
+		_check_banner(battle, label)
+		_check_counters(battle, label)
+		check_eq(model.hand.size(), BattleRules.HAND_SIZE, "%s: a full hand" % label)
+		if turn == 0:
+			await tree.create_timer(TurnBanner.FADE_IN + TurnBanner.HOLD + TurnBanner.FADE_OUT + 0.3).timeout
+			check(not banner.visible, "the banner goes away by itself")
+		model.player.hp = 1000
+		model.enemy.max_hp = 1000
+		model.enemy.hp = 1000
+		var discarded: int = model.discard_pile.size()
+		battle.player.cards.cardAction(battle.player.cards.get_child(0) as Card)
+		check(not banner.visible, "%s: played, so the banner is gone" % label)
+		_check_counters(battle, label + ", played")
+		await tree.create_timer(1.5).timeout
+		check(not banner.visible, "%s: no banner in the enemy's turn" % label)
+		check(await wait_until(func() -> bool: return not model.hand.is_empty(), 5.0), "%s: the next hand is dealt" % label)
+		reshuffled = reshuffled or model.discard_pile.size() < discarded
+	check(reshuffled, "the discard pile went back into the deck")
+
+	battle.endFloor(true)
+	check(not banner.visible, "the floor's end: no banner")
+	_check_counters(battle, "the floor's end")
+	battle.continueGameScene()
+	_check_banner(battle, "the next floor")
+	_check_counters(battle, "the next floor")
+	battle.player.pause_menu.visible = true
+	check(not banner.visible, "paused: no banner behind the menu")
+	battle.player.pause_menu.visible = false
+
+	battle.player.gameOver()
+	battle.gameOver()
+	_check_counters(battle, "game over")
+	battle._on_btn_restart_pressed()
+	_check_counters(battle, "Restart")
+	check(not banner.visible, "Restart: no banner before the hand")
+	check(await wait_until(func() -> bool: return not model.hand.is_empty(), 5.0), "Restart deals a hand")
+	_check_banner(battle, "Restart's hand")
+	_check_counters(battle, "Restart's hand")

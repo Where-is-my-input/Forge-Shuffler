@@ -6,9 +6,16 @@ extends Node2D
 @onready var cemetery_cards: Node = $CemeteryCards
 
 
-func _process(_delta: float) -> void:
-	# TODO optimize
-	text_edit.text = str(getCemeterySize())
+func _ready() -> void:
+	cemetery_cards.child_order_changed.connect(showCount)
+	showCount()
+
+
+## The counter: called whenever a card joins or leaves the pile.
+func showCount() -> void:
+	# Also emitted while the scene is being freed, the label maybe already gone.
+	if is_inside_tree():
+		text_edit.text = tr("Discard %d") % getCemeterySize()
 
 
 func getCemeterySize() -> int:

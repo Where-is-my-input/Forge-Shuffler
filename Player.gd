@@ -37,6 +37,7 @@ var battle: BattleModel
 @onready var preview_panel: PanelContainer = $Preview
 @onready var lbl_preview_effect: Label = $Preview/Lines/lblEffect
 @onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
+@onready var turn_banner: TurnBanner = $TurnBanner
 
 @onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
 @onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
@@ -50,6 +51,8 @@ func _ready() -> void:
 	battle = main.battle
 	lbl_heal.visible = false
 	pause_menu.visibility_changed.connect(cards.refreshPreview)
+	# Paused, the banner would sit under the menu's buttons.
+	pause_menu.visibility_changed.connect(turn_banner.clear)
 	deck.generateDeck(battle.new_deck(DeckSize))
 	Global.setDeck(deck)
 	draw(BattleRules.HAND_SIZE)
@@ -117,6 +120,7 @@ func reshuffle() -> void:
 
 
 ## Draws `count` cards (BattleModel.draw) and deals their nodes into the hand.
+## Your turn starts: the banner says so.
 func draw(count: int) -> void:
 	var drawn: Dictionary = battle.draw(count)
 	if drawn["reshuffled"]:
@@ -127,6 +131,7 @@ func draw(count: int) -> void:
 		newCard.addToHand(handPosition(slot))
 		newCard.removeParent()
 		cards.add_child(newCard)
+	turn_banner.announce()
 
 
 ## Your HP, block, bleeding and ore, in words from the model.

@@ -8,9 +8,16 @@ const CardBase: PackedScene = preload("res://Scenes/card.tscn")
 @onready var text_edit: Label = $TextEdit
 
 
-func _process(_delta: float) -> void:
-	# TODO optimize
-	text_edit.text = str(getDeckSize())
+func _ready() -> void:
+	deck_cards.child_order_changed.connect(showCount)
+	showCount()
+
+
+## The counter: called whenever a card joins or leaves the pile.
+func showCount() -> void:
+	# Also emitted while the scene is being freed, the label maybe already gone.
+	if is_inside_tree():
+		text_edit.text = tr("Deck %d") % getDeckSize()
 
 
 ## Makes a hidden card node for each card of a new deck, in order.

@@ -17,6 +17,7 @@ func endTurn() -> void:
 ## Every card in the hand goes to the discard pile.
 func killCards() -> void:
 	clearPreview()
+	player.turn_banner.clear()
 	for n: Card in get_children():
 		n.removeFromPlay()
 		n.removeParent()

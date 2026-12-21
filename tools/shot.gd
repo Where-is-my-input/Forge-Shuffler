@@ -31,6 +31,8 @@ extends SceneTree
 ##   --floor=<n>        forge only: ... on reaching floor n (default 1)
 ##   --forged=<n>       forge only: ... with the first n cards upgraded until their buff is
 ##                      on, some of them further
+##   --pause=1          battle only: then pause
+##   --press=<path>     then press this button (a node path from the scene's root)
 ##   --hover=<path>     point the mouse at this Control (a node path from the
 ##                      scene's root; "enemy/..." is under the battle's enemy)
 ##                      and wait for its tooltip

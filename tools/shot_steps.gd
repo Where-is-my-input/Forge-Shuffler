@@ -46,7 +46,13 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		hand.cardAction(hand.get_child(_option("play", "0").to_int()) as Card)
 	if battle != null and _options.has("forge"):
 		_open_forge(battle)
-	await _tree.create_timer(_option("wait", "0.5").to_float()).timeout
+	if battle != null and _options.has("pause"):
+		Engine.time_scale = 0.0
+		battle.player.pause_menu.visible = true
+	if _options.has("press"):
+		(opened.get_node(_option("press", "")) as BaseButton).pressed.emit()
+	# In real seconds: a paused battle has a time scale of 0.
+	await _tree.create_timer(_option("wait", "0.5").to_float(), true, false, true).timeout
 	if _options.has("hover"):
 		await _hover(opened, _option("hover", ""))
 	var path: String = WimiShot.out_dir("build/shots").path_join(_option("name", "shot.png"))

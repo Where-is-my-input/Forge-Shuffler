@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 @onready var warning_label: Label = $"MarginContainer/VBContainer/Warning Label"
+@onready var how_to_play: HowToPlay = $HowToPlay
+@onready var how_to_play_button: Button = $MarginContainer/VBContainer/HowToPlayButton
 
 func _ready() -> void:
 	warning_label.visible = false
@@ -21,3 +23,8 @@ func _on_main_menu_button_mouse_entered() -> void:
 
 func _on_main_menu_button_mouse_exited() -> void:
 	warning_label.visible = false
+
+
+## Over the pause menu: the battle stays paused under both.
+func _on_how_to_play_button_pressed() -> void:
+	how_to_play.open(how_to_play_button)

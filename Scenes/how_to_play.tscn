@@ -1,0 +1,251 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/how_to_play.gd" id="1_page"]
+[ext_resource type="Texture2D" uid="uid://cta0lh5p13852" path="res://Art/forge.png" id="2_forge"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_back_navigation.gd" id="3_back"]
+
+[node name="HowToPlay" type="CanvasLayer"]
+layer = 2
+visible = false
+script = ExtResource("1_page")
+
+[node name="BackNavigation" type="Node" parent="."]
+script = ExtResource("3_back")
+
+[node name="Page" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="Page"]
+modulate = Color(0.45, 0.45, 0.45, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_forge")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Margin" type="MarginContainer" parent="Page"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 14
+
+[node name="Rows" type="VBoxContainer" parent="Page/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="lblTitle" type="Label" parent="Page/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "How to play"
+horizontal_alignment = 1
+
+[node name="Loop" type="PanelContainer" parent="Page/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Page/Margin/Rows/Loop"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="lblTurn" type="Label" parent="Page/Margin/Rows/Loop/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "1."
+autowrap_mode = 3
+
+[node name="lblEnemy" type="Label" parent="Page/Margin/Rows/Loop/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "2. The enemy then hits back. What its hits can do is under its HP bar."
+autowrap_mode = 3
+
+[node name="lblBlock" type="Label" parent="Page/Margin/Rows/Loop/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "3. Block makes a hit hurt less, and each hit uses up one block."
+autowrap_mode = 3
+
+[node name="lblForge" type="Label" parent="Page/Margin/Rows/Loop/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "4. Beat the enemy to go up a floor. You collect the floor's ore and the forge opens."
+autowrap_mode = 3
+
+[node name="lblEnd" type="Label" parent="Page/Margin/Rows/Loop/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "5. At 0 HP the run is over. Restart goes back to floor 0 with your forged deck and your ore."
+autowrap_mode = 3
+
+[node name="Cards" type="HBoxContainer" parent="Page/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Attack" type="PanelContainer" parent="Page/Margin/Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardPanel"
+
+[node name="Row" type="HBoxContainer" parent="Page/Margin/Rows/Cards/Attack"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Place" type="Control" parent="Page/Margin/Rows/Cards/Attack/Row"]
+custom_minimum_size = Vector2(109, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Words" type="VBoxContainer" parent="Page/Margin/Rows/Cards/Attack/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="lblName" type="Label" parent="Page/Margin/Rows/Cards/Attack/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Attack"
+
+[node name="lblWhat" type="Label" parent="Page/Margin/Rows/Cards/Attack/Row/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "The enemy loses HP equal to the card's power."
+autowrap_mode = 3
+
+[node name="Magic" type="PanelContainer" parent="Page/Margin/Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardPanel"
+
+[node name="Row" type="HBoxContainer" parent="Page/Margin/Rows/Cards/Magic"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Place" type="Control" parent="Page/Margin/Rows/Cards/Magic/Row"]
+custom_minimum_size = Vector2(109, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Words" type="VBoxContainer" parent="Page/Margin/Rows/Cards/Magic/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="lblName" type="Label" parent="Page/Margin/Rows/Cards/Magic/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Magic"
+
+[node name="lblWhat" type="Label" parent="Page/Margin/Rows/Cards/Magic/Row/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Like Attack, but a Greato Doggo takes extra damage."
+autowrap_mode = 3
+
+[node name="Heal" type="PanelContainer" parent="Page/Margin/Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardPanel"
+
+[node name="Row" type="HBoxContainer" parent="Page/Margin/Rows/Cards/Heal"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Place" type="Control" parent="Page/Margin/Rows/Cards/Heal/Row"]
+custom_minimum_size = Vector2(109, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Words" type="VBoxContainer" parent="Page/Margin/Rows/Cards/Heal/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="lblName" type="Label" parent="Page/Margin/Rows/Cards/Heal/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Heal"
+
+[node name="lblWhat" type="Label" parent="Page/Margin/Rows/Cards/Heal/Row/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "You gain HP equal to its power, up to your max. A Chupa-Cu steals some."
+autowrap_mode = 3
+
+[node name="Block" type="PanelContainer" parent="Page/Margin/Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardPanel"
+
+[node name="Row" type="HBoxContainer" parent="Page/Margin/Rows/Cards/Block"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Place" type="Control" parent="Page/Margin/Rows/Cards/Block/Row"]
+custom_minimum_size = Vector2(109, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Words" type="VBoxContainer" parent="Page/Margin/Rows/Cards/Block/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="lblName" type="Label" parent="Page/Margin/Rows/Cards/Block/Row/Words"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Block"
+
+[node name="lblWhat" type="Label" parent="Page/Margin/Rows/Cards/Block/Row/Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "You get block equal to its power, up to your max block."
+autowrap_mode = 3
+
+[node name="Forge" type="PanelContainer" parent="Page/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Page/Margin/Rows/Forge"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="lblNumbers" type="Label" parent="Page/Margin/Rows/Forge/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "The big number on a card is its power, the small one is its level."
+autowrap_mode = 3
+
+[node name="lblForge" type="Label" parent="Page/Margin/Rows/Forge/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "In the forge, ore makes your cards better. Upgrade: +1 power and +1 level. Buff+: raises the card's buff, a bonus each time you play it. Regenerate: turns it into a new random card at level 1."
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="Page/Margin/Rows"]
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 10
+text = "Back"
+
+[connection signal="pressed" from="Page/Margin/Rows/BackButton" to="." method="_on_back_button_pressed"]
