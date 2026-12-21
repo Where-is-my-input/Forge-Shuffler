@@ -64,7 +64,6 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N18 (S) - regenerate and buff ore earned as you climb (being built: Claude)
 - N9 (S) - whose turn it is, and a How to play page
 
 **Tier C**
@@ -141,16 +140,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n7-hp-block-and-bleeding-you-can-read-at-a-glance)).
 - N8. A forge that shows its prices and what each card will become. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n8-a-forge-that-shows-its-prices-and-what-each-card-will-become)).
-- <a id="n18"></a>N18. **Regenerate and buff ore earned as you climb (S).** Added 11 December
-  2026, from your answer in QUESTIONS.md (10 December 2026) to "Should they also be earned, say
-  one of each every few floors?": "They should be earned".
-  - Today a game has 3 regenerate ores and 5 buff ores, never refilled. Clearing floors now
-    earns more: one of each every few floors (the rate is for you to decide; the build starts
-    from a default and says which).
-  - The reward shows where the ore reward shows, and the forge's counters (N8) count it.
-  - A new game still starts from 3 and 5; Restart keeps them, as it keeps the ore.
-  - **Done when:** a test clears floors in the model and finds the earned ores at the right
-    floors, and how-it-plays says the rule.
+- N18. Regenerate and buff ore earned as you climb. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n18-regenerate-and-buff-ore-earned-as-you-climb)).
 - <a id="n9"></a>N9. **Whose turn it is, and a How to play page (S).** Added 9 December 2026,
   from "making it clearer to play".
   - A short "Your turn" banner when the hand is dealt; the deck and discard counters say what

@@ -450,6 +450,39 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the first repeat of a held button, the ore's icon as the price, and
       the colours ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N18. Regenerate and buff ore earned as you climb
+
+- <a id="n18"></a>N18. **Regenerate and buff ore earned as you climb (S).** Added 11 December
+  2026, from your answer in QUESTIONS.md (10 December 2026) to "Should they also be earned, say
+  one of each every few floors?": "They should be earned".
+  - Today a game has 3 regenerate ores and 5 buff ores, never refilled. Clearing floors now
+    earns more: one of each every few floors (the rate is for you to decide; the build starts
+    from a default and says which).
+  - The reward shows where the ore reward shows, and the forge's counters (N8) count it.
+  - A new game still starts from 3 and 5; Restart keeps them, as it keeps the ore.
+  - **Done when:** a test clears floors in the model and finds the earned ores at the right
+    floors, and how-it-plays says the rule.
+  - ✅ **Built (21 December 2026).** Reaching floors 3, 6, 9... gives 1 regenerate ore and 1 buff
+    ore on top of the usual ore. In the forge, a line next to the title says what the floor gave
+    ("Floor 2 cleared: +1 ore, +1 regenerate ore, +1 buff ore", or "no ore this time"), and pointing
+    at the two counters says when the next ones come ("Every 3 floors you earn 1 more: next on
+    reaching floor 6."). A new game still starts from 3 and 5; Restart keeps them and earns none by
+    itself.
+    - The rule is `BattleRules.SPECIAL_ORE_FLOORS` (3) and `SPECIAL_ORE_REWARD` (1); it draws no
+      random number, so seeded runs replay as before. The words are `FloorReward`
+      (`scripts/model/floor_reward.gd`), which N13 can reuse.
+    - **The numbers:** 74 tests in 10 suites, 29 s.
+    - **Tests:** `tests/rules_test.gd` climbs 12 floors twice, with a Restart after each, and finds
+      the ores at 3, 6, 9 and 12 only; `tests/forge_test.gd` reads the line, the counters and the
+      hover texts on reaching floors 1 to 4.
+    - **Screenshot** (windowed): the forge on reaching floor 3.
+    - **Try by hand:** clear three floors and look at the forge's top row, then point at the blue
+      and amber counters.
+    - **Modules:** `wimi_ui` brought to 1.7.1.
+    - **Built by** an Opus 5.6 agent at medium effort, checked by Claude.
+    - **For you to decide:** the rate, and earning them again after a Restart
+      ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## C. Bigger improvements
 
 ## D. New features (last)

@@ -45,6 +45,12 @@ taken in. So save, then say so.
     ore" doesn't fit under a card. Fine?
   - Regenerate ore is blue, buff ore amber, and the forge's panels are dark iron with gold. The How
     to play and game over screens will use the same look. Fine?
+- [N18](docs/roadmap-built.md#n18-regenerate-and-buff-ore-earned-as-you-climb) (earned ores). Set to
+  a default while building it:
+  - One regenerate ore and one buff ore every 3 floors (reaching 3, 6, 9...). More, fewer, or
+    another rhythm?
+  - After a Restart you climb from floor 0 again and earn them again at 3, 6, 9, as the plain ore
+    does, so restarting over and over collects them. Fine, or only on floors above your record?
 
 **Tier C**
 
