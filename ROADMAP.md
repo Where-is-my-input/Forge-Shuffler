@@ -64,7 +64,7 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N8 (M) - a forge that shows its prices and what each card will become
+- N8 (M) - a forge that shows its prices and what each card will become (being built: Claude)
 - N18 (S) - regenerate and buff ore earned as you climb
 - N9 (S) - whose turn it is, and a How to play page
 
