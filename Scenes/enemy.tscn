@@ -17,6 +17,8 @@
 [ext_resource type="Texture2D" uid="uid://caok54bnd1hp5" path="res://Art/samara3.png" id="14_8k378"]
 [ext_resource type="Texture2D" uid="uid://bl0ebcehbx6qi" path="res://Art/slash.png" id="16_bgdhu"]
 [ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="21_hint"]
+[ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="22_panel"]
+[ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_gaxwv"]
 animations = [{
@@ -201,17 +203,6 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intent"]
-content_margin_left = 8.0
-content_margin_top = 3.0
-content_margin_right = 8.0
-content_margin_bottom = 5.0
-bg_color = Color(0.06, 0.04, 0.04, 0.72)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [node name="Enemy" type="Node2D"]
 position = Vector2(4, -4)
 script = ExtResource("1_jn0b0")
@@ -229,12 +220,24 @@ offset_right = 1143.0
 offset_bottom = 37.0
 show_percentage = false
 
+[node name="Chunk" type="Control" parent="HP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_chunk")
+
 [node name="hpLabel" type="Label" parent="HP"]
 layout_mode = 0
 offset_left = 72.0
 offset_top = 2.0
 offset_right = 112.0
 offset_bottom = 25.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -245,7 +248,7 @@ offset_right = 1143.0
 offset_bottom = 121.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_intent")
+theme_override_styles/panel = ExtResource("22_panel")
 
 [node name="Lines" type="VBoxContainer" parent="Intent"]
 layout_mode = 2

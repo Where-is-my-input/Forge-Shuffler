@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" uid="uid://dujh0s48hk15t" path="res://Art/shield.png" id="13_ubms1"]
 [ext_resource type="Texture2D" uid="uid://i1ftaoljk0b5" path="res://Art/bleed.png" id="14_h4ygg"]
 [ext_resource type="PackedScene" uid="uid://bd1cfbd74dg5i" path="res://Scenes/PauseMenu.tscn" id="30_awa0m"]
+[ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="31_panel"]
+[ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="32_chunk"]
 
 [node name="Player" type="Node2D"]
 z_index = 5
@@ -108,12 +110,24 @@ position = Vector2(-30, 17)
 scale = Vector2(0.084425, 0.0848656)
 texture = ExtResource("9_53wge")
 
+[node name="Chunk" type="Control" parent="HP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("32_chunk")
+
 [node name="hpLabel" type="Label" parent="HP"]
 layout_mode = 0
 offset_left = 72.0
 offset_top = 2.0
 offset_right = 179.0
 offset_bottom = 25.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -194,6 +208,31 @@ offset_right = 262.0
 offset_bottom = 99.0
 theme_override_font_sizes/font_size = 50
 text = "+15"
+
+[node name="Preview" type="PanelContainer" parent="."]
+visible = false
+z_index = 5
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("31_panel")
+
+[node name="Lines" type="VBoxContainer" parent="Preview"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="lblEffect" type="Label" parent="Preview/Lines"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="lblBuff" type="Label" parent="Preview/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+horizontal_alignment = 1
 
 [node name="PauseMenu" parent="." instance=ExtResource("30_awa0m")]
 visible = false

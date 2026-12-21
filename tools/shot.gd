@@ -15,6 +15,15 @@ extends SceneTree
 ##                      orc, or 0-3)
 ##   --variant=<0-2>    battle only: ... and this variant
 ##   --attack=<n>       battle only: then set the enemy's attack to n
+##   --enemy-hp=<n/max> battle only: ... the enemy's HP
+##   --hp=<n/max>       battle only: ... your HP
+##   --block=<n/max>    battle only: ... your block
+##   --bleeding=<n>     battle only: ... bleeding, with n turns left
+##   --card=<i>         battle only: then lift the hand's card i, as pointing at it does (0-2,
+##                      from the right), with its preview
+##   --card-kind=<k>    battle only: ... after making it attack, heal, magic or block
+##   --power=<n>        battle only: ... with this power
+##   --buff=<b:level>   battle only: ... and this buff on (block, maxhp or bleed)
 ##   --play=<i>         battle only: then play the hand's card i (0-2); --wait
 ##                      then times the capture (the enemy hits back at 1 s)
 ##   --hover=<path>     point the mouse at this Control (a node path from the

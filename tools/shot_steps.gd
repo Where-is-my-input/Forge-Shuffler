@@ -3,6 +3,8 @@ extends RefCounted
 ## as the options say and saves a PNG. Options are in shot.gd.
 
 const KIND_NAMES: Array[String] = ["chupa", "doggo", "samara", "orc"]
+const CARD_KIND_NAMES: Array[String] = ["attack", "heal", "magic", "block"]
+const BUFF_NAMES: Array[String] = ["block", "maxhp", "bleed"]
 ## How many seeds --kind/--variant look through.
 const SEED_SEARCH: int = 5000
 
@@ -35,6 +37,10 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	if battle != null and _options.has("attack"):
 		battle.battle.enemy.attack = _option("attack", "1").to_int()
 		battle.enemies.current().setup(battle.battle.enemy)
+	if battle != null:
+		_set_numbers(battle)
+	if battle != null and _options.has("card"):
+		_lift_card(battle, _option("card", "0").to_int())
 	if battle != null and _options.has("play"):
 		var hand: HandCards = battle.get_node("GameScene/Player/Cards") as HandCards
 		hand.cardAction(hand.get_child(_option("play", "0").to_int()) as Card)
@@ -48,6 +54,51 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		return 1
 	print("shot: %s (seed %d)" % [ProjectSettings.globalize_path(path), seed_value])
 	return 0
+
+
+## Sets the HP, block and bleeding the options give, and shows them.
+func _set_numbers(battle: BattleScene) -> void:
+	var player: PlayerState = battle.battle.player
+	var enemy: EnemyData = battle.battle.enemy
+	var own_hp: Vector2i = _pair("hp", Vector2i(player.hp, player.max_hp))
+	player.hp = own_hp.x
+	player.max_hp = own_hp.y
+	var block: Vector2i = _pair("block", Vector2i(player.block, player.max_block))
+	player.block = block.x
+	player.max_block = block.y
+	if _options.has("bleeding"):
+		player.bleeding = true
+		player.bleeding_turns = _option("bleeding", "1").to_int()
+	var enemy_hp: Vector2i = _pair("enemy-hp", Vector2i(enemy.hp, enemy.max_hp))
+	enemy.hp = enemy_hp.x
+	enemy.max_hp = enemy_hp.y
+	battle.player.updateHUD()
+	battle.enemies.current().updateHud()
+
+
+## The option "6/10" as (6, 10), or `default`.
+func _pair(key: String, default: Vector2i) -> Vector2i:
+	var parts: PackedStringArray = _option(key, "").split("/")
+	return Vector2i(parts[0].to_int(), parts[1].to_int()) if parts.size() == 2 else default
+
+
+## Lifts the hand's card `index`, made the card the options say, the way pointing
+## at it does. Not with a pushed mouse motion, as _hover(): in a window Godot
+## asks the desktop where the mouse is, and drops a card it isn't on.
+func _lift_card(battle: BattleScene, index: int) -> void:
+	var card: Card = battle.player.cards.get_child(index) as Card
+	if _options.has("card-kind"):
+		card.data.kind = CARD_KIND_NAMES.find(_option("card-kind", "")) as CardData.Kind
+	card.data.power = _option("power", str(card.data.power)).to_int()
+	var buff: PackedStringArray = _option("buff", "").split(":")
+	if buff.size() == 2:
+		card.data.buff = BUFF_NAMES.find(buff[0]) as CardData.Buff
+		card.data.buff_level = buff[1].to_int()
+		card.data.buff_active = true
+	card.setSprite()
+	card.updateHUD()
+	card.updateBuff()
+	battle.player.cards.previewCard(card)
 
 
 func _option(key: String, default: String) -> String:

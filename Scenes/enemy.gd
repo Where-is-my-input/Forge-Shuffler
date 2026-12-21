@@ -15,6 +15,7 @@ const FADE_IN_COLOR: Color = Color(0,0,0,0)
 @onready var lbl_trait: Label = $Intent/Lines/lblTrait
 @onready var sprite_2d: AnimatedSprite2D = $Sprite2D
 @onready var hp_label: Label = $HP/hpLabel
+@onready var hp_chunk: BarChunk = $HP/Chunk
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
 @onready var lbl_damage_taken: Label = $lblDamageTaken
@@ -73,6 +74,17 @@ func showIntent() -> void:
 	# As wide as the HP bar, and wider to the left when a line needs it
 	# (grow_horizontal is "begin"), never kept wide for an earlier, longer line.
 	intent_panel.offset_left = intent_panel.offset_right - hp.size.x
+
+
+## A card is pointed at (BattleRules.preview_card's keys): the damage it would
+## take, or the healing it would steal, as a chunk on its HP bar.
+func showPreview(preview: Dictionary) -> void:
+	var hp_after: int = preview["enemy_hp_after"]
+	hp_chunk.showRange(data.hp, hp_after)
+
+
+func hidePreview() -> void:
+	hp_chunk.clear()
 
 
 func die() -> void:

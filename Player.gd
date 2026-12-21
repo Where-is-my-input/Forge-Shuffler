@@ -9,6 +9,8 @@ const CardBase: PackedScene = preload("res://Scenes/card.tscn")
 ## The hand lies on an oval under the bottom centre of the screen: the first
 ## card drawn at this angle, each next one HAND_ANGLE_STEP further.
 const HAND_ANGLE_STEP: float = 0.3
+## The card preview's distance from the lifted card and from the view's edges.
+const PREVIEW_GAP: float = 6.0
 
 var DeckSize: int = BattleRules.DECK_SIZE
 ## The battle scene's model, set in _ready (the scene makes it first).
@@ -32,6 +34,10 @@ var battle: BattleModel
 @onready var lbl_max_block: Label = $Block/lblMaxBlock
 @onready var lbl_bleed: Label = $sprBleeding/lblBleed
 @onready var pause_menu: CanvasLayer = $PauseMenu
+@onready var hp_chunk: BarChunk = $HP/Chunk
+@onready var preview_panel: PanelContainer = $Preview
+@onready var lbl_preview_effect: Label = $Preview/Lines/lblEffect
+@onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
 
 @onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
 @onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
@@ -44,6 +50,7 @@ var deckCemeteryView: int = 0
 func _ready() -> void:
 	battle = main.battle
 	lbl_heal.visible = false
+	pause_menu.visibility_changed.connect(cards.refreshPreview)
 	deck.generateDeck(battle.new_deck(DeckSize))
 	Global.setDeck(deck)
 	draw(BattleRules.HAND_SIZE)
@@ -61,6 +68,41 @@ func handPosition(slot: int) -> Vector2:
 	var angle: float = deg_to_rad(90) - HAND_ANGLE_STEP + HAND_ANGLE_STEP * slot
 	var OvalAngleVector: Vector2 = Vector2(Hor_rad * cos(angle), - Ver_rad * sin(angle))
 	return CentreCardOval + OvalAngleVector / 2
+
+
+## Shows what playing `card` now does (CardPreview): the panel over the lifted
+## card, a heal to come on your HP bar, and the enemy's side on its bar. The
+## hand decides when (HandCards.previewCard).
+func showPreview(card: Card) -> void:
+	var preview: CardPreview = CardPreview.new(card.data, battle.player, battle.enemy)
+	lbl_preview_effect.text = preview.effect_text
+	lbl_preview_buff.text = preview.buff_text
+	lbl_preview_buff.visible = preview.buff_text != ""
+	preview_panel.visible = true
+	placePreview(card.drawnRect())
+	var state: PlayerState = battle.player
+	var hp_after: int = preview.info["hp_after"]
+	if hp_after > state.hp:
+		# A +MaxHP buff raises the max first: the bar takes that scale already.
+		hp.max_value = preview.info["max_hp_after"]
+		hp_chunk.showRange(state.hp, hp_after)
+	main.enemies.showPreview(preview.info)
+
+
+## Centres the panel over `card_rect`, inside the view.
+func placePreview(card_rect: Rect2) -> void:
+	preview_panel.reset_size()
+	var panel_size: Vector2 = preview_panel.size
+	var room: Vector2 = get_viewport_rect().size - panel_size - Vector2(PREVIEW_GAP, PREVIEW_GAP)
+	var at: Vector2 = Vector2(card_rect.get_center().x - panel_size.x / 2.0, card_rect.position.y - PREVIEW_GAP - panel_size.y)
+	preview_panel.global_position = at.clamp(Vector2(PREVIEW_GAP, PREVIEW_GAP), room).round()
+
+
+func hidePreview() -> void:
+	preview_panel.visible = false
+	hp_chunk.clear()
+	hp.max_value = battle.player.max_hp
+	main.enemies.hidePreview()
 
 
 func createCard() -> void:
@@ -208,8 +250,10 @@ func viewCards(pile: Array[Card]) -> void:
 		view_cards.visible = false
 		for c: Card in pile:
 			c.hideCard()
+		cards.refreshPreview()
 		return
 	viewingCards = true
+	cards.clearPreview()
 	view_cards.visible = true
 	var initialX: int = 100
 	var at: Vector2 = Vector2(initialX, 150)

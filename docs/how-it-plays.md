@@ -57,6 +57,24 @@ before the card's own effect (so a +Block block card fills the new max, and a
 | +MaxHP | Max HP +buff level, for the rest of the run (it doesn't heal). |
 | −Bleed | Bleeding turns −buff level; at 0 or below the bleeding stops before that turn's tick. |
 
+**Pointing at a card** in the hand lifts it and says, over it, what playing it
+does right now against this enemy:
+
+- Attack and Magic: "Deal 6", "Deal 6 → 12 (weak to magic)", "Deal 6: kills it".
+- Heal: "Heal 4: you +4", "Heal 4: you +2, it +2 (it steals 50%)", with what goes
+  over your max HP ("3 are wasted"). "it +N" is what the Chupa-Cu really gains:
+  +0 when it is at full HP.
+- Block: "Block +3 (you'd have 3/3; 1 is wasted)".
+- Its buff, when it is on, on a second line: "Buff Lvl 2: max block +2 for this
+  run", "Buff Lvl 1: stops your bleeding".
+
+The HP bars show it too, as a lighter chunk: the HP the enemy would lose, and
+in green the HP you would gain and the part a Chupa-Cu would steal. (A heal with
++MaxHP draws your bar on the new max.) The preview is only there while the card
+can be played: not in the enemy's turn, while looking through a pile or paused.
+`CardPreview` (`scripts/model/card_preview.gd`) words it from
+`BattleRules.preview_card`.
+
 ## Enemies
 
 Four kinds, three variants each (the art changes). An enemy on floor `f` rolls
@@ -114,6 +132,6 @@ hit ...". Pointing at the hit or trait line explains it in a sentence.
 
 ## Controls
 
-Mouse only: click a card in the hand to play it; click the deck or discard pile
-to look through it; point at the enemy's hit or trait line for what it means;
-Esc pauses.
+Mouse only: point at a card in the hand to see what it will do, click it to play
+it; click the deck or discard pile to look through it; point at the enemy's hit
+or trait line for what it means; Esc pauses.

@@ -37,5 +37,14 @@ func showHeal(played: Dictionary) -> void:
 	current().showHeal(played)
 
 
+## A card is pointed at (BattleRules.preview_card's keys).
+func showPreview(preview: Dictionary) -> void:
+	current().showPreview(preview)
+
+
+func hidePreview() -> void:
+	current().hidePreview()
+
+
 func die() -> void:
 	get_child(0).queue_free()
