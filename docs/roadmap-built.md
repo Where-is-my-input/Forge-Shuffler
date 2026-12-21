@@ -322,6 +322,54 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       - The hover texts need a mouse (the game is mouse-only today); the lines themselves are
         always shown.
 
+### N6. See what a card will do before you play it
+
+- <a id="n6"></a>N6. **See what a card will do before you play it (M).** Added 9 December 2026,
+  from "making it clearer to play".
+  - Pointing at a card in the hand lifts it and shows what playing it does right now, against
+    this enemy: "Deal 6", "Deal 6 → 12 (weak to magic)", "Heal 4: you +2, it +2 (it steals
+    50%)", "Block +3 (you'd have 3/3; 1 is wasted)", plus its buff when it has one ("Buff Lvl 2:
+    max block +2 for this run").
+  - The enemy's HP bar shows the damage to come as a lighter chunk; your own HP bar shows a
+    heal to come.
+  - **Done when:** a test hovers each card type against each enemy kind and the preview's
+    numbers match what playing it then does; a windowed screenshot shows a lifted card and
+    its preview.
+  - ✅ **Built (21 December 2026).** Pointing at a card in the hand lifts it in front of the
+    others, and a dark panel over it says what playing it does right now, against this enemy:
+    "Deal 6 → 12 (weak to magic)", "Deal 9: kills it", "Heal 4: you +2, it +2 (it steals 50%)",
+    "Block +4 (you'd have 5/5; 2 are wasted)", "Heal 4: you +0 (you're at full HP)". A buff that
+    is on has its own line: "Buff Lvl 2: max block +2 for this run", "Buff Lvl 1: stops your
+    bleeding". The HP bars show the change as a lighter chunk: cream for damage, green for your
+    heal and for what a Chupa-Cu steals. The preview goes away once a card is played, through the
+    enemy's turn, while you look through a pile, on pause, in the forge and at game over; a new
+    hand dealt under a still mouse previews at once.
+    - All the words come from `CardPreview` (`scripts/model/card_preview.gd`), worked out from
+      `BattleRules.preview_card`; no rule changed. For later items: `BarChunk`
+      (`Scenes/bar_chunk.gd`) draws a from–to piece of any HP bar (N7, N12), `Card.setLifted()`
+      is the one place to animate the lift (N10), and `HandCards.previewCard(card)` needs no
+      mouse (N16). `tools/shot.gd` can now lift a card and set its kind, power and buff, and your
+      HP, block and bleeding.
+    - **The numbers:** 59 tests in 8 suites, about 30 s with the import; the new suite has 16
+      tests and 4,430 checks.
+    - **Tests:** `tests/card_preview_test.gd` hovers every card kind, with no buff and with each
+      buff, against all 12 enemies in the real battle, then plays the card and checks that HP,
+      block, max block and bleeding end up as the panel and the bars said. It also covers the
+      card's bottom edge (the lift doesn't make it flicker), the cases with no preview, the
+      panel staying inside the view, and the wording's edge cases.
+    - **Screenshots** (windowed, 1152×648): magic against a Greato Doggo, a heal against a
+      Chupa-Cu, a block with waste and a buff, a killing attack, a +MaxHP heal; the left, middle
+      and right cards. Readable, nothing clipped.
+    - **Not checked:** a real mouse in a window (the tests move Godot's own pointer), and the web
+      build.
+    - **Try by hand:** sweep the mouse over the hand, rest it on a card's bottom edge, click the
+      raised top of a card, and leave the mouse still through a turn.
+    - **Modules:** `wimi_test` only; the library has no card preview or bar chunk.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** "Block +N" is the block you really gain, while "Heal N" is the card's
+      power (both as in the item's examples); a +MaxHP heal draws your bar on the new max while
+      you point, so its fill shrinks a little. The words are in `CardPreview`.
+
 ## C. Bigger improvements
 
 ## D. New features (last)

@@ -28,6 +28,12 @@ taken in. So save, then say so.
   - The panel: dark, right-aligned under the HP bar, gold name, the small sword as the hit
     line's icon. While it's wide, the red "−N" after your card overlaps its corner (N11 replaces
     that number). Fine?
+- [N6](docs/roadmap-built.md#n6-see-what-a-card-will-do-before-you-play-it) (what a card will do,
+  shown over the card you point at). Chosen while building it:
+  - "Block +4 (you'd have 5/5; 2 are wasted)" says the block you really gain, while "Heal 4: you
+    +2" starts with the card's power. Keep both, or make them alike?
+  - A heal with the +MaxHP buff draws your HP bar on the new max while you point at it, so its
+    fill shrinks a little. Fine?
 
 **Tier C**
 

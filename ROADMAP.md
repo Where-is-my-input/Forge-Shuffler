@@ -64,7 +64,6 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N6 (M) - see what a card will do before you play it (being built: Claude)
 - N7 (S) - HP, block and bleeding you can read at a glance
 - N8 (M) - a forge that shows its prices and what each card will become
 - N18 (S) - regenerate and buff ore earned as you climb
@@ -138,17 +137,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n4-the-battle-rules-in-one-place-typed-and-tested)).
 - N5. See what the enemy will do. ✅ Built 11 December 2026
   ([notes](docs/roadmap-built.md#n5-see-what-the-enemy-will-do)).
-- <a id="n6"></a>N6. **See what a card will do before you play it (M).** Added 9 December 2026,
-  from "making it clearer to play".
-  - Pointing at a card in the hand lifts it and shows what playing it does right now, against
-    this enemy: "Deal 6", "Deal 6 → 12 (weak to magic)", "Heal 4: you +2, it +2 (it steals
-    50%)", "Block +3 (you'd have 3/3; 1 is wasted)", plus its buff when it has one ("Buff Lvl 2:
-    max block +2 for this run").
-  - The enemy's HP bar shows the damage to come as a lighter chunk; your own HP bar shows a
-    heal to come.
-  - **Done when:** a test hovers each card type against each enemy kind and the preview's
-    numbers match what playing it then does; a windowed screenshot shows a lifted card and
-    its preview.
+- N6. See what a card will do before you play it. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n6-see-what-a-card-will-do-before-you-play-it)).
 - <a id="n7"></a>N7. **HP, block and bleeding you can read at a glance (S).** Added 9 December
   2026, from "making it clearer to play".
   - HP bars in colour (yours and the enemy's), with the numbers kept on them.
@@ -287,6 +277,8 @@ Bugs and gaps found while building something else, not fixed on the way.
   bleeding hit (0 is above its threshold of −1). It is a miss, but `BattleRules.preview_hit`
   still sets the bleeding turns to 0 ÷ 3 = 0, so if you are already bleeding that miss cuts your
   bleed to one more tick.
+- Found while building N6: a run sometimes ends with "2 ObjectDB instances were leaked at exit"
+  (it comes and goes, also without a card lifted). Not traced.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.
