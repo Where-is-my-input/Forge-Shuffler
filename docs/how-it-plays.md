@@ -136,8 +136,23 @@ numbers on them, which stop at 0.
     acts once per press).
 - **Continue** starts the next floor.
 
+**On screen**, the whole deck at once, each card with its buttons under it:
+
+- The three stocks at the top right, each ore in its own colour: ore green,
+  regenerate ore blue, buff ore amber. Pointing at one says what it pays for.
+- Each button has its price and that ore's icon ("Upgrade · 1"). It is greyed out
+  on every card as soon as you can't pay; a held button stops there.
+- Under the card, when its buff comes: "Buff at Lvl 6: +Block" while it is off,
+  "+Block Lvl 1, next at Lvl 12" (in gold) once it's on. The card's own level is
+  spelled out here ("Lvl 5").
+- Pointing at a button says what it would do to that card ("Power 4 → 5, Lvl 5 → 6.
+  Its buff becomes +Block Lvl 1."), and at the buff line what the buff does.
+  `ForgePreview` (`scripts/model/forge_preview.gd`) words all of it from the rules.
+
 ## Controls
 
 Mouse only: point at a card in the hand to see what it will do, click it to play
 it; click the deck or discard pile to look through it; point at the enemy's hit
-or trait line, or at your block, for what it means; Esc pauses.
+or trait line, or at your block, for what it means; in the forge, point at a
+button, a buff line or an ore for what it does, and hold Upgrade or Buff+ to
+repeat it; Esc pauses.

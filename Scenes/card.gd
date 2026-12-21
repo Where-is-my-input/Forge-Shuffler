@@ -1,25 +1,19 @@
 class_name Card
 extends Node2D
 ## A card node: shows its CardData in a pile, the hand, the deck viewer or the
-## forge. Playing it is the battle scene's job; the forge buttons ask
-## BattleRules, paying from Global.stock and rolling with Global.rng.
-
-## The buff labels' text, by CardData.Buff.
-const BUFF_TEXT: Array[String] = ["+Block", "+MaxHP", "-Bleed"]
+## forge. Playing it is the battle scene's job; forging it is the ForgeSlot's.
 
 ## How far up a pointed-at card is drawn, in pixels.
 const LIFT: float = 26.0
 ## Lifted, a card is drawn over its neighbours and their numbers.
 const LIFTED_Z: int = 2
+## The level label's scale in the forge: 13 px on screen.
+const FORGE_LEVEL_SCALE: float = 0.28
 
 var defaultZ: int = z_index
 ## What the card is. The deck gives each node its data before adding it.
 var data: CardData = CardData.new()
 
-@onready var card_btn_container: BoxContainer = $cardBtnContainer
-@onready var button: Button = $cardBtnContainer/btnUpgrade
-@onready var btn_regenerate: Button = $cardBtnContainer/btnRegenerate
-@onready var btn_buff_lvl_up: Button = $cardBtnContainer/btnBuffLvlUp
 @onready var text_edit: Label = $TextEdit
 @onready var card_sprite: AnimatedSprite2D = $cardSprite
 @onready var lbl_buff: Label = $lblBuff
@@ -40,13 +34,15 @@ var lift: float = 0.0:
 	set = setLift
 ## The hit area's height at rest, from the scene.
 var restHitHeight: float = 0.0
-var upgradePressed: bool = false
-var buffPressed: bool = false
+## The level label's scale in the hand and the piles, from the scene.
+var restLevelScale: float = 1.0
+## In its place in the forge.
+var inForge: bool = false
 
 
 func _ready() -> void:
-	card_btn_container.visible = false
 	restHitHeight = hitRect().size.y
+	restLevelScale = lbl_lvl.scale.x
 	updateBuff()
 	setSprite()
 
@@ -107,7 +103,7 @@ func hitRect() -> RectangleShape2D:
 ## Where the card's picture is on screen now.
 func drawnRect() -> Rect2:
 	var picture: Texture2D = card_sprite.sprite_frames.get_frame_texture(card_sprite.animation, 0)
-	var drawn: Vector2 = picture.get_size() * card_sprite.scale
+	var drawn: Vector2 = picture.get_size() * card_sprite.global_scale
 	return Rect2(global_position - drawn / 2.0, drawn)
 
 
@@ -123,6 +119,7 @@ func removeFromPlay() -> void:
 
 
 func addToHand(at: Vector2) -> void:
+	setForgeLook(false)
 	pointed = false
 	setLifted(false)
 	global_position = at
@@ -133,7 +130,14 @@ func addToHand(at: Vector2) -> void:
 
 func updateHUD() -> void:
 	text_edit.text = str(data.power)
-	lbl_lvl.text = str(data.level)
+	lbl_lvl.text = tr("Lvl %d") % data.level if inForge else str(data.level)
+
+
+## Shows everything the card is now, after the forge changed it.
+func showData() -> void:
+	setSprite()
+	updateBuff()
+	updateHUD()
 
 
 ## Shows the buff's name and level once it's on.
@@ -141,42 +145,30 @@ func updateBuff() -> void:
 	lbl_buff.visible = data.buff_active
 	lbl_buff_level.visible = data.buff_active
 	if data.buff_active:
-		lbl_buff.text = BUFF_TEXT[data.buff]
+		lbl_buff.text = tr(CardData.BUFF_NAMES[data.buff])
 		lbl_buff_level.text = str("Lvl", data.buff_level)
 
 
+## Shows the card in a pile being looked through, or in its place in the forge.
 func view(at: Vector2, flForge: bool = false) -> void:
 	z_index = 10
+	setForgeLook(flForge)
 	global_position = at
 	visible = true
-	if flForge:
-		card_btn_container.visible = true
 	updateHUD()
 
 
 func hideCard() -> void:
-	card_btn_container.visible = false
 	visible = false
+	setForgeLook(false)
 
 
-func _on_button_pressed() -> void:
-	upgradePressed = true
-	upgrade()
-
-
-## Upgrades while the button is held, about 11 times a second.
-func upgrade() -> void:
-	while upgradePressed:
-		var forged: Dictionary = BattleRules.forge_upgrade(data, Global.stock)
-		if forged["done"]:
-			playForgingSfx()
-			if forged["buff_level_up"]:
-				updateBuff()
-			Global.oreSpent.emit()
-			updateHUD()
-		else:
-			upgradePressed = false
-		await get_tree().create_timer(0.09).timeout
+## In the forge a card is a little smaller, and its level, which the buff line
+## there counts, is spelled out and larger.
+func setForgeLook(on: bool) -> void:
+	inForge = on
+	scale = Vector2.ONE * (ForgeSlot.CARD_SCALE if on else 1.0)
+	lbl_lvl.scale = Vector2.ONE * (FORGE_LEVEL_SCALE if on else restLevelScale)
 
 
 ## A random hammer sound (Godot's global generator: not a game rule).
@@ -190,36 +182,3 @@ func playForgingSfx() -> void:
 			aud_forging_3.play()
 		3:
 			aud_forging_4.play()
-
-
-func _on_button_button_up() -> void:
-	upgradePressed = false
-
-
-func _on_btn_regenerate_button_down() -> void:
-	if BattleRules.forge_regenerate(data, Global.stock, Global.rng)["done"]:
-		Global.regenerateOreSpent.emit()
-		updateBuff()
-		setSprite()
-		updateHUD()
-
-
-func _on_btn_buff_lvl_up_button_down() -> void:
-	buffPressed = true
-	buffLevelUp()
-
-
-## Raises the buff while the button is held, about 11 times a second.
-func buffLevelUp() -> void:
-	while buffPressed:
-		if BattleRules.forge_buff_up(data, Global.stock)["done"]:
-			Global.buffLvlOreSpent.emit()
-			updateBuff()
-			updateHUD()
-		else:
-			buffPressed = false
-		await get_tree().create_timer(0.09).timeout
-
-
-func _on_btn_buff_lvl_up_button_up() -> void:
-	buffPressed = false

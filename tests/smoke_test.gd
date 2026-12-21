@@ -59,12 +59,12 @@ func test_forge() -> void:
 	var deck: Node = battle.get_node_or_null("GameScene/Player/Deck/DeckCards")
 	if check(deck != null, "forge has the player's deck"):
 		check_eq(deck.get_child_count(), 15, "forge shows the whole starting deck")
-		# Forge.viewCards enables each card and its upgrade controls.
+		# Forge.viewCards gives each card a slot with its buttons.
 		for card: Node in deck.get_children():
 			check((card as CanvasItem).is_visible_in_tree(), "deck card is shown for forging")
-			var upgrades: Control = card.get_node_or_null("cardBtnContainer") as Control
-			check(upgrades != null and upgrades.visible, "card has visible forge controls")
-	var proceed: Button = battle.get_node_or_null("Forge/continue") as Button
+			var slot: Node = battle.get_node_or_null("Forge/ui/slots").get_child(card.get_index())
+			check((slot.get_node("btnUpgrade") as Button).is_visible_in_tree(), "card has visible forge controls")
+	var proceed: Button = battle.get_node_or_null("Forge/ui/continue") as Button
 	check(proceed != null and proceed.is_visible_in_tree(), "forge Continue button is visible")
 
 

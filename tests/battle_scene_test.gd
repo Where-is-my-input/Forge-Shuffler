@@ -182,7 +182,7 @@ func test_floor_end_and_restart_follow_the_model() -> void:
 	check_eq(_text(battle, "GameScene/lblFloor/floorNumber"), "1", "the floor label follows")
 	check_eq(_text(battle, "GameScene/lblRecord/lblFloorRecord"), "1", "and the record")
 	check_eq(Global.ores - ores_before, ended["ore"], "the ore reward is the seed's")
-	check_eq(_text(battle, "Forge/oreSprite/lblOre"), "x%d" % Global.ores, "the forge shows the ore")
+	check_eq(_text(battle, "Forge/ui/stocks/ore/row/texts/lblCount"), "x%d" % Global.ores, "the forge shows the ore")
 	_check_piles(battle, "floor end")
 	battle.continueGameScene()
 	await settle()
@@ -214,24 +214,25 @@ func test_forge_buttons_follow_the_rules() -> void:
 	await settle()
 	var deck: Array[Node] = battle.get_node("GameScene/Player/Deck/DeckCards").get_children()
 	var card: Card = deck[0] as Card
+	var slot: ForgeSlot = battle.forge.getSlots()[0]
 	Global.ores = 2
 	var level: int = card.data.level
 	var power: int = card.data.power
-	card._on_button_pressed()
-	card._on_button_button_up()
+	slot.btn_upgrade.button_down.emit()
+	slot.btn_upgrade.button_up.emit()
 	check_eq([card.data.level, card.data.power, Global.ores], [level + 1, power + 1, 1], "Upgrade: level +1, power +1, for 1 ore")
-	check_eq([_text(card, "lblLvl"), _text(card, "TextEdit")], [str(level + 1), str(power + 1)], "the card shows it")
-	check_eq(_text(battle, "Forge/oreSprite/lblOre"), "x1", "the forge's ore label follows")
+	check_eq([_text(card, "lblLvl"), _text(card, "TextEdit")], ["Lvl %d" % (level + 1), str(power + 1)], "the card shows it")
+	check_eq(_text(battle, "Forge/ui/stocks/ore/row/texts/lblCount"), "x1", "the forge's ore label follows")
 	await tree.create_timer(0.2).timeout
 	check_eq(Global.ores, 1, "a released button stops upgrading")
 	Global.buffLvlOres = 5
-	card._on_btn_buff_lvl_up_button_down()
-	card._on_btn_buff_lvl_up_button_up()
+	slot.btn_buff_up.button_down.emit()
+	slot.btn_buff_up.button_up.emit()
 	check(card.data.buff_active, "Buff+ switches the buff on")
 	check_eq(card.data.buff_level, 1, "at level 1")
 	check_eq(Global.buffLvlOres, 4, "for 1 buff ore")
 	check(_shown(card, "lblBuff") and _shown(card, "lblBuffLevel"), "the buff shows on the card")
-	check_eq([_text(card, "lblBuff"), _text(card, "lblBuffLevel")], [Card.BUFF_TEXT[card.data.buff], "Lvl1"], "with its name and level")
+	check_eq([_text(card, "lblBuff"), _text(card, "lblBuffLevel")], [CardData.BUFF_NAMES[card.data.buff], "Lvl1"], "with its name and level")
 	await tree.create_timer(0.2).timeout
 	var other: Card = deck[1] as Card
 	Global.regenerateOres = 3
@@ -239,7 +240,7 @@ func test_forge_buttons_follow_the_rules() -> void:
 	twin.seed = Global.rng.seed
 	twin.state = Global.rng.state
 	var expected: CardData = BattleRules.roll_card(twin)
-	other._on_btn_regenerate_button_down()
+	battle.forge.getSlots()[1].btn_regenerate.button_down.emit()
 	check_eq(other.data.to_dict(), expected.to_dict(), "Regenerate rolls the card from the game's generator")
 	check_eq(Global.regenerateOres, 2, "for 1 regenerate ore")
 	var animations: Array[String] = ["attack", "heal", "magic", "block"]
@@ -247,7 +248,7 @@ func test_forge_buttons_follow_the_rules() -> void:
 	check(not _shown(other, "lblBuff"), "a regenerated card's buff is off")
 	Global.ores = 0
 	var kept: Dictionary = card.data.to_dict()
-	card._on_button_pressed()
-	card._on_button_button_up()
+	slot.btn_upgrade.button_down.emit()
+	slot.btn_upgrade.button_up.emit()
 	check_eq(card.data.to_dict(), kept, "no ore, no upgrade")
 	await tree.create_timer(0.2).timeout

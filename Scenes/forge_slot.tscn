@@ -1,0 +1,78 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scenes/forge_slot.gd" id="1_slot"]
+[ext_resource type="Script" path="res://Scenes/forge_button.gd" id="2_button"]
+[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="3_hint"]
+
+[node name="ForgeSlot" type="Panel"]
+custom_minimum_size = Vector2(138, 284)
+offset_right = 138.0
+offset_bottom = 284.0
+theme_type_variation = &"ForgeSlot"
+script = ExtResource("1_slot")
+
+[node name="cardPlace" type="Control" parent="."]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 5.0
+offset_right = 120.0
+offset_bottom = 164.0
+mouse_filter = 2
+
+[node name="lblBuff" type="Label" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 165.0
+offset_right = 134.0
+offset_bottom = 201.0
+mouse_filter = 0
+theme_type_variation = &"SmallMutedLabel"
+theme_override_constants/line_spacing = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_hint")
+
+[node name="btnUpgrade" type="Button" parent="."]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 203.0
+offset_right = 133.0
+offset_bottom = 227.0
+theme_type_variation = &"ForgeButton"
+alignment = 0
+icon_alignment = 2
+script = ExtResource("2_button")
+min_font_size = 12
+
+[node name="btnBuffLvlUp" type="Button" parent="."]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 229.0
+offset_right = 133.0
+offset_bottom = 253.0
+theme_type_variation = &"ForgeButton"
+alignment = 0
+icon_alignment = 2
+script = ExtResource("2_button")
+min_font_size = 12
+
+[node name="btnRegenerate" type="Button" parent="."]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 255.0
+offset_right = 133.0
+offset_bottom = 279.0
+theme_type_variation = &"ForgeButton"
+alignment = 0
+icon_alignment = 2
+script = ExtResource("2_button")
+min_font_size = 12
+
+[node name="holdTimer" type="Timer" parent="."]
+
+[connection signal="button_down" from="btnUpgrade" to="." method="_on_btn_upgrade_button_down"]
+[connection signal="button_up" from="btnUpgrade" to="." method="stopHolding"]
+[connection signal="button_down" from="btnBuffLvlUp" to="." method="_on_btn_buff_lvl_up_button_down"]
+[connection signal="button_up" from="btnBuffLvlUp" to="." method="stopHolding"]
+[connection signal="button_down" from="btnRegenerate" to="." method="_on_btn_regenerate_button_down"]
+[connection signal="timeout" from="holdTimer" to="." method="_on_hold_timer_timeout"]

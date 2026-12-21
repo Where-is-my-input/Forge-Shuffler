@@ -135,7 +135,7 @@ func openForge() -> void:
 
 
 func closeForge() -> void:
-	forge.visible = false
+	forge.close()
 	player.hideCards()
 
 

@@ -1,0 +1,300 @@
+# wimi_ui: controller-first UI kit
+
+Menus and HUD pieces that work the same with a keyboard, a mouse and a
+gamepad: settings rows that change with Left / Right, focus that always goes
+where the eye expects, one Back for Esc, a pad's B and Android's Back, text
+that shrinks to fit long translations, and a theme built in code from a few
+colours, upright and rounded or slanted with cut corners. No fonts, images or
+third-party code are shipped: icons are drawn from SVG strings, switches pixel
+by pixel, CJK text uses the system's fonts (or fonts the game bundles).
+
+Demos: `demo/ui_demo.tscn` (rows, focus, keypad and its dialog, toasts, cue, formats, a
+fitted dialog) and `demo/menu_demo.tscn` (menu stack, footer, confirm, hold
+button, icons). Both run without autoloads, from the gallery.
+
+## Setup
+
+- **Gamepad Accept / Back.** Godot 4.8 maps no joypad button to `ui_accept`
+  or `ui_cancel`. Map them in the project's Input Map, or call
+  `WimiFocus.ensure_pad_actions()` once at boot (A = accept, B = cancel;
+  pass `JOY_BUTTON_B, JOY_BUTTON_A` for the Nintendo layout).
+- Everything else uses the built-in `ui_*` actions (`ui_up/down/left/right`,
+  `ui_accept`, `ui_cancel`, `ui_focus_next/prev`). LB / RB and Start are
+  read off the raw joypad button (see `WimiMenuKeys.pad_buttons`).
+- **Optional autoloads** (any name; none of the code names them):
+  - `SafeArea` → `wimi_safe_area.gd` (insets scenes on phones);
+  - `BackNavigation` → `wimi_back_navigation.gd` (and set
+    `application/config/quit_on_go_back=false` for Android).
+- Theme: `get_tree().root.theme = WimiThemeBuilder.build(palette)` (or set it
+  on a menu's root). The widgets read their arrow / title colours from the
+  theme type `WimiRow`, so they also look right with the default theme.
+
+## Settings rows
+
+| Class | What it is |
+|---|---|
+| `WimiCycler` (OptionButton) | `title` left, `‹ value ›` right. Left / Right step enabled items in place (`wrap_around`) and emit `item_selected`; Accept or a click on the value opens the list; a click on ‹ › steps. `step(direction) -> bool`. Title then value shrink to fit. |
+| `WimiNumberRow` (SpinBox) | Whole numbers drawn like a cycler. Left / Right step, Up / Down leave the row, typed digits replace (`max_digits`), Backspace corrects, Accept steps up (`accept_steps`; with it off Accept emits `activated`, to open a keypad, say), clicks on ‹ › step. Never wraps. `row_look` uses the Button box. |
+| `WimiToggleRow` (CheckButton) | Right on, Left off, Accept flips; the caption shrinks beside the switch. |
+| `WimiFitLabel` (Label) | Shrinks its font (to `min_font_size`) until the translated text fits `fit_size` (x 0 = own width, y 0 = any height). `fitted_size()`. |
+| `WimiFitButton` (Button) | Keeps its whole caption visible; `room()` (less `room_margin`), `fitted_size()`. |
+| `WimiFontFit` | The shrink-to-fit bookkeeping the above share (`base_size()`, `apply()`, `theme_changed()`, `largest_size()`), for your own controls. A `font_size` override set after the control is in the tree becomes its preferred size, as one set before. |
+
+A game with its own row look keeps it through these (each defaults to the
+look above): the cycler's `title_font_size`, `arrow_font_size` and
+`title_gap` (room left between the title and ‹ when fitting); both arrow rows'
+`left_arrow_offset` (where ‹ starts, left of the value) and
+`right_arrow_inset` (where › starts, left of the right edge); the toggle's
+`switch_room`; the label's `keep_box` (its size goes back to `fit_size` after
+fitting, so a centred line that grew round a long text shrinks back, and so
+does one left wide when a larger font, such as a HUD text size, was fitted
+down again: a right-aligned line keeps its right edge). A
+label's `text_overrun_behavior` set once it is in the tree stays (it is set to
+an ellipsis only on ready). A cycler's title is cut short of the ‹, never
+drawn over it; a read-only number row keeps its value where it was.
+
+A held stick steps a row once per push; held keys repeat as usual (inside a
+`WimiMenuStack` held d-pad / stick directions repeat too).
+
+## Focus and Back
+
+- `WimiFocus` (Node): add under a page. It collects the visible, enabled,
+  focusable controls (`collect()`), sets every `focus_neighbor_*` to the
+  nearest control that way (left / right only within a row; none = stay) and
+  `focus_next / previous` in tree order (`wire_controls()`, `neighbor()`),
+  re-wires when the page changes (`wire_later()` after enable/disable), and
+  focuses the page when nothing is focused (`focus_first()`, `preferred`).
+  LB / RB (or `previous_action` / `next_action`) walk the page, or switch
+  `tabs` (TabContainer / TabBar; `tab_switched`). ItemLists keep Up / Down
+  until their ends. Statics: `horizontal_step(event)`, `page_step(event)`,
+  `link()`, `ensure_pad_actions()`. With `handles_input` off it reads no
+  input: the game passes events to `handle_input(event) -> bool` where its
+  own input handling puts them (after a dialog or a rebinding prompt, say).
+  `overlay_toggled(open)` (wire it to GodotSteam's `overlay_toggled`, or any
+  overlay) remembers the focused control when an overlay opens and, a frame
+  after it closes, puts the focus back if it went missing; so does the
+  application getting its window back with nothing focused
+  (`restore_lost_focus`). Statics: `restore(control, fallback) -> bool` (what a
+  popup calls when it closes: the focus goes back to its opener, or the
+  fallback, without a LineEdit starting to edit) and `can_focus(control)`.
+  `is_overlay_open()` lets a game that refocuses a page whose focus went
+  missing wait while an overlay is up.
+- `WimiBackNavigation` (Node, autoload): Esc / pad B (`joypad_button`) /
+  Android Back → 1. a visible node in group `wimi_back_dismissable` with
+  `dismiss()`; 2. a visible popup / dialog in the screen (hidden, `canceled`);
+  3. a visible enabled button named in `back_button_names` ("BackButton");
+  4. on the main menu (`main_menu_path` or group `wimi_main_menu`):
+  `quit_requested`, then quits (`auto_quit`). `handle_back() -> StringName`,
+  `back_handled(how, target)`, `screen` overrides the current scene. A press
+  is taken only when Back did something, so it also works as a plain node in
+  a menu (`screen` = the menu) beside the game's own Back key, which still
+  gets Esc while that menu is shut; `joypad_button = JOY_BUTTON_INVALID`
+  leaves Back to `ui_cancel` alone (a game whose B is an attack).
+- `WimiSafeArea` (Node, autoload): insets every full-rect Control added under
+  the root by the display cutout. Mobile only (`mobile_only`); fake it with
+  `-- --fake-safe-area` in debug builds or `fake = true` (`fake_top`...).
+  `get_insets()` is all 0 while it is inactive (desktop with `mobile_only`),
+  so a layout asking for its room on any platform gets the whole screen; a
+  `fake` switched on later counts too.
+  `get_insets()`, `apply_to()`, `skip_group`; statics `display_insets()`,
+  `compute_insets()`, `safe_top()`.
+
+## Screens and HUD
+
+- `WimiToastLog` (VBoxContainer): `push(text, color, hold_for) -> PanelContainer`
+  (`hold_for` below 0: the log's `hold`; a notice can stay longer than a
+  "Saved"), `count()`, `texts()`, `clear()`, `fit(entry)`; `max_visible`,
+  `fade_in / hold / fade_out` (`fade_in` 0: shown at once), `panel_style`
+  (else theme type `ToastPanel`), `newest_first`. `max_width` (0: fill the
+  log) makes each toast as wide as its text, a long one wrapped inside
+  max_width (padding included), placed and its lines aligned by
+  `toast_align`. Style a toast on the returned panel (its stylebox, its
+  `Text` label's font or size): it fits again on its own; after changing its
+  text, call `fit(entry)`.
+- `WimiDialogFit` (static): `body(dialog, width) -> VBoxContainer` (a
+  scrolling body), `popup(dialog)`, `fit()`, `place()`, `room()`,
+  `column_of()`. Keeps title bar and buttons on screen; refits on changes.
+- `WimiHudScale` (Control): HUD root drawn at `hud_scale`, children still
+  anchored to the screen's corners. Optionally follows a settings node:
+  `settings_path` (e.g. `^"/root/Settings"`), `scale_property`,
+  `scale_signal`, or `follow(node)`: read on its signal and again on every
+  `apply()` (a resize). `room()`, `to_local_point/rect()`, `rescaled` (once
+  as it is ready). Static `read_scale(path, property)`: the scale a node
+  holds, for code that sizes by it without a WimiHudScale (1 if none).
+- `WimiWaitingCue` (Control): spinner ring + comet, elapsed time in the
+  middle (`show_elapsed`), optional `spokes`; a wheel's look with `hub_size`,
+  `spoke_orbit` and `centre_dot` (shares of the ring's radius); `restart()`,
+  `elapsed_seconds()`, `second_changed`, static `clock_text()`.
+- `WimiNumericKeypad` (GridContainer): `keys` (exported; default digits),
+  `backspace_key`, `focusable` (pad/keyboard use, off for touch-only),
+  `target` LineEdit (types at its caret, keeps `max_length`, emits its
+  `text_changed`); signals `key_pressed(text)`, `backspace_pressed`;
+  `press(key)`, `key_button(key)`. `action_keys`: keys that do something instead
+  of typing ("C", "✓"): they emit `action_pressed(key)` and type nothing.
+- `WimiKeypadDialog` (Control, full-rect overlay, hidden until opened): a number
+  pad over the screen for typing digits with a pad - a lobby ID, a seed, a
+  code. `open(text, opener, heading)`; `submitted(text)` / `canceled`; `finish()`,
+  `cancel()`, `dismiss()` (so WimiBackNavigation cancels it). A takes a key, the
+  d-pad / stick moves, B cancels (the old value stays), X deletes, Y pastes,
+  Start finishes; on a keyboard digits type, Backspace deletes, Delete
+  clears, Esc cancels, and typing moves the focus to Done so Enter finishes.
+  Rules: digits only, `max_length` (0: none), `max_value` (-1: none; a digit
+  past it is refused); `sanitize(text)` cuts text from elsewhere to them.
+  While open it takes every input: the page under it gets no Back, Start or
+  shoulders, and the focus cannot leave it (strays are pulled back); closing
+  gives the focus back to `opener`, else `focus_fallback`. `external_entry`:
+  a Callable `func(text, title, max_length, done) -> bool` for a platform
+  keyboard (Steam's gamepad text input) to answer instead - return true when
+  it took the entry and later call `done.call(accepted, text)`; false opens the
+  dialog as usual. `card_style`, `backdrop_color`, `title`, `note`, `done_text`,
+  `cancel_text`, `paste_text`, `allow_paste`, `focus_controls()`, `type_text()`,
+  `backspace()`, `clear()`, `paste(text)`. The hints under the keys use the
+  translated verbs "press", "cancel", "delete", "done" and "paste".
+
+## Numbers
+
+`WimiNumberFormat` (static): `compact(1234567) = "1.23M"`,
+`stopwatch(3729) = "1:02:09"`, `race_time(65.25) = "1:05.25"`,
+`clock(14, 5) = "14:05"`, and per locale (`""` = current):
+`grouped(12500, "de") = "12.500"`, `decimal()`, `percent(85, "tr") = "%85"`,
+`money(1250, "€", false, "de") = "1.250 €"`, `money_cents()`,
+`first_capital("itfaiye", "tr") = "İtfaiye"`.
+
+## Theme
+
+- `WimiUiPalette` (Resource): colours (`background, panel, row, row_hover,
+  field, border, accent, accent_text, text, text_muted, text_disabled, good,
+  warn, danger`), sizes (`font_size*`, `corner_radius`, `row_height`,
+  `padding`, `panel_padding`, `focus_width`), fonts (`font_names` system
+  families, weights, `cjk_fallbacks`, `cjk_locale`; bundled `font` and
+  `title_font`, any Font, with `title_weight`: a variable font is set through
+  its "wght" axis, a static one emboldened), shape (`skew` and `max_slant`
+  for buttons and tabs, `chamfer` and `chamfer_corners` for cut corners,
+  `row_border_width`, `hatch` for the primary button's stripes,
+  `filled_tabs`), focus (`focus` colour, else the accent; `focus_brackets`,
+  `bracket_length`) and the status bar (`status_from`, `status_to`, else
+  good and accent). With the shape and focus options at their defaults the
+  theme is the look before 1.7.
+- `WimiThemeBuilder.build(palette) -> Theme`: rows, a loud focus ring (or
+  corner brackets), drawn switches, fields, sliders, progress, panels,
+  dialogs, popups, item lists, tabs, tooltips, and variations
+  `PrimaryButton` (striped at its right end with `hatch`),
+  `SecondaryButton` (an accent outline), `TabButton` (a toggle Button,
+  filled with the accent while pressed: tabs made of buttons),
+  `DangerButton`, `FlatButton`, `TitleLabel`, `HeadingLabel`, `MutedLabel`,
+  `HelpLabel`, `GoodLabel`, `WarningLabel`, `DangerLabel`, `CardPanel`,
+  `ToastPanel`, `WarningPanel` (a warn edge and tint) and `StatusBar` (a
+  ProgressBar variation; WimiStatusBar draws from it). Buttons and tabs lean
+  with `skew`; settings rows, fields and panels stay upright. With a
+  `title_font`, buttons, tabs, titles and headings take it and settings rows
+  keep the body font. WimiRow also holds `row`, the upright row box
+  WimiNumberRow's `row_look` uses. Also `default_font()`, `bold_font()`,
+  `title_font()`, `weighted(font, weight)`, `system_font()`,
+  `cjk_fallbacks()`, `apply_cjk_fallbacks()`, `box()`, `chamfer(style,
+  depth, corners)` (CORNER_* flags), `shaped(palette, ...)` (a box in the
+  palette's corners), `slanted(palette, flat)`, `focus_ring()`,
+  `focus_frame()` (ring or brackets), `switch_icon()`, `row_color()`.
+- `WimiShapeBox` (StyleBox): a StyleBoxFlat `base` drawn leaning by `skew`
+  (StyleBoxFlat's skew.x) yet kept inside its rect, `max_slant` pixels at
+  most; a left-to-right gradient fill (`fill_from`, `fill_to`); diagonal
+  stripes at the right end (`hatch_color`, `hatch_stripes`, `hatch_room`,
+  `hatch_stripe`, `hatch_height`). `wrap(flat, skew, max_slant)`,
+  `slant(height)`, `outline(rect)`.
+- `WimiBracketFrame` (StyleBox): four corner brackets `grow` pixels outside
+  the control (`color`, `width`, `arm`), an optional faint `fill` and thin
+  `edge`. `make()`, `bracket_rects(rect)`.
+- `WimiStatusBar` (Range): an HP / status bar from the theme type StatusBar
+  (`background`, `fill`, `pip_color`, `pip_off_color`, `pip_size`,
+  `pip_gap`): a slanted fill that keeps its slant as it empties, then `pips`
+  diamonds (`pips_lit` lit). `track_rect()`, `fill_rect()`, `ratio()`,
+  `pip_center()`, static `draw_diamond()` for a HUD drawn by hand.
+- `WimiUiFactory` (static): `background()`, `page()` (padded column,
+  optional safe top), `label()`, `button()` (a WimiFitButton), `cycler()`,
+  `toggle()`, `number()`, `warning(text)` (a WarningPanel with a warning
+  triangle), `status_bar(value, high, pips, lit)`, `anchor()`.
+
+## Menu stack
+
+- `WimiMenuStack` (Container): `push(screen, args)`, `pop()`, `pop_to()`,
+  `replace()`, `reset()`, `back()`, `top()`, `depth()`, `path()`,
+  `titles()`, `crumb()`, `focus_primary()`; `locked`, `repeat_delay`,
+  `repeat_interval`; signals `pushed`, `popped`, `changed`,
+  `sound_requested(&"ui_back")`. Back = `ui_cancel` or the mouse's back
+  button; Start focuses the primary button; held pad directions repeat.
+- `WimiMenuScreen` (VBoxContainer): `screen_id`, `title`, `primary`,
+  `focus_first`, `remember_focus`, `hint_jobs`, `preferred`, `can_back`;
+  `rows()`, `chain_focus()` (one column, no wrap), `default_focus()`,
+  `display_title()`, `path_id()`; signals `entered(args)`, `left`,
+  `back_requested`, `chained`. Meta `WimiMenuNav.ROW_META` on a container
+  makes a Left / Right row group; `SKIP_META` leaves a control out.
+- `WimiMenuNav` (static): `cycle_keys(option)`, `toggle_keys(button)`,
+  `cycle_callable()`, `text_row(line_edit)`, `adopt_tooltips(root)`,
+  `set_help()`, `help_of()`, `focus()` (no edit), `pad_cancels(dialog)`.
+- `WimiMenuFooter` (VBoxContainer): Status / Help / Hints lines;
+  `follow(stack, scope)`, `set_status(text, hold)`, `clear_status()`,
+  `set_hint_jobs()`, `set_help_lines()`, `refresh_help()`.
+- `WimiMenuKeys` (static): `page_step()`, `is_launch()`, `is_secondary()`,
+  `device_kind()`, `hint_text(kind, jobs)` ("A select · B back · Start:
+  launch"), `button_name()`, `is_typing()`; `pad_buttons`, `page_keys`.
+- `WimiMenuConfirm` (Control): `ask(host, question, detail, act_text, on_act,
+  safe_text, danger, on_safe)`; safe button focused, Back = safe; `choose()`,
+  `dismiss()`, `show_hints()`, `decided(acted)`. `block_launch` (default true)
+  swallows Start; false lets the host handle it while the question stays up.
+- `WimiStickScroll` (Node): right stick scrolls `scroll` while the focus is in
+  `scope`; `overflows()`. `reads_device` (Callable, device id -> bool) leaves
+  a device out (a racing wheel or pedals); `is_question` (Callable, node ->
+  bool) names a game's own confirm, under which it stops as under a
+  `WimiMenuConfirm`.
+- `WimiHoldButton` (Button): `confirmed` after holding `hold_seconds`.
+- `WimiIconFactory` (static): `icon(key, color, size, stroke)` cached,
+  `register(key, svg_drawing)`, `from_svg()`, `has_icon()`; built-ins close,
+  check, plus, minus, info, reset, play, back, next, lock, heart, bolt, move,
+  stop, crosshair, shield, crate, gear, hanger, power, warning, film.
+  `WimiIconButton` (Button): `configure(key_or_texture, title, hotkey,
+  caption)`, `set_state(status, unavailable, selected)`.
+
+## Usage
+
+```gdscript
+func _ready() -> void:
+	WimiFocus.ensure_pad_actions()
+	theme = WimiThemeBuilder.build()
+	var column := WimiUiFactory.page(self)
+	column.add_child(WimiUiFactory.label("Options", &"TitleLabel"))
+	column.add_child(WimiUiFactory.cycler("Window mode", ["Windowed", "Fullscreen"], _on_mode))
+	column.add_child(WimiUiFactory.toggle("Subtitles", _on_subtitles, true))
+	column.add_child(WimiUiFactory.number("Players", 1, 4, 2))
+	column.add_child(WimiUiFactory.button("Back", _close))
+	add_child(WimiFocus.new())   # spatial focus + LB / RB for the page
+```
+
+A slanted "high tech" look with bundled fonts:
+
+```gdscript
+var palette := WimiUiPalette.new()
+palette.font = load("res://fonts/Body.ttf")          # or a FontVariation with your own fallbacks
+palette.title_font = load("res://fonts/Display.ttf")
+palette.skew = 0.35            # buttons and tabs lean; rows and panels stay upright
+palette.max_slant = 14.0
+palette.chamfer = 10           # cut corners...
+palette.chamfer_corners = WimiThemeBuilder.CORNER_TOP_LEFT | WimiThemeBuilder.CORNER_BOTTOM_RIGHT
+palette.focus = Color("00e5ff")
+palette.focus_brackets = true  # focus as corner brackets
+palette.hatch = true           # stripes on the primary button
+palette.filled_tabs = true
+get_tree().root.theme = WimiThemeBuilder.build(palette)
+$Hud.add_child(WimiUiFactory.status_bar(72, 100, 3, 1))
+$Hud.add_child(WimiUiFactory.warning("Incoming: lightning"))
+```
+
+## Tests
+
+`tests/ui_*_test.gd` (input is sent through `Input.parse_input_event`, as a
+player sends it): rows, fitting, focus, screens (safe area, Back, toasts, HUD
+scale, dialog fit, cue), kit (formats, keypad, theme, factory), the 1.7 theme
+options (leaning and chamfered boxes, brackets, status bar, bundled fonts,
+icons) and the menu framework.
+
+Each test temporarily binds its menu pad events to device 3 and restores the
+host's input events and deadzones afterwards. Non-UI action events are cleared
+for the test too, so a game's input handlers cannot consume its test keys.

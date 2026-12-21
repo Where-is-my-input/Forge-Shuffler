@@ -44,6 +44,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	if battle != null and _options.has("play"):
 		var hand: HandCards = battle.get_node("GameScene/Player/Cards") as HandCards
 		hand.cardAction(hand.get_child(_option("play", "0").to_int()) as Card)
+	if battle != null and _options.has("forge"):
+		_open_forge(battle)
 	await _tree.create_timer(_option("wait", "0.5").to_float()).timeout
 	if _options.has("hover"):
 		await _hover(opened, _option("hover", ""))
@@ -74,6 +76,23 @@ func _set_numbers(battle: BattleScene) -> void:
 	enemy.max_hp = enemy_hp.y
 	battle.player.updateHUD()
 	battle.enemies.current().updateHud()
+
+
+## Opens the forge with the stock and the forged cards the options give.
+func _open_forge(battle: BattleScene) -> void:
+	battle.endFloor(true)
+	var counts: PackedStringArray = _option("forge", "").split("/")
+	if counts.size() == 3:
+		Global.stock.ores = counts[0].to_int()
+		Global.stock.regenerate_ores = counts[1].to_int()
+		Global.stock.buff_ores = counts[2].to_int()
+	var cards: Array[Card] = battle.player.getDeckCards()
+	for i: int in mini(_option("forged", "0").to_int(), cards.size()):
+		var card: CardData = cards[i].data
+		while card.buff_level <= i % 3:
+			BattleRules.upgrade_card(card)
+		cards[i].showData()
+	battle.forge.refresh()
 
 
 ## The option "6/10" as (6, 10), or `default`.

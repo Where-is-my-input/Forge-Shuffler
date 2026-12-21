@@ -516,10 +516,23 @@ static func buff_up_card(card: CardData) -> void:
 	card.buff_active = true
 
 
+## Whether the stock pays for an Upgrade, a Buff+ or a Regenerate.
+static func can_upgrade(stock: OreStock) -> bool:
+	return stock.ores >= UPGRADE_PRICE
+
+
+static func can_buff_up(stock: OreStock) -> bool:
+	return stock.buff_ores >= BUFF_UP_PRICE
+
+
+static func can_regenerate(stock: OreStock) -> bool:
+	return stock.regenerate_ores >= REGENERATE_PRICE
+
+
 ## Upgrade, paid with UPGRADE_PRICE ore. Returns preview_upgrade() plus "done"
 ## (false, and nothing changed, without the ore).
 static func forge_upgrade(card: CardData, stock: OreStock) -> Dictionary:
-	if stock.ores < UPGRADE_PRICE:
+	if not can_upgrade(stock):
 		return {"done": false, "price": UPGRADE_PRICE}
 	stock.ores -= UPGRADE_PRICE
 	var upgrade: Dictionary = upgrade_card(card)
@@ -527,10 +540,20 @@ static func forge_upgrade(card: CardData, stock: OreStock) -> Dictionary:
 	return upgrade
 
 
+## What one Buff+ would do, without doing it. Keys: "price" (buff ore),
+## "buff_level_after", "switches_on" (the buff was off).
+static func preview_buff_up(card: CardData) -> Dictionary:
+	return {
+		"price": BUFF_UP_PRICE,
+		"buff_level_after": card.buff_level + 1,
+		"switches_on": not card.buff_active,
+	}
+
+
 ## Buff+, paid with BUFF_UP_PRICE buff ore: buff level + 1, switching it on.
 ## Returns "done", "price" and "buff_level_after".
 static func forge_buff_up(card: CardData, stock: OreStock) -> Dictionary:
-	if stock.buff_ores < BUFF_UP_PRICE:
+	if not can_buff_up(stock):
 		return {"done": false, "price": BUFF_UP_PRICE, "buff_level_after": card.buff_level}
 	stock.buff_ores -= BUFF_UP_PRICE
 	buff_up_card(card)
@@ -541,7 +564,7 @@ static func forge_buff_up(card: CardData, stock: OreStock) -> Dictionary:
 ## like a new one (roll_card), back to level 1 with its buff off. Returns
 ## "done" and "price".
 static func forge_regenerate(card: CardData, stock: OreStock, rng: RandomNumberGenerator) -> Dictionary:
-	if stock.regenerate_ores < REGENERATE_PRICE:
+	if not can_regenerate(stock):
 		return {"done": false, "price": REGENERATE_PRICE}
 	stock.regenerate_ores -= REGENERATE_PRICE
 	card.buff_level = 0

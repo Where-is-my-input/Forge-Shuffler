@@ -8,6 +8,9 @@ enum Kind { ATTACK, HEAL, MAGIC, BLOCK }
 ## The card's hidden buff, which acts once the forge switches it on.
 enum Buff { BLOCK, MAX_HP, BLEED }
 
+## The buffs' names on screen, by Buff.
+const BUFF_NAMES: Array[String] = ["+Block", "+MaxHP", "-Bleed"]
+
 ## Attack, Heal, Magic or Block (the frame).
 var kind: Kind = Kind.ATTACK
 ## The big number: the damage, healing or block it gives.

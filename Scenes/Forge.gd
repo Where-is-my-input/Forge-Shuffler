@@ -1,31 +1,66 @@
 class_name Forge
 extends Node2D
+## The forge between floors: the three ore stocks and the whole deck, each card
+## in a ForgeSlot with its buttons. Every price paid ends in refresh().
 
-@onready var lbl_ore: Label = $oreSprite/lblOre
+const SLOT: PackedScene = preload("res://Scenes/forge_slot.tscn")
+## The ores' icons, in pixels: on the buttons and on the counters.
+const PRICE_ICON: int = 16
+const STOCK_ICON: int = 34
+
+@onready var ui: Control = $ui
+@onready var slots: GridContainer = $ui/slots
+@onready var ore_counter: OreCounter = $ui/stocks/ore
+@onready var regenerate_counter: OreCounter = $ui/stocks/regenerateOre
+@onready var buff_counter: OreCounter = $ui/stocks/buffOre
 @onready var main: BattleScene = $".."
 
 
 func _ready() -> void:
-	Global.oreSpent.connect(updateHUD)
+	ui.theme = GameTheme.get_theme()
+	ore_counter.setOre(GameTheme.Ore.ORE, tr("Ore"), tr("Pays for Upgrade. Every floor you clear gives some."))
+	regenerate_counter.setOre(GameTheme.Ore.REGENERATE, tr("Regenerate ore"),
+			tr("Pays for Regenerate. A new game starts with %d.") % OreStock.STARTING_REGENERATE_ORES)
+	buff_counter.setOre(GameTheme.Ore.BUFF, tr("Buff ore"),
+			tr("Pays for Buff+. A new game starts with %d.") % OreStock.STARTING_BUFF_ORES)
+	Global.oreSpent.connect(refresh)
+	Global.regenerateOreSpent.connect(refresh)
+	Global.buffLvlOreSpent.connect(refresh)
 	visible = false
 
 
+## Lays the deck out, a slot for each card.
 func viewCards(pile: Array[Card]) -> void:
-	updateHUD()
-	var initialX: int = 100
-	var at: Vector2 = Vector2(initialX, 150)
-	var offset: Vector2 = Vector2(120, 220)
-	var viewportSize: Vector2i = (get_viewport() as Window).content_scale_size
-	for c: Card in pile:
-		c.view(at, true)
-		at.x += offset.x
-		if at.x >= viewportSize.x:
-			at.x = initialX
-			at.y += offset.y
+	while slots.get_child_count() < pile.size():
+		slots.add_child(SLOT.instantiate())
+	var places: Array[ForgeSlot] = getSlots()
+	# The grid places its slots at the end of the frame: the cards need them now.
+	slots.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for i: int in pile.size():
+		places[i].setCard(pile[i])
+	refresh()
 
 
-func updateHUD() -> void:
-	lbl_ore.text = str("x", Global.ores)
+func getSlots() -> Array[ForgeSlot]:
+	var places: Array[ForgeSlot] = []
+	places.assign(slots.get_children())
+	return places
+
+
+## Shows the stocks, and what each card's buttons and buff line say with them.
+func refresh() -> void:
+	ore_counter.showCount(Global.stock.ores)
+	regenerate_counter.showCount(Global.stock.regenerate_ores)
+	buff_counter.showCount(Global.stock.buff_ores)
+	for slot: ForgeSlot in getSlots():
+		slot.refresh()
+
+
+## Leaving the forge: a button still held stops.
+func close() -> void:
+	visible = false
+	for slot: ForgeSlot in getSlots():
+		slot.stopHolding()
 
 
 func _on_continue_pressed() -> void:

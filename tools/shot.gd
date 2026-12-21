@@ -26,6 +26,10 @@ extends SceneTree
 ##   --buff=<b:level>   battle only: ... and this buff on (block, maxhp or bleed)
 ##   --play=<i>         battle only: then play the hand's card i (0-2); --wait
 ##                      then times the capture (the enemy hits back at 1 s)
+##   --forge=<o/r/b>    battle only: then open the forge with this much ore, regenerate
+##                      ore and buff ore (0/3/5)
+##   --forged=<n>       forge only: ... with the first n cards upgraded until their buff is
+##                      on, some of them further
 ##   --hover=<path>     point the mouse at this Control (a node path from the
 ##                      scene's root; "enemy/..." is under the battle's enemy)
 ##                      and wait for its tooltip

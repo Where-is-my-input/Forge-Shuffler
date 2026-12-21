@@ -103,6 +103,8 @@ offset_top = 12.0
 offset_right = -6.0
 offset_bottom = 81.0
 scale = Vector2(0.232575, 0.232575)
+theme_override_constants/outline_size = 16
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 50
 text = "1"
 horizontal_alignment = 1
@@ -126,35 +128,6 @@ volume_db = -15.0
 stream = ExtResource("9_kfqin")
 volume_db = -15.0
 
-[node name="cardBtnContainer" type="BoxContainer" parent="."]
-offset_left = -53.0
-offset_top = 88.0
-offset_right = 595.0
-offset_bottom = 327.0
-scale = Vector2(0.164606, 0.164606)
-tooltip_text = "SOmehitng OSmse4ihtin g"
-vertical = true
-
-[node name="btnUpgrade" type="Button" parent="cardBtnContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Upgrade"
-
-[node name="btnBuffLvlUp" type="Button" parent="cardBtnContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Buff+"
-
-[node name="btnRegenerate" type="Button" parent="cardBtnContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "Regenerate"
-
 [connection signal="input_event" from="Area2D" to="." method="_on_area_2d_input_event"]
 [connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
 [connection signal="mouse_exited" from="Area2D" to="." method="_on_area_2d_mouse_exited"]
-[connection signal="button_down" from="cardBtnContainer/btnUpgrade" to="." method="_on_button_pressed"]
-[connection signal="button_up" from="cardBtnContainer/btnUpgrade" to="." method="_on_button_button_up"]
-[connection signal="button_down" from="cardBtnContainer/btnBuffLvlUp" to="." method="_on_btn_buff_lvl_up_button_down"]
-[connection signal="button_up" from="cardBtnContainer/btnBuffLvlUp" to="." method="_on_btn_buff_lvl_up_button_up"]
-[connection signal="button_down" from="cardBtnContainer/btnRegenerate" to="." method="_on_btn_regenerate_button_down"]

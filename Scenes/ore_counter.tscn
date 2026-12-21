@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scenes/ore_counter.gd" id="1_counter"]
+
+[node name="OreCounter" type="PanelContainer"]
+custom_minimum_size = Vector2(156, 56)
+theme_type_variation = &"OreCounter"
+script = ExtResource("1_counter")
+
+[node name="row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="icon" type="TextureRect" parent="row"]
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="texts" type="VBoxContainer" parent="row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="lblName" type="Label" parent="row/texts"]
+layout_mode = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="lblCount" type="Label" parent="row/texts"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
