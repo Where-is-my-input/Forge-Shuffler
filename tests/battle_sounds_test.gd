@@ -5,6 +5,9 @@ extends WimiTestCase
 ## baked synth files are those of today's recipes; and each sound sits where
 ## BattleSounds.LEVEL_DB puts it in the mix.
 
+## Every hit is louder than any card by at least this much.
+const CARDS_UNDER_HITS_DB := 6.0
+
 ## How many sounds each event picks from.
 const VARIANTS := {
 	BattleSounds.HURT: 1,
@@ -13,6 +16,9 @@ const VARIANTS := {
 	BattleSounds.BLOCK_BREAK: 2,
 	BattleSounds.HEAL: 2,
 	BattleSounds.MISS: 3,
+	BattleSounds.CARD_DEAL: 3,
+	BattleSounds.CARD_PLAY: 2,
+	BattleSounds.SHUFFLE: 1,
 	BattleSounds.GAME_OVER: 1,
 	BattleSounds.GAME_OVER_VOICE: 1,
 }
@@ -148,12 +154,21 @@ func test_each_sound_sits_at_its_level() -> void:
 			check(peak + gain < -1.0, "%s peaks under -1 dBFS as played (%.1f)" % [path, peak + gain])
 
 
+func test_the_cards_are_quieter_than_the_hits() -> void:
+	for card_event: StringName in [BattleSounds.CARD_DEAL, BattleSounds.CARD_PLAY, BattleSounds.SHUFFLE]:
+		for hit: StringName in [BattleSounds.HURT, BattleSounds.ENEMY_HIT, BattleSounds.BLOCK, BattleSounds.BLOCK_BREAK, BattleSounds.MISS]:
+			var card_level: float = BattleSounds.LEVEL_DB[card_event]
+			var hit_level: float = BattleSounds.LEVEL_DB[hit]
+			check(card_level <= hit_level - CARDS_UNDER_HITS_DB + 0.01, "%s (%.1f dB) is well under %s (%.1f dB)" % [card_event, card_level, hit, hit_level])
+
+
 func test_each_battle_moment_plays_its_sound() -> void:
 	Global.rng = RandomNumberGenerator.new()
 	Global.rng.seed = 1
 	var scene: PackedScene = load("res://Scenes/main.tscn") as PackedScene
 	var battle: BattleScene = add_node(scene.instantiate()) as BattleScene
-	await settle()
+	check(await wait_until(func() -> bool: return battle.player.cards.phase == HandCards.Phase.READY), "the hand is dealt")
+	check_eq(_played, [BattleSounds.CARD_DEAL, BattleSounds.CARD_DEAL, BattleSounds.CARD_DEAL] as Array[StringName], "a card sound for each card dealt")
 	var player: Player = battle.player
 	var state: PlayerState = battle.battle.player
 	var enemy: Enemy = battle.get_node("GameScene/Enemies").get_child(0) as Enemy
@@ -197,6 +212,20 @@ func test_each_battle_moment_plays_its_sound() -> void:
 	_played.clear()
 	enemy.showHit({"enemy_damage": 1, "enemy_dies": false})
 	check_eq(_played, [BattleSounds.ENEMY_HIT] as Array[StringName], "a card hits the enemy: the blade")
+	await frames(1)
+
+	_played.clear()
+	player.endTurn(player.cards.get_child(0) as Card)
+	check_eq(_played, [BattleSounds.CARD_PLAY] as Array[StringName], "a card played: one flick for the whole hand")
+	player.cards.finishMotion()
+	while not battle.battle.draw_pile.is_empty():
+		player.draw(BattleRules.HAND_SIZE)
+		battle.battle.discard_hand()
+		player.cards.killCards()
+	_played.clear()
+	player.draw(BattleRules.HAND_SIZE)
+	check_eq(_played, [BattleSounds.SHUFFLE] as Array[StringName], "the discard pile goes back into the deck: a riffle")
+	player.cards.finishMotion()
 	await frames(1)
 
 	var heard: Dictionary = {}

@@ -66,6 +66,7 @@ func _open_battle(seed_value: int) -> BattleScene:
 	var scene: PackedScene = load("res://Scenes/main.tscn") as PackedScene
 	var battle: BattleScene = add_node(scene.instantiate()) as BattleScene
 	await settle()
+	battle.player.cards.finishMotion()
 	# The battle resets the time scale when it opens; its 1-5 s timers run 4× faster.
 	Engine.time_scale = 4.0
 	return battle
@@ -266,8 +267,9 @@ func _check_banner(battle: BattleScene, label: String) -> void:
 	check(banner.is_visible_in_tree(), "%s: the banner shows" % label)
 	check_eq(_text(banner, "lblTurn"), "Your turn", "%s: it says whose turn it is" % label)
 	check_eq([banner.mouse_filter, (banner.get_node("lblTurn") as Control).mouse_filter], [Control.MOUSE_FILTER_IGNORE, Control.MOUSE_FILTER_IGNORE], "%s: it takes no click" % label)
+	battle.player.cards.finishMotion()
 	for card: Card in battle.player.cards.get_children():
-		check_eq(card.state, 1, "%s: the cards can be played at once" % label)
+		check(battle.player.cards.canPlay(card), "%s: the cards can be played once they're dealt" % label)
 		battle.player.cards.previewCard(card)
 		check(not banner.get_global_rect().intersects(card.drawnRect()), "%s: clear of the hand" % label)
 		check(not banner.get_global_rect().intersects(battle.player.preview_panel.get_global_rect()), "%s: clear of the preview" % label)

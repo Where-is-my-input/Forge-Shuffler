@@ -47,7 +47,7 @@ func _ready() -> void:
 func cardAction(card: Card) -> void:
 	var played: Dictionary = battle.play_card(card.data)
 	player.showCardBuff(played)
-	player.endTurn()
+	player.endTurn(card)
 	match card.data.kind:
 		CardData.Kind.ATTACK, CardData.Kind.MAGIC:
 			enemies.showHit(played)

@@ -6,6 +6,7 @@ const CardBase: PackedScene = preload("res://Scenes/card.tscn")
 
 @onready var deck_cards: Node = $DeckCards
 @onready var text_edit: Label = $TextEdit
+@onready var picture: PileButton = $DeckDraw
 
 
 func _ready() -> void:
@@ -53,6 +54,16 @@ func getCards() -> Array[Card]:
 	var nodes: Array[Card] = []
 	nodes.assign(deck_cards.get_children())
 	return nodes
+
+
+## The middle of the pile's picture: cards are dealt from here.
+func middle() -> Vector2:
+	return picture.middle()
+
+
+## Cards landed on the pile.
+func bump() -> void:
+	picture.bump()
 
 
 func hideCards() -> void:

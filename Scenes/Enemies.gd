@@ -23,6 +23,11 @@ func newEnemy() -> void:
 	generateNewEnemy.setup(main.battle.new_enemy())
 
 
+## Where a card that hits the enemy flies to.
+func middle() -> Vector2:
+	return current().middle()
+
+
 func playTurn() -> void:
 	current().playTurn()
 

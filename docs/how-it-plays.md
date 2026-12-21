@@ -31,9 +31,24 @@ down, and so is every "÷" and "/" below.
    it, going back to the main menu starts it again from 0.
 
 **On screen:** each time a hand is dealt, a "Your turn" banner shows over it for
-about a second (`TurnBanner`). It is gone sooner if you play or pause, takes no
-click, and the cards can be played at once. The counters over the two piles say
-how many cards are in each: "Deck 9", "Discard 6".
+about a second (`TurnBanner`). It is gone sooner if you play or pause, and takes no
+click. The counters over the two piles say how many cards are in each: "Deck 9",
+"Discard 6".
+
+**The cards move** (`HandCards`, `Card`), but only on screen: the rules, the piles and
+the counters are already where the cards are going, and nothing waits for them.
+
+- The hand is dealt from the deck pile, one card after another, into a small fan, in
+  half a second. A card that has landed can be pointed at; the hand can be played once
+  all three have (`HandCards.Phase.READY`), and clicks before that do nothing.
+- The card you play flies to the enemy, or to your HP bar (Heal) or your shield (Block),
+  in a quarter of a second; the other two slide to the discard pile. From the click to
+  the next whole hand nothing can be played, so a turn is always one card.
+- When the deck is empty, a few card backs fly from the discard pile to it, and the hand
+  follows 0.3 s later than usual (`ReshuffleFlight`).
+- Pausing stops the cards in the air. Opening a pile puts them where they were going
+  at once, and so do the forge, Game Over and Restart.
+- Each has a soft sound (dealt, played, shuffled), well under the hits.
 
 ## Cards
 
@@ -76,7 +91,9 @@ does right now against this enemy:
 The HP bars show it too, as a lighter chunk: the HP the enemy would lose, and
 in green the HP you would gain and the part a Chupa-Cu would steal. (A heal with
 +MaxHP draws your bar on the new max.) The preview is only there while the card
-can be played: not in the enemy's turn, while looking through a pile or paused.
+can be played (or, while the rest of the hand is still being dealt, is about to be):
+not in the enemy's turn, while looking through a pile or paused. The hand is fanned, so
+the cards overlap a little: there the lifted one stays up, and gets the click.
 `CardPreview` (`scripts/model/card_preview.gd`) words it from
 `BattleRules.preview_card`.
 

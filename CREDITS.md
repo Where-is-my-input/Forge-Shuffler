@@ -26,6 +26,9 @@ or the script that makes it. The in-game credits screen is `Scenes/credits.tscn`
 | `sfx/synth/block_1.wav`, `sfx/synth/block_2.wav` | Block up, a hit glancing off it | generated, as above | the team's own |
 | `sfx/synth/heal_c.wav`, `sfx/synth/heal_g.wav` | A Heal card | generated, as above | the team's own |
 | `sfx/synth/miss_1.wav`, `sfx/synth/miss_2.wav`, `sfx/synth/miss_3.wav` | The enemy misses | generated, as above | the team's own |
+| `sfx/synth/card_deal_1.wav`, `sfx/synth/card_deal_2.wav`, `sfx/synth/card_deal_3.wav` | A card dealt into the hand | generated, as above | the team's own |
+| `sfx/synth/card_play_1.wav`, `sfx/synth/card_play_2.wav` | A card played | generated, as above | the team's own |
+| `sfx/synth/shuffle.wav` | The discard pile goes back into the deck | generated, as above | the team's own |
 | `sfx/synth/game_over.wav` | Game over | generated, as above | the team's own |
 
 `sfx/synth/baked.cfg` holds the baked recipes' fingerprints (see `tools/bake_sounds.gd`).

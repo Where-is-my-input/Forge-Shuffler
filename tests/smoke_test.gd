@@ -40,6 +40,7 @@ func test_battle() -> void:
 	var cards: Node = battle.get_node_or_null("GameScene/Player/Cards")
 	if check(cards != null, "player has a hand"):
 		check_eq(cards.get_child_count(), 3, "opening draw deals three cards")
+		check(await wait_until(func() -> bool: return (cards as HandCards).phase == HandCards.Phase.READY), "the cards land in the hand")
 		for card: Node in cards.get_children():
 			check((card as CanvasItem).is_visible_in_tree(), "drawn card is visible")
 	var enemies: Node = battle.get_node_or_null("GameScene/Enemies")

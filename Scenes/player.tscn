@@ -22,6 +22,7 @@
 [ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
 [ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="42_hint"]
 [ext_resource type="Script" path="res://Scenes/turn_banner.gd" id="43_banner"]
+[ext_resource type="Script" path="res://Scenes/reshuffle_flight.gd" id="44_reshuffle"]
 
 [sub_resource type="Shader" id="Shader_shield"]
 code = "shader_type canvas_item;
@@ -121,6 +122,11 @@ text = "Discard 0"
 horizontal_alignment = 1
 
 [node name="CemeteryCards" type="Node" parent="Cemetery"]
+
+[node name="ReshuffleFlight" type="Node2D" parent="."]
+visible = false
+z_index = 2
+script = ExtResource("44_reshuffle")
 
 [node name="HP" type="ProgressBar" parent="."]
 offset_left = 61.0

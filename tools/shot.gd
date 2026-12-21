@@ -36,7 +36,15 @@ extends SceneTree
 ##   --hover=<path>     point the mouse at this Control (a node path from the
 ##                      scene's root; "enemy/..." is under the battle's enemy)
 ##                      and wait for its tooltip
+##   --shuffle=1        battle only: open on the turn whose hand needs a reshuffle,
+##                      just dealt
+##   --frames=<n>       save n frames side by side in one picture (a contact sheet), of
+##                      the opening deal, or of what --play or --shuffle starts
+##   --every=<seconds>  ... this far apart (default 0.08); run Godot with --fixed-fps 60
+##                      so that slow frames don't skip any of it
 ##   --wait=<seconds>   wait this long after opening, before the capture (default 0.5)
+##
+## Without --frames the hand is already dealt when the options act on it.
 ##
 ## Prints "shot: <png> (seed <n>)" and quits with 0, or 1 when nothing was saved.
 ##

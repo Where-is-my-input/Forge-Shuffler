@@ -22,6 +22,12 @@ const BLOCK_BREAK := &"block_break"
 const HEAL := &"heal"
 ## The enemy's hit misses you.
 const MISS := &"miss"
+## A card leaves the deck pile for your hand.
+const CARD_DEAL := &"card_deal"
+## A card is played: it's thrown at its target.
+const CARD_PLAY := &"card_play"
+## The discard pile goes back into the deck.
+const SHUFFLE := &"shuffle"
 ## Game over: the forge going cold...
 const GAME_OVER := &"game_over"
 ## ...or, one time in two, the voice clip.
@@ -32,6 +38,7 @@ const GAME_OVER_VOICE := &"game_over_voice"
 ## sounds as they played (each file's level, about 3.5 dB down for the corner
 ## of the screen their players sat at), the heal a little tamer. The game over
 ## sounds are as quiet as the jam build's two, under the music that plays on.
+## The cards are soft, under every hit: they are heard every turn.
 const LEVEL_DB := {
 	HURT: -17.5,
 	ENEMY_HIT: -19.0,
@@ -39,6 +46,9 @@ const LEVEL_DB := {
 	BLOCK_BREAK: -19.5,
 	HEAL: -14.0,
 	MISS: -18.5,
+	CARD_DEAL: -27.0,
+	CARD_PLAY: -26.0,
+	SHUFFLE: -27.0,
 	GAME_OVER: -31.0,
 	GAME_OVER_VOICE: -32.0,
 }
@@ -56,6 +66,8 @@ const TAKES := {
 	ENEMY_HIT: 3,
 	BLOCK: 2,
 	MISS: 3,
+	CARD_DEAL: 3,
+	CARD_PLAY: 2,
 }
 
 ## A blade biting: a bright swish falling through a band, a short steel
@@ -132,6 +144,31 @@ const MISS_RECIPE := {
 	],
 }
 
+## A card sliding off the pile: a short papery brush, then the soft tap of it
+## landing. No tone, so three in a row stay in the background.
+const CARD_DEAL_RECIPE := {
+	"loudness_db": -27.0,
+	"seed": 41,
+	"layers": [
+		{"wave": "noise", "length": 0.13, "adsr": [0.03, 0.0, 1.0, 0.09], "bandpass": [2200.0, 3800.0, 0.9],
+			"volume": 0.6},
+		{"wave": "noise", "at": 0.1, "length": 0.06, "lowpass": [1800.0, 500.0], "decay": 60.0, "volume": 0.5,
+			"attack": 0.001},
+	],
+}
+
+## A card snapped out of the hand: a quick flick, then the air it cuts.
+const CARD_PLAY_RECIPE := {
+	"loudness_db": -26.0,
+	"seed": 61,
+	"layers": [
+		{"wave": "noise", "length": 0.03, "bandpass": [2600.0, 1.0], "decay": 110.0, "volume": 0.7,
+			"attack": 0.0005},
+		{"wave": "noise", "at": 0.015, "length": 0.22, "adsr": [0.08, 0.0, 1.0, 0.13],
+			"bandpass": [900.0, 2600.0, 1.2], "volume": 0.7},
+	],
+}
+
 ## Three falling notes in D minor on a dark, muffled reed, then a long low D
 ## that sinks and wavers out over a deep boom: the forge going cold.
 const GAME_OVER_RECIPE := {
@@ -146,6 +183,12 @@ const GAME_OVER_RECIPE := {
 		{"wave": "noise", "at": 0.96, "length": 0.6, "lowpass": [400.0, 80.0], "decay": 6.0, "volume": 0.6},
 	],
 }
+
+## How a riffle runs: this many card edges, the first two this far apart, each
+## gap this much shorter than the last.
+const RIFFLE_CARDS := 14
+const RIFFLE_GAP := 0.038
+const RIFFLE_HURRY := 0.94
 
 ## Where the baked recipes go.
 const SYNTH_DIR := "res://sfx/synth"
@@ -163,10 +206,29 @@ static func bank() -> Dictionary:
 			"jitter": 0.05, "voices": 2},
 		HEAL: {"files": [SYNTH_DIR + "/heal_c.wav", SYNTH_DIR + "/heal_g.wav"], "jitter": 0.0, "voices": 1},
 		MISS: {"set": [SYNTH_DIR + "/miss_%d.wav", TAKES[MISS]], "jitter": 0.06, "voices": 2},
+		CARD_DEAL: {"set": [SYNTH_DIR + "/card_deal_%d.wav", TAKES[CARD_DEAL]], "jitter": 0.06, "voices": 3},
+		CARD_PLAY: {"set": [SYNTH_DIR + "/card_play_%d.wav", TAKES[CARD_PLAY]], "jitter": 0.05, "voices": 1},
+		SHUFFLE: {"files": [SYNTH_DIR + "/shuffle.wav"], "jitter": 0.03, "voices": 1},
 		GAME_OVER: {"files": [SYNTH_DIR + "/game_over.wav"], "fixed": true, "important": true, "voices": 1},
 		GAME_OVER_VOICE: {"files": ["res://sfx/GameOverMarine.wav"], "db": GAME_OVER_VOICE_DB, "fixed": true,
 			"important": true, "voices": 1},
 	}
+
+
+## A deck riffled: card edges snapping past one another, faster and faster, over
+## the hush of paper.
+static func shuffle_recipe() -> Dictionary:
+	var layers: Array[Dictionary] = []
+	var at: float = 0.0
+	var gap: float = RIFFLE_GAP
+	for edge: int in RIFFLE_CARDS:
+		layers.append({"wave": "noise", "at": at, "length": 0.03, "bandpass": [1900.0 + 90.0 * edge, 1.1],
+			"decay": 120.0, "volume": 0.5 + 0.2 * (edge % 2), "attack": 0.0005})
+		at += gap
+		gap *= RIFFLE_HURRY
+	layers.append({"wave": "noise", "length": at + 0.05, "adsr": [0.1, 0.0, 1.0, 0.12], "bandpass": [1500.0, 3000.0, 0.8],
+		"volume": 0.16})
+	return {"loudness_db": -27.0, "seed": 81, "layers": layers}
 
 
 ## Every recipe by name, one per take ("block_1", "block_2", ...): what
@@ -178,6 +240,8 @@ static func all() -> Dictionary:
 		ENEMY_HIT: ENEMY_HIT_RECIPE,
 		BLOCK: BLOCK_RECIPE,
 		MISS: MISS_RECIPE,
+		CARD_DEAL: CARD_DEAL_RECIPE,
+		CARD_PLAY: CARD_PLAY_RECIPE,
 	}
 	for event: StringName in by_event:
 		var recipe: Dictionary = by_event[event]
@@ -190,4 +254,5 @@ static func all() -> Dictionary:
 	out[&"heal_c"] = HEAL_C_RECIPE
 	out[&"heal_g"] = HEAL_G_RECIPE
 	out[&"game_over"] = GAME_OVER_RECIPE
+	out[&"shuffle"] = shuffle_recipe()
 	return out

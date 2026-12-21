@@ -9,6 +9,13 @@ const CardBase: PackedScene = preload("res://Scenes/card.tscn")
 ## The hand lies on an oval under the bottom centre of the screen: the first
 ## card drawn at this angle, each next one HAND_ANGLE_STEP further.
 const HAND_ANGLE_STEP: float = 0.3
+## How much more each card leans than the next, like cards held in a hand.
+const HAND_TILT_STEP: float = deg_to_rad(5)
+## The battle's first card waits this long: the first frames after loading are
+## slow, and would skip its flight.
+const OPENING_DELAY: float = 0.15
+## After a reshuffle the first card is dealt as the first backs reach the deck.
+const RESHUFFLE_DELAY: float = 0.28
 ## The card preview's distance from the lifted card and from the view's edges.
 const PREVIEW_GAP: float = 6.0
 
@@ -38,6 +45,7 @@ var battle: BattleModel
 @onready var lbl_preview_effect: Label = $Preview/Lines/lblEffect
 @onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
 @onready var turn_banner: TurnBanner = $TurnBanner
+@onready var reshuffle_flight: ReshuffleFlight = $ReshuffleFlight
 
 @onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
 @onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
@@ -55,7 +63,7 @@ func _ready() -> void:
 	pause_menu.visibility_changed.connect(turn_banner.clear)
 	deck.generateDeck(battle.new_deck(DeckSize))
 	Global.setDeck(deck)
-	draw(BattleRules.HAND_SIZE)
+	draw(BattleRules.HAND_SIZE, OPENING_DELAY)
 	view_cards.visible = false
 	lbl_damage_taken.visible = false
 	updateHUD()
@@ -72,6 +80,22 @@ func handPosition(slot: int) -> Vector2:
 	return CentreCardOval + OvalAngleVector / 2
 
 
+## How that card leans, in radians: the outer ones outwards.
+func handTilt(slot: int) -> float:
+	return HAND_TILT_STEP * (1 - slot)
+
+
+## Where playing `card` sends it: the enemy, or you (your HP for a heal, your
+## shield for block).
+func playTarget(card: Card) -> Vector2:
+	match card.data.kind:
+		CardData.Kind.HEAL:
+			return hp.get_global_rect().get_center()
+		CardData.Kind.BLOCK:
+			return shield.get_global_rect().get_center()
+	return main.enemies.middle()
+
+
 ## Shows what playing `card` now does (CardPreview): the panel over the lifted
 ## card, a heal to come on your HP bar, and the enemy's side on its bar. The
 ## hand decides when (HandCards.previewCard).
@@ -81,7 +105,7 @@ func showPreview(card: Card) -> void:
 	lbl_preview_buff.text = preview.buff_text
 	lbl_preview_buff.visible = preview.buff_text != ""
 	preview_panel.visible = true
-	placePreview(card.drawnRect())
+	placePreview(card.liftedRect())
 	var state: PlayerState = battle.player
 	var hp_after: int = preview.info["hp_after"]
 	if hp_after > state.hp:
@@ -112,25 +136,33 @@ func createCard() -> void:
 	cards.add_child(newCard)
 
 
-## Moves the discard pile's nodes under the draw pile, as BattleModel.reshuffle() does.
+## Moves the discard pile's nodes under the draw pile, as BattleModel.reshuffle()
+## does. None stays drawn, on its way or in the open viewer.
 func reshuffle() -> void:
 	for child: Card in cemetery.getCards():
+		child.hideCard()
 		child.removeParent()
 		deck.addCard(child)
 
 
-## Draws `count` cards (BattleModel.draw) and deals their nodes into the hand.
-## Your turn starts: the banner says so.
-func draw(count: int) -> void:
+## Draws `count` cards (BattleModel.draw) and deals their nodes into the hand,
+## the first one after `delay` seconds. After a reshuffle, card backs fly to the
+## deck first. Your turn starts: the banner says so.
+func draw(count: int, delay: float = 0.0) -> void:
 	var drawn: Dictionary = battle.draw(count)
 	if drawn["reshuffled"]:
 		reshuffle()
+		reshuffle_flight.fly(cemetery.middle(), deck.middle(), deck.bump)
+		Sfx.play(BattleSounds.SHUFFLE)
+		delay += RESHUFFLE_DELAY
 	var drawn_cards: Array[CardData] = drawn["cards"]
-	for slot: int in drawn_cards.size():
-		var newCard: Card = deck.cardFor(drawn_cards[slot])
-		newCard.addToHand(handPosition(slot))
+	var dealt: Array[Card] = []
+	for drawn_card: CardData in drawn_cards:
+		var newCard: Card = deck.cardFor(drawn_card)
 		newCard.removeParent()
 		cards.add_child(newCard)
+		dealt.append(newCard)
+	cards.deal(dealt, deck.middle(), delay)
 	turn_banner.announce()
 
 
@@ -151,11 +183,12 @@ func updateHUD() -> void:
 	lbl_bleed.text = tr_n("Bleeding: −%d HP for %d turn", "Bleeding: −%d HP for %d turns", turns) % [BattleRules.bleed_loss(state), turns]
 
 
-## A card was played: the hand goes to the discard pile, and a second later
-## the bleed tick.
-func endTurn() -> void:
+## `played` was played: it flies to its target and the hand goes to the discard
+## pile; a second later the bleed tick.
+func endTurn(played: Card) -> void:
 	battle.discard_hand()
-	cards.endTurn()
+	Sfx.play(BattleSounds.CARD_PLAY)
+	cards.endTurn(played, playTarget(played))
 	await get_tree().create_timer(1).timeout
 	bleed()
 
@@ -242,9 +275,7 @@ func startTurn() -> void:
 func endFloor() -> void:
 	cards.killCards()
 	timer_damage_taken.timeout.emit()
-	for c: Card in cemetery.getCards():
-		c.removeParent()
-		deck.addCard(c)
+	reshuffle()
 
 
 func viewCards(pile: Array[Card]) -> void:
@@ -256,7 +287,8 @@ func viewCards(pile: Array[Card]) -> void:
 		cards.refreshPreview()
 		return
 	viewingCards = true
-	cards.clearPreview()
+	# No card is left half way under the viewer, or taken from it in flight.
+	cards.finishMotion()
 	view_cards.visible = true
 	var initialX: int = 100
 	var at: Vector2 = Vector2(initialX, 150)

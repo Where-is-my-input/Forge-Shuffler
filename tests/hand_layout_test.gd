@@ -56,6 +56,8 @@ func _open_battle(window_size: Vector2i) -> Node2D:
 	var battle: Node2D = add_node(scene.instantiate()) as Node2D
 	await settle()
 	check_eq(battle.get_viewport_rect().size, VIEW_SIZE, "game view stays 1152x648")
+	var hand: HandCards = battle.get_node("GameScene/Player/Cards") as HandCards
+	check(await wait_until(func() -> bool: return hand.phase == HandCards.Phase.READY), "the hand is dealt")
 	return battle
 
 
@@ -70,5 +72,5 @@ func _check_hand_inside_view(battle: Node2D) -> void:
 		var centre: Vector2 = card.global_position
 		check(card.is_visible_in_tree(), "drawn card is visible")
 		check(centre_bounds.has_point(centre), "card centre %s is well inside the view" % centre)
-		check(view.has_point(centre - CARD_HALF_SIZE), "card top-left is inside the view at %s" % centre)
-		check(view.has_point(centre + CARD_HALF_SIZE), "card bottom-right is inside the view at %s" % centre)
+		var leaning: Rect2 = card.global_transform * Rect2(-CARD_HALF_SIZE, CARD_HALF_SIZE * 2.0)
+		check(view.encloses(leaning), "the whole leaning card %s is inside the view" % leaning)

@@ -54,6 +54,11 @@ func showHit(played: Dictionary) -> void:
 		die()
 
 
+## The middle of its picture, on screen.
+func middle() -> Vector2:
+	return sprite_2d.global_position
+
+
 func updateHud() -> void:
 	hp.max_value = data.max_hp
 	hp.value = data.hp

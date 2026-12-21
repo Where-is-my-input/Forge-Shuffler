@@ -4,6 +4,7 @@ extends Node2D
 
 @onready var text_edit: Label = $TextEdit
 @onready var cemetery_cards: Node = $CemeteryCards
+@onready var picture: PileButton = $CemeteryDraw
 
 
 func _ready() -> void:
@@ -26,6 +27,16 @@ func getCards() -> Array[Card]:
 	var nodes: Array[Card] = []
 	nodes.assign(cemetery_cards.get_children())
 	return nodes
+
+
+## The middle of the pile's picture: played hands slide here.
+func middle() -> Vector2:
+	return picture.middle()
+
+
+## A card landed on the pile.
+func bump() -> void:
+	picture.bump()
 
 
 func addCard(card: Card) -> void:

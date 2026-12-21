@@ -1,4 +1,4 @@
-extends TextureButton
+extends PileButton
 
 @onready var player: Player = $"../.."
 @onready var cemetery: Cemetery = $".."

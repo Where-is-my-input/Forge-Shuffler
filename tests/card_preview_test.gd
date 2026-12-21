@@ -65,6 +65,8 @@ func _open_battle(seed_value: int = 7, deck_size: int = BattleRules.DECK_SIZE) -
 	(opened.get_node("GameScene/Player") as Player).DeckSize = deck_size
 	var battle: BattleScene = add_node(opened) as BattleScene
 	await physics_frames(2)
+	# The deal has its own tests (card_motion_test.gd).
+	battle.player.cards.finishMotion()
 	return battle
 
 
@@ -99,7 +101,7 @@ func _card(battle: BattleScene, index: int) -> Card:
 func _lifted(battle: BattleScene) -> Array[Card]:
 	var lifted: Array[Card] = []
 	for card: Card in battle.player.cards.get_children():
-		if card.lift > 0.0:
+		if card.lifted:
 			lifted.append(card)
 	return lifted
 
@@ -346,17 +348,19 @@ func test_the_lift_does_not_flicker() -> void:
 		await _point_at(rest + edge)
 		for frame: int in 15:
 			await physics_frames(1)
-			if not check(card.lift == Card.LIFT and card.pointed, "pointed at %s from its middle it stays up, frame %d" % [edge, frame]):
+			if not check(card.lifted and card.pointed, "pointed at %s from its middle it stays up, frame %d" % [edge, frame]):
 				break
 	check_signal_count(card.get_node("Area2D"), &"mouse_entered", 1, "the mouse came once")
 	check_no_signal(card.get_node("Area2D"), &"mouse_exited", "and never left")
+	check(await wait_until(func() -> bool: return is_equal_approx(card.lift, Card.LIFT)), "it goes all the way up")
 	check_near(card.global_position, rest - Vector2(0, Card.LIFT), 0.001, "the card is drawn LIFT above its place")
 	for other: int in [0, 2]:
 		check_eq(_card(battle, other).hitRect().size, HALF_HIT * 2.0, "card %d keeps its own hit area" % other)
 	await _point_at(rest - Vector2(0, HALF_HIT.y + Card.LIFT - 2))
-	check(card.lift > 0.0, "the top of the lifted card is still the card")
+	check(card.lifted, "the top of the lifted card is still the card")
 	await _point_at(rest - Vector2(0, HALF_HIT.y + Card.LIFT + 4))
 	_check_no_preview(battle, "above the lifted card")
+	check(await wait_until(func() -> bool: return is_zero_approx(card.lift)), "it goes down")
 	check_near(card.global_position, rest, 0.001, "back in its place")
 	await _point_at(rest - Vector2(0, HALF_HIT.y + 6))
 	_check_no_preview(battle, "just above a card at rest")
@@ -375,7 +379,7 @@ func test_one_card_at_a_time_in_front() -> void:
 			if other != index:
 				# A card's numbers are drawn one above the card itself.
 				check_gt(card.z_index, _card(battle, other).z_index + 1, "card %d is in front of card %d" % [index, other])
-				check_near(_card(battle, other).global_position, places[other], 0.001, "card %d is in its place" % other)
+				check_near(_card(battle, other).place, places[other], 0.001, "card %d is in its place" % other)
 	await _point_at(AWAY)
 	_check_no_preview(battle, "off the hand")
 
@@ -401,6 +405,7 @@ func test_clicking_a_lifted_card_plays_it_once() -> void:
 	_set_card(card, CardData.Kind.ATTACK, 5)
 	var strip: Vector2 = card.global_position - Vector2(0, HALF_HIT.y + Card.LIFT - 4)
 	await _point_at(card.global_position)
+	check(await wait_until(func() -> bool: return is_equal_approx(card.lift, Card.LIFT)), "it goes all the way up")
 	await _point_at(strip)
 	await _click(strip)
 	check_eq(battle.battle.enemy.hp, 35, "one click on the raised part plays it, once")
@@ -429,6 +434,7 @@ func test_gone_through_the_turn_and_back_with_the_new_hand() -> void:
 			fail("no preview from the click to the next hand")
 			break
 		await physics_frames(1)
+	check(await wait_until(func() -> bool: return battle.player.cards.phase == HandCards.Phase.READY), "the next hand is dealt")
 	await physics_frames(3)
 	check_eq(_lifted(battle), [_card(battle, 1)] as Array[Card], "the new card under the mouse, which hasn't moved, is lifted")
 	check_eq(_label(battle, "lblEffect").text, CardPreview.new(_card(battle, 1).data, battle.battle.player, battle.battle.enemy).effect_text, "with its own preview")
@@ -491,6 +497,7 @@ func test_none_in_the_forge_or_at_game_over() -> void:
 	await physics_frames(5)
 	check(not _panel(battle).visible, "none in the forge, with the mouse still there")
 	battle.continueGameScene()
+	battle.player.cards.finishMotion()
 	await physics_frames(5)
 	check_eq(_lifted(battle).size(), 1, "the next floor's hand is dealt under the mouse: a card is lifted")
 	check(_panel(battle).is_visible_in_tree(), "with its preview")
@@ -515,7 +522,7 @@ func test_the_panel_is_in_the_view_and_clear_of_the_cards() -> void:
 				var card: Card = _card(battle, index)
 				_set_card(card, kind, 25, buff, 12)
 				await _point_at(card.global_position)
-				await frames(1)
+				check(await wait_until(func() -> bool: return is_equal_approx(card.lift, Card.LIFT)), "card %d goes all the way up" % index)
 				var label: String = "card %d, %s, buff %d" % [index, CARD_NAMES[kind], buff]
 				var rect: Rect2 = _panel(battle).get_global_rect()
 				check(VIEW.encloses(rect), "%s: the panel %s is in the view" % [label, rect])

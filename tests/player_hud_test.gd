@@ -38,6 +38,7 @@ func _open_battle() -> BattleScene:
 	var scene: PackedScene = load("res://Scenes/main.tscn") as PackedScene
 	var battle: BattleScene = add_node(scene.instantiate()) as BattleScene
 	await settle()
+	battle.player.cards.finishMotion()
 	return battle
 
 
