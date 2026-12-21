@@ -64,7 +64,7 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N6 (M) - see what a card will do before you play it
+- N6 (M) - see what a card will do before you play it (being built: Claude)
 - N7 (S) - HP, block and bleeding you can read at a glance
 - N8 (M) - a forge that shows its prices and what each card will become
 - N18 (S) - regenerate and buff ore earned as you climb
