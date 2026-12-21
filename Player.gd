@@ -33,11 +33,13 @@ var battle: BattleModel
 @onready var lbl_ore: Label = $oreSprite/lblOre
 @onready var lbl_block: Label = $Block/lblBlock
 @onready var shield: TextureRect = $Block/Shield
+@onready var drop: TextureRect = $Bleeding/Drop
 @onready var bleeding_line: HBoxContainer = $Bleeding
 @onready var timer_draw_hand: Timer = $timerDrawHand
 @onready var lbl_bleed: Label = $Bleeding/lblBleed
 @onready var pause_menu: CanvasLayer = $PauseMenu
 @onready var hp_chunk: BarChunk = $HP/Chunk
+@onready var hp_lag: BarLag = $HP/Lag
 @onready var preview_panel: PanelContainer = $Preview
 @onready var lbl_preview_effect: Label = $Preview/Lines/lblEffect
 @onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
@@ -192,7 +194,7 @@ func endTurn(played: Card, arrived: Callable) -> void:
 	battle.discard_hand()
 	Sfx.play(BattleSounds.CARD_PLAY)
 	cards.endTurn(played, playTarget(played), arrived)
-	await get_tree().create_timer(1).timeout
+	await get_tree().create_timer(BattleScene.HIT_SECONDS).timeout
 	bleed()
 
 
@@ -201,7 +203,8 @@ func bleed() -> void:
 	if tick["bled"]:
 		var loss: int = tick["hp_loss"]
 		pop(tr("−%d") % loss, HitPops.BLEED_COLOR, sizeFor(loss))
-		updateHUD()
+		showLoss()
+		main.effects.bleedTick()
 	if tick["dead"]:
 		gameOver()
 
@@ -228,10 +231,17 @@ func showHit(hit: Dictionary) -> bool:
 	if damage > 0:
 		pop(tr("−%d") % damage, HitPops.DAMAGE_COLOR, sizeFor(damage))
 		Sfx.play(BattleSounds.HURT)
-	updateHUD()
+	showLoss()
 	if hit["dead"]:
 		gameOver()
 	return damage > 0
+
+
+## Your numbers after a hit or a bleed tick, and on your HP bar what it took.
+func showLoss() -> void:
+	var shown: float = hp.value
+	updateHUD()
+	hp_lag.fallFrom(shown)
 
 
 ## Pops `words` beside your HP bar.

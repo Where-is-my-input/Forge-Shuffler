@@ -310,6 +310,29 @@ func test_some_block_halves_the_hit() -> void:
 	check_eq(BattleRules.apply_hit(bare, BattleRules.preview_hit(bare, 7))["damage"], 7, "no block: the whole hit")
 
 
+## What the hit did, for the scene to show: halved by your block, and bleeding from it.
+func test_a_hit_says_if_it_was_halved_and_if_it_wounds() -> void:
+	# Block, the roll, whether it bleeds; then halved, wounds.
+	var cases: Array[Array] = [
+		[0, 7, true, false, true],
+		[0, 2, true, false, false],
+		[0, 7, false, false, false],
+		[2, 7, true, true, true],
+		[2, 5, true, true, false],
+		[9, 7, true, false, false],
+		[2, 0, true, false, false],
+	]
+	for case: Array in cases:
+		var block: int = case[0]
+		var roll: int = case[1]
+		var bleeds: bool = case[2]
+		for bleeding: bool in [false, true]:
+			var player: PlayerState = _player(30, block, 30, 10)
+			player.bleeding = bleeding
+			var hit: Dictionary = BattleRules.preview_hit(player, roll, false, bleeds)
+			check_eq([hit["halved"], hit["wounds"]], [case[3], case[4]], "a hit of %d on %d block (bleeding before: %s)" % [roll, block, bleeding])
+
+
 func test_miss() -> void:
 	for roll: int in [0, -1, -5]:
 		var player: PlayerState = _player(10, 2)

@@ -67,6 +67,27 @@ card's flight, and the HP bars, numbers, sounds and shields change as the card a
   max HP, for under half a second (`BattleCamera`). The bleed tick doesn't. Pausing, the
   forge and Game Over stop it at once.
 
+**The enemy's attack** (`Enemy.windUp`, `HitEffects`): about half a second after you play,
+it draws back, then lunges at you, and the hit lands as it reaches you. The hit is only
+rolled then, so the wind-up is the same whatever comes. Then, by how it goes:
+
+- It hurts: a red slash across the view, wider the bigger its share of your max HP, and the
+  edges of the view turn red, stronger with the damage, gone in under half a second.
+- A miss: it goes on past you, to your right, with a thin pale stroke, and nothing else.
+- Blocked or halved: the shield beside your block jumps and lights up. If the block takes
+  all of the hit, the slash is the shield's blue and the enemy bounces off.
+- Block broken, or the last block used up by a hit it covered: the shield flies to pieces,
+  and is whole again within a second.
+- It makes you bleed: the drop on the bleeding line jumps and drips. It drips a little at
+  each bleed tick too.
+
+The enemy goes back to its place. Opening the forge, Game Over and Restart end all of it at
+once; pausing holds it.
+
+**The HP bars** go to their new value at once. What a hit, a card or a bleed tick took stays
+beside it in a lighter colour for a moment, then drains (`BarLag`); what a card you point at
+would do shows next to it as usual. Heals fill the bar without a delay.
+
 ## Cards
 
 A deck of 15 cards. Each has a type, a power (the big number) and a level (the

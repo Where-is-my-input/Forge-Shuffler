@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="21_hint"]
 [ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="22_panel"]
 [ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
+[ext_resource type="Script" path="res://Scenes/bar_lag.gd" id="24_lag"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
 [ext_resource type="Shader" path="res://Scenes/hit_flash.gdshader" id="42_flash"]
@@ -230,6 +231,17 @@ offset_bottom = 37.0
 theme_override_styles/background = ExtResource("40_track")
 theme_override_styles/fill = ExtResource("41_fill")
 show_percentage = false
+
+[node name="Lag" type="Control" parent="HP"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("24_lag")
+loss_color = Color(1, 0.66, 0.5, 1)
 
 [node name="Chunk" type="Control" parent="HP"]
 layout_mode = 1

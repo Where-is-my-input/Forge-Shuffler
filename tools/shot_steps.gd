@@ -51,6 +51,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	if battle != null and _options.has("play"):
 		var hand: HandCards = battle.get_node("GameScene/Player/Cards") as HandCards
 		hand.cardAction(hand.get_child(_option("play", "0").to_int()) as Card)
+		if _options.has("hit"):
+			_seed_hit(battle, _option("hit", "0").to_int())
 	if battle != null and _options.has("forge"):
 		_open_forge(battle)
 	if battle != null and _options.has("pause"):
@@ -138,6 +140,17 @@ func _set_numbers(battle: BattleScene) -> void:
 	enemy.max_hp = enemy_hp.y
 	battle.player.updateHUD()
 	battle.enemies.current().updateHud()
+
+
+## Makes the enemy's next hit roll `roll`: nothing else rolls before it.
+func _seed_hit(battle: BattleScene, roll: int) -> void:
+	var twin: RandomNumberGenerator = RandomNumberGenerator.new()
+	for seed_value: int in SEED_SEARCH:
+		twin.seed = seed_value
+		if BattleRules.roll_enemy_hit(twin, battle.battle.enemy) == roll:
+			battle.battle.rng.seed = seed_value
+			return
+	printerr("shot: this enemy can't roll a hit of %d" % roll)
 
 
 ## Opens the forge on the floor, with the stock and the forged cards the options give.

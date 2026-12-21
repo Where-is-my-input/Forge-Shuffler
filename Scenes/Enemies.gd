@@ -28,8 +28,19 @@ func middle() -> Vector2:
 	return current().middle()
 
 
+## The enemy's hit lands in `seconds`.
+func windUp(seconds: float) -> void:
+	current().windUp(seconds)
+
+
 func playTurn() -> void:
 	current().playTurn()
+
+
+## The enemy stops where it belongs, if there is one.
+func rest() -> void:
+	if get_child_count() > 0:
+		current().rest()
 
 
 func restart() -> void:

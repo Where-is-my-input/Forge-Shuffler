@@ -351,15 +351,19 @@ static func enemy_trait(enemy: EnemyData) -> Dictionary:
 ## - "block_emptied": a blocked hit took your last block.
 ## - "block_broken": a block-breaking hit left block to break: block drops to
 ##   0 and you take 10% of what was left.
+## - "halved": you had block, but less than the hit: it halved it.
 ## - "block_before", "block_after", "block_lost".
 ## - "damage": the HP you lose; "hp_after"; "dead": HP at 0 or less.
 ## - "bleeding_after", "bleeding_turns_after": a bleeding hit sets the turns
 ##   to damage / 3 (even to 0, which doesn't stop a bleeding already going),
 ##   and starts the bleeding if that's above 0.
+## - "wounds": the hit did set turns above 0: you bleed from it, whether or not you
+##   were bleeding already.
 static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = false, bleeds: bool = false) -> Dictionary:
 	var dealt: int = maxi(damage, 0)
 	var block: int = player.block
 	var blocked: bool = false
+	var halved: bool = false
 	var block_emptied: bool = false
 	var block_broken: bool = false
 	if block >= dealt and dealt > 0:
@@ -371,6 +375,7 @@ static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = f
 			block = 0
 	elif block > 0 and dealt > 0:
 		block -= 1
+		halved = true
 		dealt = floori(dealt * HALF_BLOCK_FACTOR)
 	if breaks_block and block > 0 and dealt > 0:
 		block_broken = true
@@ -378,16 +383,19 @@ static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = f
 		dealt = floori(dealt * BLOCKED_HIT_FACTOR)
 	var bleeding: bool = player.bleeding
 	var bleeding_turns: int = player.bleeding_turns
+	var wounds: bool = false
 	if bleeds:
 		bleeding_turns = int_div(dealt, BLEED_TURN_DIVISOR)
 		if bleeding_turns > 0:
 			bleeding = true
+			wounds = true
 	return {
 		"roll": damage,
 		"miss": damage <= 0,
 		"breaks_block": breaks_block,
 		"bleeds": bleeds,
 		"blocked": blocked,
+		"halved": halved,
 		"block_emptied": block_emptied,
 		"block_broken": block_broken,
 		"block_before": player.block,
@@ -396,6 +404,7 @@ static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = f
 		"damage": dealt,
 		"hp_after": player.hp - dealt,
 		"dead": player.hp - dealt <= 0,
+		"wounds": wounds,
 		"bleeding_after": bleeding,
 		"bleeding_turns_after": bleeding_turns,
 	}

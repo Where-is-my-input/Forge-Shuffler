@@ -10,6 +10,24 @@ const RECOIL: Vector2 = Vector2(0, -12)
 const RECOIL_SECONDS: float = 0.24
 const FLASH_HOLD: float = 0.05
 const FLASH_SECONDS: float = 0.15
+## Its attack: it draws back for this long, then lunges, and is this close as the hit
+## lands. How far it moves, how big it gets and how far it leans, for each.
+const DRAW_BACK_SECONDS: float = 0.32
+const LUNGE_SECONDS: float = 0.14
+const DRAWN_BACK: Vector2 = Vector2(0, -16)
+const DRAWN_BACK_SIZE: float = 0.88
+const DRAWN_BACK_LEAN: float = -0.07
+const REACH: Vector2 = Vector2(0, 84)
+const REACH_SIZE: float = 1.42
+const REACH_LEAN: float = 0.06
+## A miss takes it on past you, to your right.
+const PAST: Vector2 = Vector2(230, 120)
+const PAST_SIZE: float = 1.55
+const PAST_LEAN: float = 0.3
+const PAST_SECONDS: float = 0.16
+## It stays on you for an instant, then goes home.
+const LUNGE_HOLD: float = 0.07
+const HOME_SECONDS: float = 0.32
 ## The weakness pops this far over the damage.
 const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 
@@ -23,17 +41,40 @@ const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 @onready var sprite_2d: AnimatedSprite2D = $Sprite2D
 @onready var hp_label: Label = $HP/hpLabel
 @onready var hp_chunk: BarChunk = $HP/Chunk
+@onready var hp_lag: BarLag = $HP/Lag
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
 @onready var timer_fadeout: Timer = $timerFadeout
 ## Where its picture is when nothing moves it.
 @onready var restPosition: Vector2 = sprite_2d.position
+@onready var restScale: Vector2 = sprite_2d.scale
 
 ## The enemy this node shows (BattleModel.enemy, from setup()).
 var data: EnemyData = EnemyData.new()
 
+## What moves its picture from there, together (place()): a card's hit knocks it
+## back, and its own attack moves it, grows it and leans it.
+var recoil: Vector2 = Vector2.ZERO:
+	set(value):
+		recoil = value
+		place()
+var lunge: Vector2 = Vector2.ZERO:
+	set(value):
+		lunge = value
+		place()
+var lungeSize: float = 1.0:
+	set(value):
+		lungeSize = value
+		place()
+var lean: float = 0.0:
+	set(value):
+		lean = value
+		place()
+
 ## The flash and the recoil.
 var _reaction: Tween
+## The wind-up, the lunge and the way home.
+var _attack: Tween
 
 
 func _ready() -> void:
@@ -55,7 +96,9 @@ func showHit(played: Dictionary) -> void:
 		var multiplier: float = played["magic_multiplier"]
 		pops().pop(tr("×%s!") % EnemyIntent.numberText(multiplier), middle() + WEAKNESS_POP, HitPops.WEAKNESS_COLOR, HitPops.WEAKNESS_SIZE)
 	pops().pop(tr("−%d") % damage, middle(), HitPops.ENEMY_DAMAGE_COLOR, HitPops.sizeFor(damage, data.max_hp))
+	var shown: float = hp.value
 	updateHud()
+	hp_lag.fallFrom(shown)
 	Sfx.play(BattleSounds.ENEMY_HIT)
 	if played["enemy_dies"]:
 		die()
@@ -66,10 +109,74 @@ func flash() -> void:
 	if _reaction != null:
 		_reaction.kill()
 	setFlash(1.0)
-	sprite_2d.position = restPosition + RECOIL
+	recoil = RECOIL
 	_reaction = create_tween()
-	_reaction.tween_property(sprite_2d, "position", restPosition, RECOIL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_reaction.tween_property(self, "recoil", Vector2.ZERO, RECOIL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_reaction.parallel().tween_method(setFlash, 1.0, 0.0, FLASH_SECONDS).set_delay(FLASH_HOLD)
+
+
+## Puts its picture where the recoil and the attack have it now.
+func place() -> void:
+	sprite_2d.position = restPosition + recoil + lunge
+	sprite_2d.scale = restScale * lungeSize
+	sprite_2d.rotation = lean
+
+
+## Its hit lands in `seconds`: it draws back just before, then lunges at you. The
+## same whatever the hit will be: nothing has been rolled yet.
+func windUp(seconds: float) -> void:
+	stopAttack()
+	_attack = create_tween()
+	_attack.tween_interval(maxf(seconds - DRAW_BACK_SECONDS - LUNGE_SECONDS, 0.0))
+	attackTo(DRAWN_BACK, DRAWN_BACK_SIZE, DRAWN_BACK_LEAN, DRAW_BACK_SECONDS, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	attackTo(REACH, REACH_SIZE, REACH_LEAN, LUNGE_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN)
+
+
+## Its hit landed: back home it goes, straight off your shield when it `bounces`.
+func lungeHome(bounces: bool) -> void:
+	reach()
+	if bounces:
+		attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_BACK, Tween.EASE_OUT)
+	else:
+		_attack.tween_interval(LUNGE_HOLD)
+		attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+
+
+## Its hit missed: on past you, then home.
+func lungePast() -> void:
+	reach()
+	attackTo(PAST, PAST_SIZE, PAST_LEAN, PAST_SECONDS, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+
+
+## The moment the hit lands, on the way to wherever it goes next.
+func reach() -> void:
+	stopAttack()
+	lunge = REACH
+	lungeSize = REACH_SIZE
+	lean = REACH_LEAN
+	_attack = create_tween()
+
+
+## The attack's next step.
+func attackTo(at: Vector2, size: float, leaning: float, seconds: float, trans: Tween.TransitionType, easing: Tween.EaseType) -> void:
+	_attack.tween_property(self, "lunge", at, seconds).set_trans(trans).set_ease(easing)
+	_attack.parallel().tween_property(self, "lungeSize", size, seconds).set_trans(trans).set_ease(easing)
+	_attack.parallel().tween_property(self, "lean", leaning, seconds).set_trans(trans).set_ease(easing)
+
+
+func stopAttack() -> void:
+	if _attack != null:
+		_attack.kill()
+
+
+## No attack any more, at once: it is where it belongs, and its bar shows no loss.
+func rest() -> void:
+	stopAttack()
+	lunge = Vector2.ZERO
+	lungeSize = 1.0
+	lean = 0.0
+	hp_lag.reset()
 
 
 ## How white its picture is, 0 to 1. Not how see-through: that's the fade-out's.

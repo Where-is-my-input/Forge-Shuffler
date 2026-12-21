@@ -10,6 +10,8 @@ const MAIN_MENU_SCENE: String = "res://Scenes/main_menu.tscn"
 const BIG_HIT_SHARE: float = 0.4
 const HIT_STOP_SECONDS: float = 0.07
 const BIG_HIT_SHAKE: float = 0.25
+## The enemy's hit lands this long after you play your card.
+const HIT_SECONDS: float = 1.0
 
 @onready var enemies: Enemies = $GameScene/Enemies
 @onready var player: Player = $GameScene/Player
@@ -22,6 +24,7 @@ const BIG_HIT_SHAKE: float = 0.25
 @onready var timer_floor_end: Timer = $timerFloorEnd
 @onready var timer_game_over: Timer = $timerGameOver
 @onready var pops: HitPops = $GameScene/Pops
+@onready var effects: HitEffects = $GameScene/Effects
 @onready var camera: BattleCamera = $Camera
 
 ## This battle's rules and state, drawing from Global's random number
@@ -45,13 +48,15 @@ func _ready() -> void:
 
 ## A card from the hand was played: the model does it all at once, and the card
 ## flies to its target, where cardLanded() shows it. A second after the click,
-## the enemy's turn.
+## the enemy's turn, which it winds up for just before.
 func cardAction(card: Card) -> void:
 	var played: Dictionary = battle.play_card(card.data)
 	player.endTurn(card, cardLanded.bind(played))
 	if played["enemy_dies"]:
 		Global.enemyDead.emit()
-	await get_tree().create_timer(1).timeout
+	else:
+		enemies.windUp(HIT_SECONDS)
+	await get_tree().create_timer(HIT_SECONDS).timeout
 	enemies.playTurn()
 
 
@@ -90,6 +95,7 @@ func enemyAction(_enemy: Enemy) -> void:
 	if player.showHit(hit):
 		var damage: int = hit["damage"]
 		camera.shakeFor(damage, battle.player.max_hp)
+	effects.showHit(hit)
 	if !flGameOver && battle.enemy.hp > 0:
 		player.startTurn()
 
@@ -128,6 +134,7 @@ func updateHUD() -> void:
 func gameOver() -> void:
 	game_over_menu.visible = true
 	camera.still()
+	effects.clear()
 	game_scene.visible = false
 	# Which jingle is a sound choice, not a rule: Godot's global generator.
 	match randi_range(0, 1):
@@ -142,6 +149,7 @@ func _on_btn_restart_pressed() -> void:
 	endFloor(false)
 	flGameOver = false
 	game_over_menu.visible = false
+	effects.clear()
 	enemies.restart()
 	player.restart()
 	game_scene.visible = true
@@ -152,6 +160,7 @@ func _on_btn_restart_pressed() -> void:
 
 func openForge() -> void:
 	camera.still()
+	effects.clear()
 	pops.clear()
 	game_scene.visible = false
 	game_over_menu.visible = false

@@ -10,6 +10,14 @@
 [ext_resource type="Script" path="res://Scenes/battle_camera.gd" id="9_camera"]
 [ext_resource type="Script" path="res://addons/wimi_camera/wimi_camera_shake.gd" id="10_shake"]
 [ext_resource type="Script" path="res://Scenes/hit_pops.gd" id="11_pops"]
+[ext_resource type="Script" path="res://Scenes/hit_effects.gd" id="12_effects"]
+[ext_resource type="Script" path="res://Scenes/slash_mark.gd" id="13_slash"]
+[ext_resource type="Script" path="res://Scenes/hurt_edge.gd" id="14_edge"]
+[ext_resource type="Shader" path="res://Scenes/hurt_edge.gdshader" id="15_edge"]
+
+[sub_resource type="ShaderMaterial" id="Material_edge"]
+resource_local_to_scene = true
+shader = ExtResource("15_edge")
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_il11b"]
 animations = [{
@@ -61,6 +69,27 @@ offset_bottom = 23.0
 
 [node name="Enemies" type="Node2D" parent="GameScene"]
 script = ExtResource("3_5evra")
+
+[node name="Effects" type="Node2D" parent="GameScene"]
+script = ExtResource("12_effects")
+
+[node name="Edge" type="ColorRect" parent="GameScene/Effects"]
+visible = false
+z_index = 7
+material = SubResource("Material_edge")
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 1192.0
+offset_bottom = 688.0
+mouse_filter = 2
+script = ExtResource("14_edge")
+
+[node name="Slash" type="Node2D" parent="GameScene/Effects"]
+z_index = 8
+script = ExtResource("13_slash")
+
+[node name="Bits" type="Node2D" parent="GameScene/Effects"]
+z_index = 8
 
 [node name="Pops" type="Node2D" parent="GameScene"]
 z_index = 9
