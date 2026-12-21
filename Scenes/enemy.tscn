@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://drq5pagqeyruy"]
+[gd_scene load_steps=26 format=3 uid="uid://drq5pagqeyruy"]
 
 [ext_resource type="Script" path="res://Scenes/enemy.gd" id="1_jn0b0"]
 [ext_resource type="Texture2D" uid="uid://j20hpo1p60sh" path="res://Art/chupa_cu.png" id="2_b1hmp"]
@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="21_hint"]
 [ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="22_panel"]
 [ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
+[ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
+[ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_gaxwv"]
 animations = [{
@@ -218,6 +220,8 @@ offset_left = 965.0
 offset_top = 10.0
 offset_right = 1143.0
 offset_bottom = 37.0
+theme_override_styles/background = ExtResource("40_track")
+theme_override_styles/fill = ExtResource("41_fill")
 show_percentage = false
 
 [node name="Chunk" type="Control" parent="HP"]
@@ -231,11 +235,12 @@ mouse_filter = 2
 script = ExtResource("23_chunk")
 
 [node name="hpLabel" type="Label" parent="HP"]
-layout_mode = 0
-offset_left = 72.0
-offset_top = 2.0
-offset_right = 112.0
-offset_bottom = 25.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 horizontal_alignment = 1

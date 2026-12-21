@@ -24,15 +24,14 @@ var battle: BattleModel
 @onready var view_cards: Node2D = $ViewCards
 @onready var hp_label: Label = $HP/hpLabel
 @onready var lbl_ore: Label = $oreSprite/lblOre
-@onready var block: Sprite2D = $Block
 @onready var lbl_block: Label = $Block/lblBlock
 @onready var lbl_damage_taken: Label = $lblDamageTaken
 @onready var timer_damage_taken: Timer = $lblDamageTaken/timerDamageTaken
-@onready var spr_bleeding: Sprite2D = $sprBleeding
+@onready var shield: TextureRect = $Block/Shield
+@onready var bleeding_line: HBoxContainer = $Bleeding
 @onready var timer_draw_hand: Timer = $timerDrawHand
 @onready var lbl_heal: Label = $lblHeal
-@onready var lbl_max_block: Label = $Block/lblMaxBlock
-@onready var lbl_bleed: Label = $sprBleeding/lblBleed
+@onready var lbl_bleed: Label = $Bleeding/lblBleed
 @onready var pause_menu: CanvasLayer = $PauseMenu
 @onready var hp_chunk: BarChunk = $HP/Chunk
 @onready var preview_panel: PanelContainer = $Preview
@@ -130,17 +129,21 @@ func draw(count: int) -> void:
 		cards.add_child(newCard)
 
 
+## Your HP, block, bleeding and ore, in words from the model.
 func updateHUD() -> void:
 	var state: PlayerState = battle.player
 	hp.max_value = state.max_hp
 	hp.value = state.hp
-	hp_label.text = str(state.hp, "/", state.max_hp)
+	# The killing hit or bleed can leave the model below 0.
+	hp_label.text = str(maxi(state.hp, 0), "/", state.max_hp)
 	lbl_ore.text = str("x", battle.stock.ores)
-	lbl_block.text = str(state.block)
-	spr_bleeding.visible = state.bleeding
-	lbl_bleed.visible = state.bleeding
-	#block.visible = currentBlock > 0
-	lbl_max_block.text = str(state.max_block)
+	lbl_block.text = tr("Block %d/%d") % [state.block, state.max_block]
+	var block_hint: String = tr("Each hit uses one. A hit no bigger than your block does almost nothing; a bigger one is halved.")
+	shield.tooltip_text = block_hint
+	lbl_block.tooltip_text = block_hint
+	var turns: int = BattleRules.bleed_turns_left(state)
+	bleeding_line.visible = state.bleeding
+	lbl_bleed.text = tr_n("Bleeding: −%d HP for %d turn", "Bleeding: −%d HP for %d turns", turns) % [BattleRules.bleed_loss(state), turns]
 
 
 ## A card was played: the hand goes to the discard pile, and a second later
@@ -155,12 +158,7 @@ func endTurn() -> void:
 func bleed() -> void:
 	var tick: Dictionary = battle.bleed_tick()
 	if tick["bled"]:
-		lbl_bleed.text = str("-", tick["hp_loss"])
 		updateHUD()
-		# The jam build refreshed the HUD before the last bleeding turn ran
-		# out, so the bleed mark and its "-N" stay up until the next refresh.
-		spr_bleeding.visible = true
-		lbl_bleed.visible = true
 	if tick["dead"]:
 		gameOver()
 
@@ -204,7 +202,7 @@ func showCardBuff(played: Dictionary) -> void:
 		CardData.Buff.MAX_HP:
 			updateHUD()
 		CardData.Buff.BLEED:
-			pass # Shows at the next refresh, as in the jam build.
+			updateHUD()
 
 
 ## Block or max block went up.
@@ -304,4 +302,3 @@ func PauseGame() -> void:
 
 func _on_timer_draw_hand_timeout() -> void:
 	draw(BattleRules.HAND_SIZE)
-	lbl_bleed.text = str("x", battle.player.bleeding_turns)

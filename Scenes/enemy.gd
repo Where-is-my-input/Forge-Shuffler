@@ -57,7 +57,7 @@ func showHit(played: Dictionary) -> void:
 func updateHud() -> void:
 	hp.max_value = data.max_hp
 	hp.value = data.hp
-	hp_label.text = str(data.hp, "/", data.max_hp)
+	hp_label.text = str(maxi(data.hp, 0), "/", data.max_hp)
 	showIntent()
 
 

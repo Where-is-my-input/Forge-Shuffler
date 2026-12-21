@@ -421,6 +421,12 @@ static func bleed_loss(player: PlayerState) -> int:
 	return floori(player.max_hp * BLEED_TICK_FACTOR)
 
 
+## How many more ticks you bleed for, 0 when you don't. Bleeding with 0 turns left
+## (a weak hit from a Samara can set that) still ticks once.
+static func bleed_turns_left(player: PlayerState) -> int:
+	return maxi(player.bleeding_turns, 1) if player.bleeding else 0
+
+
 ## What the bleed tick after a card would do, without doing it. Keys: "bled"
 ## (you were bleeding), "hp_loss", "hp_after", "bleeding_after",
 ## "bleeding_turns_after", "dead" (HP at 0 or less, bleeding or not).

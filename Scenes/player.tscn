@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://djb4gdcyp0a3y"]
+[gd_scene load_steps=22 format=3 uid="uid://djb4gdcyp0a3y"]
 
 [ext_resource type="Script" path="res://Player.gd" id="1_6xcae"]
 [ext_resource type="Script" path="res://Scenes/Cards.gd" id="2_8vlg8"]
@@ -18,6 +18,23 @@
 [ext_resource type="PackedScene" uid="uid://bd1cfbd74dg5i" path="res://Scenes/PauseMenu.tscn" id="30_awa0m"]
 [ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="31_panel"]
 [ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="32_chunk"]
+[ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
+[ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
+[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="42_hint"]
+
+[sub_resource type="Shader" id="Shader_shield"]
+code = "shader_type canvas_item;
+// The shield art is a black shape, lost on the dark wall: this gives it a colour.
+uniform vec4 tint : source_color = vec4(1.0);
+
+void fragment() {
+	COLOR = vec4(tint.rgb, COLOR.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Material_shield"]
+shader = SubResource("Shader_shield")
+shader_parameter/tint = Color(0.55, 0.68, 0.85, 1)
 
 [node name="Player" type="Node2D"]
 z_index = 5
@@ -103,6 +120,8 @@ offset_left = 61.0
 offset_top = 11.0
 offset_right = 321.0
 offset_bottom = 38.0
+theme_override_styles/background = ExtResource("40_track")
+theme_override_styles/fill = ExtResource("41_fill")
 show_percentage = false
 
 [node name="heart" type="Sprite2D" parent="HP"]
@@ -121,11 +140,12 @@ mouse_filter = 2
 script = ExtResource("32_chunk")
 
 [node name="hpLabel" type="Label" parent="HP"]
-layout_mode = 0
-offset_left = 72.0
-offset_top = 2.0
-offset_right = 179.0
-offset_bottom = 25.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 horizontal_alignment = 1
@@ -133,38 +153,32 @@ vertical_alignment = 1
 
 [node name="oreSprite" parent="." instance=ExtResource("12_p46pu")]
 
-[node name="Block" type="Sprite2D" parent="."]
-position = Vector2(37, 92)
-scale = Vector2(0.179744, 0.179744)
+[node name="Block" type="HBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 46.0
+offset_right = 140.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Shield" type="TextureRect" parent="Block"]
+material = SubResource("Material_shield")
+custom_minimum_size = Vector2(42, 44)
+layout_mode = 2
+script = ExtResource("42_hint")
+mouse_filter = 1
 texture = ExtResource("13_ubms1")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="lblBlock" type="Label" parent="Block"]
-offset_left = -127.199
-offset_top = -127.199
-offset_right = -87.1988
-offset_bottom = -58.1987
-scale = Vector2(2.13877, 2.13877)
-theme_override_font_sizes/font_size = 50
-text = "0"
-vertical_alignment = 1
-
-[node name="lblBlockSlash" type="Label" parent="Block"]
-offset_left = -45.4281
-offset_top = -163.541
-offset_right = -5.42812
-offset_bottom = -94.5412
-scale = Vector2(4.30546, 4.30546)
-theme_override_font_sizes/font_size = 50
-text = "/"
-
-[node name="lblMaxBlock" type="Label" parent="Block"]
-offset_left = 45.4281
-offset_top = -63.5994
-offset_right = 85.4281
-offset_bottom = 5.40063
-scale = Vector2(2.40791, 2.40791)
-theme_override_font_sizes/font_size = 50
-text = "3"
+layout_mode = 2
+script = ExtResource("42_hint")
+mouse_filter = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "Block 0/3"
 
 [node name="lblDamageTaken" type="Label" parent="."]
 offset_left = 299.0
@@ -180,22 +194,31 @@ vertical_alignment = 1
 
 [node name="timerDamageTaken" type="Timer" parent="lblDamageTaken"]
 
-[node name="sprBleeding" type="Sprite2D" parent="."]
-modulate = Color(0.616222, 0, 0.090564, 1)
-position = Vector2(92, 63)
-scale = Vector2(0.399196, 0.341812)
-texture = ExtResource("14_h4ygg")
-
-[node name="lblBleed" type="Label" parent="sprBleeding"]
+[node name="Bleeding" type="HBoxContainer" parent="."]
 visible = false
-modulate = Color(0.67342, 0.118356, 0, 1)
-offset_left = 40.0806
-offset_top = -49.7349
-offset_right = 97.0806
-offset_bottom = 19.2651
-scale = Vector2(1.77087, 1.77087)
-theme_override_font_sizes/font_size = 50
-text = "x2"
+offset_left = 8.0
+offset_top = 98.0
+offset_right = 268.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Drop" type="TextureRect" parent="Bleeding"]
+modulate = Color(0.95, 0.12, 0.16, 1)
+custom_minimum_size = Vector2(42, 30)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_h4ygg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="lblBleed" type="Label" parent="Bleeding"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.62, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Bleeding: −1 HP for 3 turns"
 
 [node name="timerDrawHand" type="Timer" parent="."]
 one_shot = true

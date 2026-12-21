@@ -101,10 +101,9 @@ func _check_piles(battle: BattleScene, label: String) -> void:
 
 
 func _check_player_labels(battle: BattleScene, player: PlayerState, label: String) -> void:
-	check_eq(_text(battle, "GameScene/Player/HP/hpLabel"), "%d/%d" % [player.hp, player.max_hp], "%s: HP label" % label)
-	check_eq(_text(battle, "GameScene/Player/Block/lblBlock"), str(player.block), "%s: block label" % label)
-	check_eq(_text(battle, "GameScene/Player/Block/lblMaxBlock"), str(player.max_block), "%s: max block label" % label)
-	check_eq(_shown(battle, "GameScene/Player/sprBleeding"), player.bleeding, "%s: the bleed mark shows while bleeding" % label)
+	check_eq(_text(battle, "GameScene/Player/HP/hpLabel"), "%d/%d" % [maxi(player.hp, 0), player.max_hp], "%s: HP label" % label)
+	check_eq(_text(battle, "GameScene/Player/Block/lblBlock"), "Block %d/%d" % [player.block, player.max_block], "%s: block label" % label)
+	check_eq(_shown(battle, "GameScene/Player/Bleeding"), player.bleeding, "%s: the bleeding line shows while bleeding" % label)
 
 
 func test_each_card_kind_plays_as_the_model_says() -> void:
@@ -135,7 +134,7 @@ func test_each_card_kind_plays_as_the_model_says() -> void:
 		check_eq(preview, expected, "%s: the scene's preview is what the replay does" % kind_name)
 
 		(battle.get_node("GameScene/Player/Cards") as HandCards).cardAction(card)
-		check_eq(_text(battle, enemy_path + "/HP/hpLabel"), "%d/%d" % [enemy_hp_after, model.enemy.max_hp], "%s: the enemy's HP is the preview's" % kind_name)
+		check_eq(_text(battle, enemy_path + "/HP/hpLabel"), "%d/%d" % [maxi(enemy_hp_after, 0), model.enemy.max_hp], "%s: the enemy's HP is the preview's" % kind_name)
 		match kind:
 			CardData.Kind.ATTACK, CardData.Kind.MAGIC:
 				check_eq(_text(battle, enemy_path + "/lblDamageTaken"), "-%d" % enemy_damage, "%s: the enemy shows the damage" % kind_name)

@@ -115,6 +115,12 @@ hit ...". Pointing at the hit or trait line explains it in a sentence.
   ends it. A bleeding hit while you already bleed sets the turns to its own
   `damage ÷ 3`, even when that is 0 (then you bleed once more).
 
+**On screen**, under your HP bar: "Block 1/3" (charges, out of your max), with the
+rule in a sentence when you point at the shield or the words; and, only while you
+bleed, "Bleeding: −1 HP for 3 turns": what each tick takes and how many are left
+(`BattleRules.bleed_loss` and `bleed_turns_left`). Both HP bars are red with the
+numbers on them, which stop at 0.
+
 ## Ore and the forge
 
 - Clearing a floor takes you to floor `n` (one up) and gives ore from `n ÷ 2` to
@@ -134,4 +140,4 @@ hit ...". Pointing at the hit or trait line explains it in a sentence.
 
 Mouse only: point at a card in the hand to see what it will do, click it to play
 it; click the deck or discard pile to look through it; point at the enemy's hit
-or trait line for what it means; Esc pauses.
+or trait line, or at your block, for what it means; Esc pauses.

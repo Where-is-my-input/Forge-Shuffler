@@ -8,8 +8,8 @@ const START_MAX_BLOCK: int = 3
 const START_BLEEDING_TURNS: int = 3
 
 var max_hp: int = START_MAX_HP
-## Like the jam build, the killing hit or bleed can leave this below 0 (the HP
-## label shows it). Nothing reads it again until Restart refills it.
+## Like the jam build, the killing hit or bleed can leave this below 0 (the screen
+## shows 0). Nothing reads it again until Restart refills it.
 var hp: int = START_MAX_HP
 ## Block can't go above this.
 var max_block: int = START_MAX_BLOCK
