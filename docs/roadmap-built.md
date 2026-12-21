@@ -404,6 +404,52 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the shield in steel blue; the open hint covers the bleeding and floor
       lines under it.
 
+### N8. A forge that shows its prices and what each card will become
+
+- <a id="n8"></a>N8. **A forge that shows its prices and what each card will become (M).**
+  Added 9 December 2026, from "making it clearer to play".
+  - A title and one line on what the forge is for.
+  - The three ore stocks side by side: ore, regenerate ore and buff ore (the last two are
+    invisible today).
+  - Buttons readable at the game's size, each with its price ("Upgrade · 1 ore"), greyed out
+    when you can't pay, and a hint that holding repeats.
+  - Each card shows its buff when it has one and when the next buff level comes ("Buff at
+    Lvl 6: +Block").
+  - **Done when:** a test spends each kind of ore and finds the counters, the greyed buttons
+    and the next-buff line right; a windowed screenshot shows the forge.
+  - ✅ **Built (21 December 2026).** The forge has a title, a line on what it is for, and the three
+    stocks side by side: ore (green), regenerate ore (blue) and buff ore (amber), each with its
+    name and count. All 15 cards fit on one screen, 8 and 7, each on its own panel with readable
+    buttons that show the price and that ore's icon ("Upgrade · 1"). A button greys out on every
+    card the moment you can't pay, and a held button stops there. Under each card: "Buff at Lvl 6:
+    +Block" while the buff is off; in gold, "+Block Lvl 1, next at Lvl 12" once it is on. Pointing at
+    a button says what it does to that card ("Power 16 → 17, Lvl 9 → 10"), and Regenerate warns that
+    the card is rerolled, goes back to level 1 and loses its buff. "Hold Upgrade or Buff+ to repeat
+    it." sits over Continue.
+    - Loose ends fixed on the way: pressing a forge button twice quickly no longer doubles its speed
+      (one timer repeats a held button), leaving the forge lets go of it, the two ore signals nobody
+      listened to refresh the screen, and the buff names go through `tr()`.
+    - For later items: the look is `GameTheme` (`scripts/ui/game_theme.gd`: dark iron and gold,
+      built once with `wimi_ui`), the ores' icons `GameTheme.ore_icon()` (the ore art in three
+      colours), the words `ForgePreview` (`scripts/model/forge_preview.gd`), and each card's place
+      `ForgeSlot` (`Scenes/forge_slot.gd`), with one function per action (N14) and focusable buttons
+      in reading order (N16). `BattleRules` gained `can_upgrade`, `can_buff_up`, `can_regenerate` and
+      `preview_buff_up`; no rule changed.
+    - **The numbers:** 72 tests in 10 suites, about 23,500 checks. Text is 12 px or more on screen
+      (the old buttons were 8 px).
+    - **Tests:** `tests/forge_test.gd` (8 tests, 4,591 checks) clicks and holds the real buttons:
+      each ore spent to zero with the counters, the greyed buttons and the buff lines right at every
+      step, holding stops at zero, a quick second press keeps the speed, and everything sits inside
+      the view without overlapping.
+    - **Screenshots** (windowed): some ore, nothing left, nine buffs on, and the hover texts.
+    - **Try by hand:** hold Upgrade until the ore runs out; try Buff+ and Regenerate; point at the
+      buttons and the buff lines.
+    - **Modules:** `wimi_ui` 1.7.0 installed (theme, fitted buttons), `wimi_test` brought to 1.9.0.
+      The game's own font stays.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** the first repeat of a held button, the ore's icon as the price, and
+      the colours ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## C. Bigger improvements
 
 ## D. New features (last)

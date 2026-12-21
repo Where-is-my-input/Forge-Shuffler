@@ -64,7 +64,6 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N8 (M) - a forge that shows its prices and what each card will become (being built: Claude)
 - N18 (S) - regenerate and buff ore earned as you climb
 - N9 (S) - whose turn it is, and a How to play page
 
@@ -140,17 +139,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n6-see-what-a-card-will-do-before-you-play-it)).
 - N7. HP, block and bleeding you can read at a glance. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n7-hp-block-and-bleeding-you-can-read-at-a-glance)).
-- <a id="n8"></a>N8. **A forge that shows its prices and what each card will become (M).**
-  Added 9 December 2026, from "making it clearer to play".
-  - A title and one line on what the forge is for.
-  - The three ore stocks side by side: ore, regenerate ore and buff ore (the last two are
-    invisible today).
-  - Buttons readable at the game's size, each with its price ("Upgrade · 1 ore"), greyed out
-    when you can't pay, and a hint that holding repeats.
-  - Each card shows its buff when it has one and when the next buff level comes ("Buff at
-    Lvl 6: +Block").
-  - **Done when:** a test spends each kind of ore and finds the counters, the greyed buttons
-    and the next-buff line right; a windowed screenshot shows the forge.
+- N8. A forge that shows its prices and what each card will become. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n8-a-forge-that-shows-its-prices-and-what-each-card-will-become)).
 - <a id="n18"></a>N18. **Regenerate and buff ore earned as you climb (S).** Added 11 December
   2026, from your answer in QUESTIONS.md (10 December 2026) to "Should they also be earned, say
   one of each every few floors?": "They should be earned".
@@ -257,12 +247,10 @@ Bugs and gaps found while building something else, not fixed on the way.
   - The enemy's "+N" heal label stays until its next hit.
   - A −Bleed buff played while not bleeding counts the turns below 0.
   - A damage label from an earlier hit can show again when a block-breaking hit deals 0.
-  - Pressing a forge button again within 0.09 s starts a second loop at double speed.
   - If your card kills the enemy and the bleed tick kills you in the same turn, the forge
     opens at 3 s and Game Over appears on top of it at 5 s.
   - The enemy's fade-out keeps lowering its alpha below 0 until it is freed.
-  - `Global.regenerateOreSpent` and `buffLvlOreSpent` have no listeners; `Player.createCard` is
-    unused; "+Block", "+MaxHP", "−Bleed" and "miss" don't go through `tr()`.
+  - `Player.createCard` is unused; "miss" does not go through `tr()`.
 - Found while building N5: a Samara III at attack 1 (floors 0–1) counts a roll of 0 as a
   bleeding hit (0 is above its threshold of −1). It is a miss, but `BattleRules.preview_hit`
   still sets the bleeding turns to 0 ÷ 3 = 0, so if you are already bleeding that miss cuts your
