@@ -31,10 +31,13 @@ func before_each() -> void:
 	tree.root.content_scale_size = Vector2i(1280, 720)
 	tree.root.content_scale_factor = 1.0
 	# A game's autoload may consume Start (or another test key) through its
-	# own action before the module sees it. Keep only UI actions during a test.
+	# own action before the module sees it. Keep only UI actions during a test,
+	# with Godot's own keys on them: a host may bind more (A to ui_left, say).
 	for action: StringName in InputMap.get_actions():
-		if not String(action).begins_with("ui_"):
-			_remember_action(action)
+		_remember_action(action)
+		if String(action).begins_with("ui_"):
+			_bind_default_keys(action)
+		else:
 			InputMap.action_erase_events(action)
 	# A host may bind its menu to pad 0 only. These tests send pad 3, with
 	# their own bindings and deadzones, then restore the host's map exactly.
@@ -66,10 +69,25 @@ func _remember_action(action: StringName) -> void:
 	_old_input_deadzones[action] = InputMap.action_get_deadzone(action)
 
 
+## Swaps the host's keys on `action` for the engine's defaults (none for an
+## action Godot doesn't have); its other events stay.
+func _bind_default_keys(action: StringName) -> void:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			InputMap.action_erase_event(action, event)
+	# The setting's revert value is what the engine starts with, before project.godot.
+	var setting: Variant = ProjectSettings.property_get_revert("input/%s" % action)
+	if not setting is Dictionary:
+		return
+	var default_events: Array = (setting as Dictionary).get("events", [])
+	for event: InputEvent in default_events:
+		if event is InputEventKey:
+			InputMap.action_add_event(action, event)
+
+
 func _bind_test_pad(action: StringName, button: JoyButton,
 		axis: JoyAxis = JOY_AXIS_INVALID, axis_value: float = 0.0) -> void:
-	_remember_action(action)
-	for event: InputEvent in _old_input_events[action]:
+	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 			InputMap.action_erase_event(action, event)
 	InputMap.action_set_deadzone(action, 0.5)

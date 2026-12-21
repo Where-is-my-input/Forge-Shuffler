@@ -295,6 +295,7 @@ scale, dialog fit, cue), kit (formats, keypad, theme, factory), the 1.7 theme
 options (leaning and chamfered boxes, brackets, status bar, bundled fonts,
 icons) and the menu framework.
 
-Each test temporarily binds its menu pad events to device 3 and restores the
+Each test temporarily binds its menu pad events to device 3, puts Godot's own
+default keys on the `ui_*` actions (a game may add more, WASD say) and restores the
 host's input events and deadzones afterwards. Non-UI action events are cleared
 for the test too, so a game's input handlers cannot consume its test keys.
