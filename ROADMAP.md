@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N11 (M) - hits that land: numbers, flashes, hit stop, shake (after N10) (being built: Claude)
 - N12 (M) - the enemy's attack you can see coming and feel (after N11)
 - N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11)
 - N14 (M) - forge effects: sparks, ticks and unlocks (after N8)
@@ -146,20 +145,8 @@ the library first.
 #### C. Bigger improvements
 - N10. Cards that deal, lift, fly and shuffle. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n10-cards-that-deal-lift-fly-and-shuffle)).
-- <a id="n11"></a>N11. **Hits that land: numbers, flashes, hit stop, shake (M).** Added 9
-  December 2026, from "with more satisfying effects".
-  - Damage and heal numbers pop at the target, rise and fade, sized by the amount; a magic
-    weakness hit shows "×2!" bigger; "Blocked" and "Miss" pop the same way. They replace
-    today's fixed labels that stay up for 3 or 10 seconds.
-  - The enemy flashes white and recoils when hit (today it blinks out), with a short hit stop
-    on big hits.
-  - The whole view shakes, fading out, scaled by the damage (today only the background
-    jumps ±10 px).
-  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** the hit stop
-    from `wimi_gameplay`, the shake from `wimi_camera` (or improved there, if neither fits a
-    Node2D battle without a Camera2D).
-  - **Done when:** a test deals small and big hits and checks the number, the shake strength
-    and that the game clock resumes after the hit stop; a windowed capture of hits looks right.
+- N11. Hits that land: numbers, flashes, hit stop, shake. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n11-hits-that-land-numbers-flashes-hit-stop-shake)).
 - <a id="n12"></a>N12. **The enemy's attack you can see coming and feel (M).** Added 9 December
   2026, from "with more satisfying effects".
   - The enemy winds up and lunges toward you with a slash across the screen; the screen edge
@@ -216,13 +203,11 @@ Bugs and gaps found while building something else, not fixed on the way.
   `Scenes/plaA400.tmp`).
 - Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
   of the labels involved):
-  - The enemy's "+N" heal label stays until its next hit.
   - A −Bleed buff played while not bleeding counts the turns below 0.
-  - A damage label from an earlier hit can show again when a block-breaking hit deals 0.
   - If your card kills the enemy and the bleed tick kills you in the same turn, the forge
     opens at 3 s and Game Over appears on top of it at 5 s.
   - The enemy's fade-out keeps lowering its alpha below 0 until it is freed.
-  - `Player.createCard` is unused; "miss" does not go through `tr()`.
+  - `Player.createCard` is unused.
 - Found while building N5: a Samara III at attack 1 (floors 0–1) counts a roll of 0 as a
   bleeding hit (0 is above its threshold of −1). It is a miss, but `BattleRules.preview_hit`
   still sets the bleeding turns to 0 ÷ 3 = 0, so if you are already bleeding that miss cuts your

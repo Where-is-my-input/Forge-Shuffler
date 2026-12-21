@@ -62,6 +62,13 @@ taken in. So save, then say so.
   - The deal, play and shuffle sounds were set without hearing them, soft and under the music. Too
     quiet, too loud, or wrong for a card?
   - Cards are dealt face up from the deck. Would you rather see them turn over on the way?
+- [N11](docs/roadmap-built.md#n11-hits-that-land-numbers-flashes-hit-stop-shake) (hits that land).
+  Play a few floors and say what to change:
+  - The view shakes with the damage you take, and a card that takes 40% or more of the enemy's max
+    HP holds the game still for a blink (on floor 0, with 5 to 10 HP, that is many cards). Too much,
+    too little?
+  - A Heal at full HP pops "+0" and a Block at the max "Block +0" (what you really gained). Fine?
+  - Your numbers pop just right of your HP bar, and the enemy's in its middle. Fine there?
 
 **Tier D**
 

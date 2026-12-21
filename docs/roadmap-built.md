@@ -565,6 +565,55 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
     - **For you to decide:** the sounds, and dealing face up ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N11. Hits that land: numbers, flashes, hit stop, shake
+
+- <a id="n11"></a>N11. **Hits that land: numbers, flashes, hit stop, shake (M).** Added 9
+  December 2026, from "with more satisfying effects".
+  - Damage and heal numbers pop at the target, rise and fade, sized by the amount; a magic
+    weakness hit shows "×2!" bigger; "Blocked" and "Miss" pop the same way. They replace
+    today's fixed labels that stay up for 3 or 10 seconds.
+  - The enemy flashes white and recoils when hit (today it blinks out), with a short hit stop
+    on big hits.
+  - The whole view shakes, fading out, scaled by the damage (today only the background
+    jumps ±10 px).
+  - **Modules ([N19](#n19-the-game-on-wimi-components)):** the hit stop
+    from `wimi_gameplay`, the shake from `wimi_camera` (or improved there, if neither fits a
+    Node2D battle without a Camera2D).
+  - **Done when:** a test deals small and big hits and checks the number, the shake strength
+    and that the game clock resumes after the hit stop; a windowed capture of hits looks right.
+  - ✅ **Built (21 December 2026).** Everything a card does now shows when the card arrives, 0.24 s
+    after the click. On the enemy, "−14" pops, rises and fades, with a bigger "×2!" over it when its
+    weakness made the damage more; it flashes white and recoils. Beside your HP bar: "+4" for a heal,
+    "Block +2", the bleed tick in pink, the damage in red, "Miss", "Blocked", "Block broken". Numbers
+    grow with their share of max HP, and several at once stack without touching. A card that takes 40%
+    or more of the enemy's max HP holds the game still for 0.07 s. The whole view shakes with the
+    damage you take, for at most 0.4 s, and lightly on a big hit of yours; pausing, the forge and
+    Game Over stop it at once.
+    - The model, the jam's 1 s and 2 s and the 3 s to the forge still count from the click.
+    - Heals and block pop what you really gained ("+0" at the max); the old label showed the card's
+      number before the cap.
+    - Loose ends gone with the old labels: a damage number from an earlier hit showing again, the
+      enemy's "+N" staying until its next hit, and "Miss" not going through `tr()`.
+    - For later items: `HitPops` (`Scenes/hit_pops.gd`) pops any text anywhere in the battle,
+      `BattleCamera` (`Scenes/battle_camera.gd`) shakes the view and shows exactly the old picture at
+      rest, `BattleScene.cardLanded()` is where a card's effect shows.
+    - **The numbers:** 13 suites; the new one takes 9 s.
+    - **Tests:** `tests/hit_feedback_test.gd` (13 tests, 264 checks): small and big hits both ways, a
+      miss, blocked, halved, block broken, weakness, heals, stolen heals and a bleed tick, each with
+      its words and sizes; the shake grows with the damage and ends at rest; the clock is right after a
+      hit stop, also when you pause in the middle of one.
+    - **Screenshots** (windowed, as contact sheets): a ×2 magic hit on a Greato Doggo, a block, a
+      bleed tick and a hit at once, a broken block, and a −30 hit in mid-shake (no gap at the edges).
+    - **Not checked:** a run played by hand, how the sounds feel at the new timing, and the web build.
+    - **Try by hand:** play magic on a Greato Doggo; take a big hit and press Esc during it; play a
+      Heal at full HP.
+    - **Modules:** `wimi_gameplay` 1.0.1 (hit stop) and `wimi_camera` 1.1.1 (shake) installed,
+      `wimi_ui` brought to 1.8.0. Both new ones need the game to look after the pause menu's stopped
+      clock: an improvement for the library.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** the shake's and hit stop's strength, and where your numbers pop
+      ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now
