@@ -64,7 +64,7 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N9 (S) - whose turn it is, and a How to play page
+- N9 (S) - whose turn it is, and a How to play page (being built: Claude)
 
 **Tier C**
 - N10 (M) - cards that deal, lift, fly and shuffle
