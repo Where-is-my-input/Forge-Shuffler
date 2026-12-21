@@ -493,6 +493,29 @@ func test_ore_rewards() -> void:
 	check_eq([restarted["floor"], restarted["ore"], model.record], [0, 0, 1], "Restart lands on floor 0 with no ore and keeps the record")
 
 
+func test_regenerate_and_buff_ore_earned_every_third_floor() -> void:
+	var model: BattleModel = BattleModel.new(_rng(18), OreStock.new())
+	var twin: RandomNumberGenerator = _rng(18)
+	check_eq([model.stock.regenerate_ores, model.stock.buff_ores], [3, 5], "a new game starts from 3 and 5")
+	var expected: Array[int] = [3, 5]
+	for climb: int in 2:
+		for new_floor: int in range(1, 13):
+			var given: int = 1 if new_floor in [3, 6, 9, 12] else 0
+			var ended: Dictionary = model.end_floor()
+			expected[0] += given
+			expected[1] += given
+			check_eq([ended["floor"], ended["regenerate_ore"], ended["buff_ore"]], [new_floor, given, given], "climb %d, reaching floor %d gives %d of each" % [climb, new_floor, given])
+			check_eq([model.stock.regenerate_ores, model.stock.buff_ores], expected, "and the stock has them")
+			twin.randi_range(BattleRules.int_div(new_floor, 2), new_floor * 2)
+			check_eq(model.rng.state, twin.state, "with no roll besides the ore's")
+		model.prepare_restart()
+		var restarted: Dictionary = model.end_floor()
+		twin.randi_range(0, 0)
+		check_eq([restarted["floor"], restarted["regenerate_ore"], restarted["buff_ore"]], [0, 0, 0], "Restart earns none")
+		check_eq([model.stock.regenerate_ores, model.stock.buff_ores], expected, "and keeps what you had")
+	check_eq([0, 2, 3, 5, 6].map(BattleRules.next_special_ore_floor), [3, 3, 6, 6, 9], "the next floor that gives them")
+
+
 func test_forge_prices_and_upgrade() -> void:
 	check_eq([BattleRules.UPGRADE_PRICE, BattleRules.BUFF_UP_PRICE, BattleRules.REGENERATE_PRICE], [1, 1, 1], "each forge action costs one of its ore")
 	var stock: OreStock = OreStock.new()

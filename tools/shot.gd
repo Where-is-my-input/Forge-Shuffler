@@ -27,7 +27,8 @@ extends SceneTree
 ##   --play=<i>         battle only: then play the hand's card i (0-2); --wait
 ##                      then times the capture (the enemy hits back at 1 s)
 ##   --forge=<o/r/b>    battle only: then open the forge with this much ore, regenerate
-##                      ore and buff ore (0/3/5)
+##                      ore and buff ore (0/3/5; empty: what the run has)
+##   --floor=<n>        forge only: ... on reaching floor n (default 1)
 ##   --forged=<n>       forge only: ... with the first n cards upgraded until their buff is
 ##                      on, some of them further
 ##   --hover=<path>     point the mouse at this Control (a node path from the

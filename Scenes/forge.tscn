@@ -24,10 +24,18 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 14.0
 offset_top = 0.0
-offset_right = 634.0
+offset_right = 174.0
 offset_bottom = 39.0
 theme_type_variation = &"TitleLabel"
 text = "The forge"
+vertical_alignment = 1
+
+[node name="lblReward" type="Label" parent="ui"]
+layout_mode = 0
+offset_left = 182.0
+offset_top = 0.0
+offset_right = 650.0
+offset_bottom = 39.0
 vertical_alignment = 1
 
 [node name="lblPurpose" type="Label" parent="ui"]

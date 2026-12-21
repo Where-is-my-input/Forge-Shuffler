@@ -8,7 +8,7 @@ extends PanelContainer
 @onready var lbl_count: Label = $row/texts/lblCount
 
 
-func setOre(ore: GameTheme.Ore, ore_name: String, tip: String) -> void:
+func setOre(ore: GameTheme.Ore, ore_name: String, tip: String = "") -> void:
 	icon.texture = GameTheme.ore_icon(ore, Forge.STOCK_ICON)
 	lbl_name.text = ore_name
 	tooltip_text = tip

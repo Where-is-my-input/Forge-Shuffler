@@ -132,6 +132,36 @@ func test_the_forge_says_what_it_is_and_what_things_cost() -> void:
 	check(_button(slot, UPGRADE).tooltip_text.contains("Power %d → %d" % [slot.card.data.power, after["power_after"]]), "Upgrade says the power it gives")
 
 
+func test_the_forge_says_what_the_floor_gave() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	Global.rng = rng
+	Global.stock.reset()
+	var battle: BattleScene = add_node(_battle_scene.instantiate()) as BattleScene
+	await settle()
+	var reward: Label = battle.get_node("Forge/ui/lblReward") as Label
+	for new_floor: int in range(1, 5):
+		var ore_before: int = Global.stock.ores
+		battle.endFloor(true)
+		await settle()
+		var ore: int = Global.stock.ores - ore_before
+		var gains: String = "+%d ore" % ore if ore > 0 else "no ore this time"
+		if new_floor == 3:
+			gains += ", +1 regenerate ore, +1 buff ore"
+		check(reward.is_visible_in_tree(), "floor %d: the line shows" % new_floor)
+		check_eq(reward.text, "Floor %d cleared: %s" % [new_floor - 1, gains], "reaching floor %d: what it gave" % new_floor)
+		var earned: int = 1 if new_floor >= 3 else 0
+		check_eq([Global.stock.regenerate_ores, Global.stock.buff_ores], [3 + earned, 5 + earned], "floor %d: the stock" % new_floor)
+		_check_shown(battle, "floor %d" % new_floor)
+		for counter: String in ["regenerateOre", "buffOre"]:
+			var tip: String = (battle.get_node("Forge/ui/stocks/%s" % counter) as Control).tooltip_text
+			check(tip.contains("next on reaching floor %d." % (3 if new_floor < 3 else 6)), "floor %d: %s says when the next comes: %s" % [new_floor, counter, tip])
+		battle.continueGameScene()
+		await settle()
+	var nothing: Dictionary = {"floor": 1, "ore": 0, "regenerate_ore": 0, "buff_ore": 0}
+	check_eq(FloorReward.new(nothing).text, "Floor 0 cleared: no ore this time", "a floor that gave nothing says so")
+
+
 func test_each_ore_has_its_own_colour_on_the_counter_and_its_button() -> void:
 	var battle: BattleScene = await _open_forge(1, 1, 1)
 	var slot: ForgeSlot = battle.forge.getSlots()[0]
@@ -258,6 +288,7 @@ func test_pressing_twice_quickly_keeps_the_speed() -> void:
 
 func test_everything_fits_without_overlapping() -> void:
 	var battle: BattleScene = await _open_forge(888, 88, 88)
+	battle.forge.showReward({"floor": 199, "ore": 388, "regenerate_ore": 1, "buff_ore": 1})
 	# The widest numbers a long run reaches, on every card.
 	for slot: ForgeSlot in battle.forge.getSlots():
 		var card: CardData = slot.card.data

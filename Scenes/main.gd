@@ -76,11 +76,12 @@ func startTimerScreenShake() -> void:
 func endFloor(flForge: bool = true) -> void:
 	stopFloorEndTimer()
 	enemies.die()
-	battle.end_floor()
+	var ended: Dictionary = battle.end_floor()
 	player.endFloor()
 	player.updateHUD()
 	updateHUD()
 	if flForge:
+		forge.showReward(ended)
 		openForge()
 
 

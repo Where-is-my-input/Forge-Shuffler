@@ -9,6 +9,7 @@ const PRICE_ICON: int = 16
 const STOCK_ICON: int = 34
 
 @onready var ui: Control = $ui
+@onready var lbl_reward: Label = $ui/lblReward
 @onready var slots: GridContainer = $ui/slots
 @onready var ore_counter: OreCounter = $ui/stocks/ore
 @onready var regenerate_counter: OreCounter = $ui/stocks/regenerateOre
@@ -19,10 +20,8 @@ const STOCK_ICON: int = 34
 func _ready() -> void:
 	ui.theme = GameTheme.get_theme()
 	ore_counter.setOre(GameTheme.Ore.ORE, tr("Ore"), tr("Pays for Upgrade. Every floor you clear gives some."))
-	regenerate_counter.setOre(GameTheme.Ore.REGENERATE, tr("Regenerate ore"),
-			tr("Pays for Regenerate. A new game starts with %d.") % OreStock.STARTING_REGENERATE_ORES)
-	buff_counter.setOre(GameTheme.Ore.BUFF, tr("Buff ore"),
-			tr("Pays for Buff+. A new game starts with %d.") % OreStock.STARTING_BUFF_ORES)
+	regenerate_counter.setOre(GameTheme.Ore.REGENERATE, tr("Regenerate ore"))
+	buff_counter.setOre(GameTheme.Ore.BUFF, tr("Buff ore"))
 	Global.oreSpent.connect(refresh)
 	Global.regenerateOreSpent.connect(refresh)
 	Global.buffLvlOreSpent.connect(refresh)
@@ -45,6 +44,17 @@ func getSlots() -> Array[ForgeSlot]:
 	var places: Array[ForgeSlot] = []
 	places.assign(slots.get_children())
 	return places
+
+
+## What the floor just cleared gave (BattleModel.end_floor()'s result), and on
+## the regenerate and buff ore's counters when the next ones come.
+func showReward(ended: Dictionary) -> void:
+	lbl_reward.text = FloorReward.new(ended).text
+	var reached: int = ended["floor"]
+	var next_ores: String = tr("Every %d floors you earn %d more: next on reaching floor %d.") % [
+			BattleRules.SPECIAL_ORE_FLOORS, BattleRules.SPECIAL_ORE_REWARD, BattleRules.next_special_ore_floor(reached)]
+	regenerate_counter.tooltip_text = tr("Pays for Regenerate. A new game starts with %d.") % OreStock.STARTING_REGENERATE_ORES + " " + next_ores
+	buff_counter.tooltip_text = tr("Pays for Buff+. A new game starts with %d.") % OreStock.STARTING_BUFF_ORES + " " + next_ores
 
 
 ## Shows the stocks, and what each card's buttons and buff line say with them.

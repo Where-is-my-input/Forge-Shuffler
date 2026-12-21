@@ -120,17 +120,26 @@ func bleed_tick() -> Dictionary:
 	return BattleRules.apply_bleed(player)
 
 
-## The floor is over: cards back to the draw pile, the next floor, its ore
-## and the record. Returns "floor" (the new one), "ore" (the reward) and
-## "record".
+## The floor is over: cards back to the draw pile, the next floor, its ores
+## and the record. Returns "floor" (the new one), "ore", "regenerate_ore" and
+## "buff_ore" (what it gave; FloorReward words them) and "record".
 func end_floor() -> Dictionary:
 	gather_cards()
 	current_floor += 1
 	var ore: int = BattleRules.roll_ore_reward(rng, current_floor)
+	var special_ore: int = BattleRules.special_ore_reward(current_floor)
 	stock.ores += ore
+	stock.regenerate_ores += special_ore
+	stock.buff_ores += special_ore
 	if current_floor > record:
 		record = current_floor
-	return {"floor": current_floor, "ore": ore, "record": record}
+	return {
+		"floor": current_floor,
+		"ore": ore,
+		"regenerate_ore": special_ore,
+		"buff_ore": special_ore,
+		"record": record,
+	}
 
 
 ## You died: every card goes back into the draw pile.

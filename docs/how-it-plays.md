@@ -125,21 +125,26 @@ numbers on them, which stop at 0.
 
 - Clearing a floor takes you to floor `n` (one up) and gives ore from `n ÷ 2` to
   `2n`: clearing floor 0 gives 0 to 2, floor 1 gives 1 to 4.
+- Reaching a floor that is a multiple of 3 (3, 6, 9...) also gives 1 regenerate ore
+  and 1 buff ore (`BattleRules.SPECIAL_ORE_FLOORS`, `SPECIAL_ORE_REWARD`).
+- A new game starts with 0 ore, 3 regenerate ores and 5 buff ores. Restart keeps
+  all three and earns none itself; climbing again earns them again.
 - In the forge, under each card:
   - **Upgrade:** 1 ore: power +1, level +1 (and maybe a buff level, above).
-  - **Buff+:** 1 buff ore: buff level +1 (switches the buff on). 5 buff ores per
-    game, never refilled.
+  - **Buff+:** 1 buff ore: buff level +1 (switches the buff on).
   - **Regenerate:** 1 regenerate ore: the card is rerolled like a new card
-    (type, power, buff, threshold), back to level 1 with its buff off. 3 per
-    game, never refilled.
+    (type, power, buff, threshold), back to level 1 with its buff off.
   - Hold Upgrade or Buff+ to repeat it about 11 times a second (Regenerate
     acts once per press).
 - **Continue** starts the next floor.
 
 **On screen**, the whole deck at once, each card with its buttons under it:
 
+- Beside the title, what the floor just cleared gave: "Floor 2 cleared: +3 ore,
+  +1 regenerate ore, +1 buff ore", or "no ore this time" (`FloorReward`).
 - The three stocks at the top right, each ore in its own colour: ore green,
-  regenerate ore blue, buff ore amber. Pointing at one says what it pays for.
+  regenerate ore blue, buff ore amber. Pointing at one says what it pays for, and
+  for the last two which floor gives the next.
 - Each button has its price and that ore's icon ("Upgrade · 1"). It is greyed out
   on every card as soon as you can't pay; a held button stops there.
 - Under the card, when its buff comes: "Buff at Lvl 6: +Block" while it is off,

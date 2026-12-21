@@ -57,6 +57,11 @@ const BUFF_UP_PRICE: int = 1
 ## Regenerate costs this much regenerate ore.
 const REGENERATE_PRICE: int = 1
 
+## Every floor you reach whose number is a multiple of this also gives
+## SPECIAL_ORE_REWARD regenerate ore and as much buff ore.
+const SPECIAL_ORE_FLOORS: int = 3
+const SPECIAL_ORE_REWARD: int = 1
+
 
 ## a / b on whole numbers, rounding toward zero like the jam build's int division.
 static func int_div(a: int, b: int) -> int:
@@ -473,6 +478,17 @@ static func ore_reward_range(new_floor: int) -> Vector2i:
 static func roll_ore_reward(rng: RandomNumberGenerator, new_floor: int) -> int:
 	var reward_range: Vector2i = ore_reward_range(new_floor)
 	return rng.randi_range(reward_range.x, reward_range.y)
+
+
+## The regenerate ore, and the same again in buff ore, for reaching floor
+## `new_floor`. No roll: floors 3, 6, 9... Floor 0 (Restart) gives none.
+static func special_ore_reward(new_floor: int) -> int:
+	return SPECIAL_ORE_REWARD if new_floor > 0 and new_floor % SPECIAL_ORE_FLOORS == 0 else 0
+
+
+## The next floor above `floor_number` that gives regenerate and buff ore.
+static func next_special_ore_floor(floor_number: int) -> int:
+	return (int_div(floor_number, SPECIAL_ORE_FLOORS) + 1) * SPECIAL_ORE_FLOORS
 
 
 # --- The forge ---------------------------------------------------------------

@@ -78,8 +78,9 @@ func _set_numbers(battle: BattleScene) -> void:
 	battle.enemies.current().updateHud()
 
 
-## Opens the forge with the stock and the forged cards the options give.
+## Opens the forge on the floor, with the stock and the forged cards the options give.
 func _open_forge(battle: BattleScene) -> void:
+	battle.battle.current_floor = _option("floor", "1").to_int() - 1
 	battle.endFloor(true)
 	var counts: PackedStringArray = _option("forge", "").split("/")
 	if counts.size() == 3:

@@ -1,7 +1,7 @@
 class_name OreStock
 extends RefCounted
-## The forge's three ores. Ore comes from clearing floors; buff ore and
-## regenerate ore are a fixed stock per game, never refilled. Restart keeps all
+## The forge's three ores. Every floor cleared gives ore; every few floors also
+## give a regenerate and a buff ore (BattleModel.end_floor()). Restart keeps all
 ## three; Play from the main menu starts a new stock (reset()).
 
 const STARTING_ORES: int = 0
