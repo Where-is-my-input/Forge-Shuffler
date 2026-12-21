@@ -5,6 +5,13 @@ extends Node2D
 
 const FADE_OUT_COLOR: Color = Color(0,0,0,1)
 const FADE_IN_COLOR: Color = Color(0,0,0,0)
+## Hit: this far away from you and back, and white for this long, then fading.
+const RECOIL: Vector2 = Vector2(0, -12)
+const RECOIL_SECONDS: float = 0.24
+const FLASH_HOLD: float = 0.05
+const FLASH_SECONDS: float = 0.15
+## The weakness pops this far over the damage.
+const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 
 @onready var hp: ProgressBar = $HP
 @onready var enemies: Enemies = $".."
@@ -18,45 +25,65 @@ const FADE_IN_COLOR: Color = Color(0,0,0,0)
 @onready var hp_chunk: BarChunk = $HP/Chunk
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
-@onready var lbl_damage_taken: Label = $lblDamageTaken
-@onready var timer_damage_taken: Timer = $lblDamageTaken/timerDamageTaken
 @onready var timer_fadeout: Timer = $timerFadeout
-@onready var lbl_heal: Label = $lblHeal
-@onready var timer_flash: Timer = $timerFlash
+## Where its picture is when nothing moves it.
+@onready var restPosition: Vector2 = sprite_2d.position
 
 ## The enemy this node shows (BattleModel.enemy, from setup()).
 var data: EnemyData = EnemyData.new()
 
-var flashing: int = 0
+## The flash and the recoil.
+var _reaction: Tween
 
 
 func _ready() -> void:
 	#hp.max_value = maxHP
-	lbl_heal.visible = false
 	damaged.visible = false
-	lbl_damage_taken.visible = false
 	updateHud()
 
 
-## A card hit it (BattleRules.preview_card's keys): flash, "-N", the sword
-## sound, and its death if that killed it.
+## A card hit it (BattleRules.preview_card's keys): it flashes white and
+## recoils, the damage pops off it, with "×2!" over it when its weakness made it
+## more, and it starts to fade if that killed it.
 func showHit(played: Dictionary) -> void:
-	timer_flash.start(0.1)
-	flashing = 6
+	var damage: int = played["enemy_damage"]
+	var power: int = played["power"]
+	flash()
 	animation_player.play("getHit")
 	damaged.visible = true
-	lbl_damage_taken.text = str("-", played["enemy_damage"])
-	lbl_damage_taken.visible = true
-	timer_damage_taken.start(10)
+	if damage > power:
+		var multiplier: float = played["magic_multiplier"]
+		pops().pop(tr("×%s!") % EnemyIntent.numberText(multiplier), middle() + WEAKNESS_POP, HitPops.WEAKNESS_COLOR, HitPops.WEAKNESS_SIZE)
+	pops().pop(tr("−%d") % damage, middle(), HitPops.ENEMY_DAMAGE_COLOR, HitPops.sizeFor(damage, data.max_hp))
 	updateHud()
 	Sfx.play(BattleSounds.ENEMY_HIT)
 	if played["enemy_dies"]:
 		die()
 
 
-## The middle of its picture, on screen.
+## White at once, and knocked back a little; then both fade away.
+func flash() -> void:
+	if _reaction != null:
+		_reaction.kill()
+	setFlash(1.0)
+	sprite_2d.position = restPosition + RECOIL
+	_reaction = create_tween()
+	_reaction.tween_property(sprite_2d, "position", restPosition, RECOIL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_reaction.parallel().tween_method(setFlash, 1.0, 0.0, FLASH_SECONDS).set_delay(FLASH_HOLD)
+
+
+## How white its picture is, 0 to 1. Not how see-through: that's the fade-out's.
+func setFlash(amount: float) -> void:
+	(sprite_2d.material as ShaderMaterial).set_shader_parameter(&"flash", amount)
+
+
+func pops() -> HitPops:
+	return enemies.main.pops
+
+
+## The middle of its picture, on screen, when nothing moves it.
 func middle() -> Vector2:
-	return sprite_2d.global_position
+	return to_global(restPosition)
 
 
 func updateHud() -> void:
@@ -92,9 +119,8 @@ func hidePreview() -> void:
 	hp_chunk.clear()
 
 
+## Killed: it fades away. (The floor has ended already: BattleScene.cardAction.)
 func die() -> void:
-	#enemies.newEnemy()
-	Global.enemyDead.emit()
 	timer_fadeout.start(0.1)
 
 
@@ -146,12 +172,11 @@ func selectOrcAnimation(v: int) -> void:
 		2: sprite_2d.animation = "Orc3"
 
 
-## A Heal card fed it (BattleRules.preview_card's keys): the "+N" it took.
+## A Heal card fed it (BattleRules.preview_card's keys): the HP it gained.
 func showHeal(played: Dictionary) -> void:
-	var stolen: int = played["heal_stolen"]
-	if stolen > 0:
-		lbl_heal.text = str("+", stolen)
-		lbl_heal.visible = true
+	var gained: int = played["enemy_heal_gained"]
+	if gained > 0:
+		pops().pop(tr("+%d") % gained, middle(), HitPops.HEAL_COLOR, HitPops.sizeFor(gained, data.max_hp))
 	updateHud()
 
 
@@ -160,25 +185,8 @@ func showHeal(played: Dictionary) -> void:
 func _on_animation_player_animation_finished(_anim_name: Variant) -> void:
 	animation_player.play("none")
 	damaged.visible = false
-	lbl_heal.visible = false
-
-
-func _on_timer_damage_taken_timeout() -> void:
-	lbl_damage_taken.visible = false
 
 
 func _on_timer_fadeout_timeout() -> void:
 	sprite_2d.modulate.a -= 0.05
 	timer_fadeout.start(0.1)
-
-
-func _on_timer_flash_timeout() -> void:
-	if flashing <= 0:
-		sprite_2d.modulate.a = 1
-		timer_flash.stop()
-		return
-	if flashing % 2 == 0:
-		sprite_2d.modulate.a = 0
-	else:
-		sprite_2d.modulate.a = 1
-	flashing -= 1

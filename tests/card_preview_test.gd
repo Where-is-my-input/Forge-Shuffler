@@ -245,6 +245,7 @@ func _check_against(enemy_kind: int) -> void:
 				check_eq(effect, _effect_that_happened(card.data, you, before, model.enemy, enemy_before), "%s: the card did what the panel said" % label)
 				check_eq(buff_line, _buff_that_happened(card.data, you, before), "%s: so did its buff" % label)
 				check_eq([you.hp, you.max_hp, model.enemy.hp], [hp_after, max_hp_after, enemy_hp_after], "%s: the bars went where the chunks said" % label)
+				battle.player.cards.finishMotion() # The card lands.
 				_check_no_preview(battle, label + " played")
 				await _point_at(AWAY)
 				battle.queue_free()

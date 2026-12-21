@@ -42,6 +42,8 @@ extends SceneTree
 ##                      the opening deal, or of what --play or --shuffle starts
 ##   --every=<seconds>  ... this far apart (default 0.08); run Godot with --fixed-fps 60
 ##                      so that slow frames don't skip any of it
+##   --from=<seconds>   ... the first one this long after it started (default 0; the enemy hits
+##                      back 1 s after --play)
 ##   --wait=<seconds>   wait this long after opening, before the capture (default 0.5)
 ##
 ## Without --frames the hand is already dealt when the options act on it.

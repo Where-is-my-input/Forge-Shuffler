@@ -5,6 +5,11 @@ extends Node2D
 ## play back what each step returns, with the jam build's timings.
 
 const MAIN_MENU_SCENE: String = "res://Scenes/main_menu.tscn"
+## A card that takes this share of the enemy's max HP is a big hit: the game holds
+## still for this long (real seconds) and the view shakes this much, of 1.
+const BIG_HIT_SHARE: float = 0.4
+const HIT_STOP_SECONDS: float = 0.07
+const BIG_HIT_SHAKE: float = 0.25
 
 @onready var enemies: Enemies = $GameScene/Enemies
 @onready var player: Player = $GameScene/Player
@@ -16,21 +21,17 @@ const MAIN_MENU_SCENE: String = "res://Scenes/main_menu.tscn"
 @onready var background_song: AudioStreamPlayer2D = $BackgroundSong
 @onready var timer_floor_end: Timer = $timerFloorEnd
 @onready var timer_game_over: Timer = $timerGameOver
-@onready var background: AnimatedSprite2D = $GameScene/background
-@onready var timer_screen_shake: Timer = $timerScreenShake
+@onready var pops: HitPops = $GameScene/Pops
+@onready var camera: BattleCamera = $Camera
 
 ## This battle's rules and state, drawing from Global's random number
 ## generator and ore stock. Made when the scene is instanced, before any
 ## child's _ready (Player and Enemies read it there).
 var battle: BattleModel = BattleModel.new(Global.rng, Global.stock)
 var flGameOver: bool = false
-var backgroundPosition: Vector2
-
-var backGroundShakes: int = 0
 
 
 func _ready() -> void:
-	backgroundPosition = background.position
 	background_song.play()
 	Global.cardAction.connect(cardAction)
 	Global.enemyAction.connect(enemyAction)
@@ -42,35 +43,55 @@ func _ready() -> void:
 	Engine.time_scale = 1
 
 
-## A card from the hand was played: its buff, the hand to the discard pile,
-## its effect; a second later the enemy's turn.
+## A card from the hand was played: the model does it all at once, and the card
+## flies to its target, where cardLanded() shows it. A second after the click,
+## the enemy's turn.
 func cardAction(card: Card) -> void:
 	var played: Dictionary = battle.play_card(card.data)
+	player.endTurn(card, cardLanded.bind(played))
+	if played["enemy_dies"]:
+		Global.enemyDead.emit()
+	await get_tree().create_timer(1).timeout
+	enemies.playTurn()
+
+
+## The card reached its target: its buff, then its effect (`played`, from
+## BattleModel.play_card).
+func cardLanded(played: Dictionary) -> void:
 	player.showCardBuff(played)
-	player.endTurn(card)
-	match card.data.kind:
+	match played["kind"]:
 		CardData.Kind.ATTACK, CardData.Kind.MAGIC:
 			enemies.showHit(played)
+			var damage: int = played["enemy_damage"]
+			if damage >= battle.enemy.max_hp * BIG_HIT_SHARE:
+				camera.shakeBy(BIG_HIT_SHAKE)
+				hitStop()
 		CardData.Kind.BLOCK:
 			player.showBlock()
+			player.popBlock(played)
 		CardData.Kind.HEAL:
 			enemies.showHeal(played)
 			player.showHeal(played)
-	await get_tree().create_timer(1).timeout
-	enemies.playTurn()
+
+
+## The game holds still for an instant as a big hit lands. WimiHitStop then puts
+## the clock back as it found it; if the battle was paused meanwhile, it stays
+## stopped.
+func hitStop() -> void:
+	if Engine.time_scale == 0.0:
+		return
+	await WimiHitStop.pulse(HIT_STOP_SECONDS)
+	if player.pause_menu.visible:
+		Engine.time_scale = 0
 
 
 func enemyAction(_enemy: Enemy) -> void:
 	var hit: Dictionary = battle.enemy_turn()
 	if player.showHit(hit):
-		startTimerScreenShake()
+		var damage: int = hit["damage"]
+		camera.shakeFor(damage, battle.player.max_hp)
 	if !flGameOver && battle.enemy.hp > 0:
 		player.startTurn()
-
-
-func startTimerScreenShake() -> void:
-	backGroundShakes = 10
-	timer_screen_shake.start(0.1)
 
 
 func endFloor(flForge: bool = true) -> void:
@@ -106,6 +127,7 @@ func updateHUD() -> void:
 
 func gameOver() -> void:
 	game_over_menu.visible = true
+	camera.still()
 	game_scene.visible = false
 	# Which jingle is a sound choice, not a rule: Godot's global generator.
 	match randi_range(0, 1):
@@ -129,6 +151,8 @@ func _on_btn_restart_pressed() -> void:
 
 
 func openForge() -> void:
+	camera.still()
+	pops.clear()
 	game_scene.visible = false
 	game_over_menu.visible = false
 	forge.visible = true
@@ -166,15 +190,3 @@ func _on_btn_main_menu_pressed() -> void:
 
 func _on_background_song_finished() -> void:
 	background_song.play()
-
-
-func _on_timer_screen_shake_timeout() -> void:
-	if backGroundShakes <= 0:
-		background.position = backgroundPosition
-		timer_screen_shake.stop()
-		return
-	var pos: Vector2 = Vector2(10, 10)
-	if backGroundShakes % 2 == 0:
-		pos = Vector2(-10, -10)
-	background.position += pos
-	backGroundShakes -= 1

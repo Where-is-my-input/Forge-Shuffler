@@ -85,7 +85,7 @@ func _deal_after_reshuffle(battle: BattleScene) -> void:
 		battle.player.cards.finishMotion()
 
 
-## Saves --frames frames, --every seconds of game time apart, in one picture,
+## Saves --frames frames, --every seconds of game time apart from --from on, in one picture,
 ## left to right, then down.
 func _save_sheet(seed_value: int) -> int:
 	if WimiShot.is_headless():
@@ -93,11 +93,12 @@ func _save_sheet(seed_value: int) -> int:
 		return 1
 	var count: int = maxi(_option("frames", "6").to_int(), 1)
 	var every: float = _option("every", "0.08").to_float()
+	var from: float = _option("from", "0").to_float()
 	var sheet: Image = null
 	var cell: Vector2i = Vector2i.ZERO
 	var clock: float = 0.0
 	for index: int in count:
-		while clock < every * index:
+		while clock < from + every * index:
 			await _tree.process_frame
 			clock += _tree.root.get_process_delta_time()
 		await RenderingServer.frame_post_draw

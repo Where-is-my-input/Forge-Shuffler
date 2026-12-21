@@ -50,6 +50,23 @@ the counters are already where the cards are going, and nothing waits for them.
   at once, and so do the forge, Game Over and Restart.
 - Each has a soft sound (dealt, played, shuffled), well under the hits.
 
+**A hit shows when it lands** (`BattleScene.cardLanded`): the model is ahead by the
+card's flight, and the HP bars, numbers, sounds and shields change as the card arrives.
+
+- What happened pops up, rises and is gone in a second (`HitPops`, `PopText`): on the
+  enemy the damage ("−14"), with a bigger "×2!" over it when its weakness made it more,
+  or the healing it stole ("+2"); beside your HP bar what you gained ("+4", "Block +2";
+  "+0" when you were at the max), the bleed tick in the bleeding line's pink, the damage
+  you took in red, and "Miss", "Blocked" or "Block broken". A covered hit of 10 or more
+  shows "Blocked" and the tenth you took; a halved one only its number. The bigger the
+  share of the max HP, the bigger the number. Several at once go one under the other.
+- The enemy turns white and is knocked back a few pixels. A card that takes 40% of its
+  max HP or more also holds the game still for 0.07 s of real time and shakes the view a
+  little (`BattleScene.BIG_HIT_SHARE`).
+- A hit that takes HP from you shakes the whole view, harder the bigger its share of your
+  max HP, for under half a second (`BattleCamera`). The bleed tick doesn't. Pausing, the
+  forge and Game Over stop it at once.
+
 ## Cards
 
 A deck of 15 cards. Each has a type, a power (the big number) and a level (the

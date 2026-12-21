@@ -29,6 +29,8 @@ const PLAYED_SCALE: float = 0.45
 var phase: Phase = Phase.WAITING
 ## The lifted card, or null.
 var previewed: Card = null
+## Shows what the card in the air does, once it lands (null: none is).
+var _arrival: Callable = Callable()
 
 @onready var cemetery: Cemetery = $"../Cemetery"
 @onready var player: Player = $".."
@@ -53,10 +55,11 @@ func cardLanded(card: Card) -> void:
 	phase = Phase.READY
 
 
-## `played` was played: it flies to `target`, the others slide to the discard
-## pile. All of them are in the discard pile already.
-func endTurn(played: Card, target: Vector2) -> void:
+## `played` was played: it flies to `target`, then `arrived` is called; the others
+## slide to the discard pile. All of them are in the discard pile already.
+func endTurn(played: Card, target: Vector2, arrived: Callable) -> void:
 	phase = Phase.WAITING
+	_arrival = arrived
 	clearPreview()
 	player.turn_banner.clear()
 	var pile: Vector2 = cemetery.middle()
@@ -66,16 +69,25 @@ func endTurn(played: Card, target: Vector2) -> void:
 		card.removeParent()
 		cemetery.addCard(card)
 		if card == played:
-			card.flyTo(target, PLAYED_SCALE, PLAY_SECONDS)
+			card.flyTo(target, PLAYED_SCALE, PLAY_SECONDS, playedLanded)
 		else:
 			card.slideTo(pile, delay, DISCARD_SECONDS, cemetery.bump)
 			delay += DISCARD_STEP
 
 
+## The played card reached its target, or was put there early (finishMotion).
+func playedLanded() -> void:
+	var arrived: Callable = _arrival
+	_arrival = Callable()
+	if !arrived.is_null():
+		arrived.call()
+
+
 ## Every card in the hand goes to the discard pile at once, unseen: the floor
-## or the game is over.
+## or the game is over. What a card still in the air did isn't shown any more.
 func killCards() -> void:
 	phase = Phase.WAITING
+	_arrival = Callable()
 	clearPreview()
 	player.turn_banner.clear()
 	player.reshuffle_flight.clear()
@@ -87,8 +99,8 @@ func killCards() -> void:
 
 
 ## Every card on its way is where it was going, at once: the hand is dealt,
-## the played cards are in the discard pile. Something opened over the battle,
-## or a test won't wait.
+## the played cards are in the discard pile and have done what they do. Something
+## opened over the battle, or a test won't wait.
 func finishMotion() -> void:
 	player.reshuffle_flight.clear()
 	for card: Card in get_children():
@@ -97,6 +109,7 @@ func finishMotion() -> void:
 	for card: Card in cemetery.getCards():
 		if card.motion != Card.Motion.NONE:
 			card.hideCard()
+	playedLanded()
 	refreshPreview()
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3 uid="uid://drq5pagqeyruy"]
+[gd_scene load_steps=28 format=3 uid="uid://drq5pagqeyruy"]
 
 [ext_resource type="Script" path="res://Scenes/enemy.gd" id="1_jn0b0"]
 [ext_resource type="Texture2D" uid="uid://j20hpo1p60sh" path="res://Art/chupa_cu.png" id="2_b1hmp"]
@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
+[ext_resource type="Shader" path="res://Scenes/hit_flash.gdshader" id="42_flash"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_gaxwv"]
 animations = [{
@@ -124,6 +125,11 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="ShaderMaterial" id="Material_flash"]
+resource_local_to_scene = true
+shader = ExtResource("42_flash")
+shader_parameter/flash = 0.0
+
 [sub_resource type="Animation" id="Animation_03g4t"]
 resource_name = "getHit"
 length = 0.333335
@@ -210,6 +216,7 @@ position = Vector2(4, -4)
 script = ExtResource("1_jn0b0")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+material = SubResource("Material_flash")
 position = Vector2(568, 204)
 scale = Vector2(0.156835, 0.205845)
 sprite_frames = SubResource("SpriteFrames_gaxwv")
@@ -312,32 +319,7 @@ position = Vector2(589, 194)
 scale = Vector2(0.438227, 0.438227)
 sprite_frames = SubResource("SpriteFrames_j23hd")
 
-[node name="lblDamageTaken" type="Label" parent="."]
-modulate = Color(0.624808, 0.0738113, 4.81308e-08, 1)
-offset_left = 908.0
-offset_top = 12.0
-offset_right = 982.0
-offset_bottom = 81.0
-scale = Vector2(0.649353, 0.649353)
-theme_override_font_sizes/font_size = 50
-text = "-15"
-
-[node name="timerDamageTaken" type="Timer" parent="lblDamageTaken"]
-
 [node name="timerFadeout" type="Timer" parent="."]
 
-[node name="lblHeal" type="Label" parent="."]
-modulate = Color(5.53504e-07, 0.506592, 0.114089, 1)
-offset_left = 660.0
-offset_top = 20.0
-offset_right = 747.0
-offset_bottom = 89.0
-theme_override_font_sizes/font_size = 50
-text = "+15"
-
-[node name="timerFlash" type="Timer" parent="."]
-
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
-[connection signal="timeout" from="lblDamageTaken/timerDamageTaken" to="." method="_on_timer_damage_taken_timeout"]
 [connection signal="timeout" from="timerFadeout" to="." method="_on_timer_fadeout_timeout"]
-[connection signal="timeout" from="timerFlash" to="." method="_on_timer_flash_timeout"]

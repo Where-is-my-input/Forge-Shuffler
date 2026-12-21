@@ -212,14 +212,15 @@ func land() -> void:
 
 
 ## Played: the card flies to `target`, in front of everything, and is gone.
-func flyTo(target: Vector2, end_scale: float, seconds: float) -> void:
+## Then calls `landed`.
+func flyTo(target: Vector2, end_scale: float, seconds: float, landed: Callable) -> void:
 	startLeaving()
 	z_index = defaultZ + LIFTED_Z
 	_flight.tween_property(self, "place", target, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_flight.parallel().tween_property(self, "rotation", 0.0, seconds)
 	_flight.parallel().tween_property(self, "scale", Vector2.ONE * end_scale, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_flight.parallel().tween_property(self, "modulate:a", 0.0, seconds * FADE_SHARE).set_delay(seconds * (1.0 - FADE_SHARE))
-	_flight.tween_callback(hideCard)
+	_flight.tween_callback(leaveTable.bind(landed))
 
 
 ## Not played: after `delay` the card slides onto the discard pile at `to`,
@@ -233,7 +234,7 @@ func slideTo(to: Vector2, delay: float, seconds: float, landed: Callable) -> voi
 	_flight.tween_callback(leaveTable.bind(landed))
 
 
-## It reached the discard pile.
+## It got where it was going: the discard pile, or what it was played on.
 func leaveTable(landed: Callable) -> void:
 	hideCard()
 	landed.call()
@@ -283,7 +284,7 @@ func updateBuff() -> void:
 	lbl_buff_level.visible = data.buff_active
 	if data.buff_active:
 		lbl_buff.text = tr(CardData.BUFF_NAMES[data.buff])
-		lbl_buff_level.text = str("Lvl", data.buff_level)
+		lbl_buff_level.text = tr("Lvl%d") % data.buff_level
 
 
 ## Shows the card in a pile being looked through, or in its place in the forge.

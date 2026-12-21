@@ -102,8 +102,8 @@ func _word_trait(enemy_trait: BattleRules.Trait) -> void:
 			trait_tooltip = tr("Your Heal cards heal you for %d%% of their power, and it heals itself by the other %d%% (each part rounded down).") % [100 - stolen, stolen]
 		BattleRules.Trait.MAGIC_WEAKNESS:
 			var multiplier: float = info["magic_multiplier"]
-			trait_text = tr("Weak to magic ×%s") % _number(multiplier)
-			trait_tooltip = tr("Your Magic cards deal it %s times their power (rounded down).") % _number(multiplier)
+			trait_text = tr("Weak to magic ×%s") % numberText(multiplier)
+			trait_tooltip = tr("Your Magic cards deal it %s times their power (rounded down).") % numberText(multiplier)
 		BattleRules.Trait.BLEED:
 			match reach:
 				Reach.ALL:
@@ -129,7 +129,7 @@ func _word_trait(enemy_trait: BattleRules.Trait) -> void:
 
 
 ## A multiplier as the screen writes it: 2.0 → "2", 1.5 → "1.5".
-static func _number(value: float) -> String:
+static func numberText(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):
 		return str(roundi(value))
 	return String.num(value)

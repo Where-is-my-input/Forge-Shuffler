@@ -193,20 +193,6 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
 text = "Block 0/3"
 
-[node name="lblDamageTaken" type="Label" parent="."]
-offset_left = 299.0
-offset_top = 22.0
-offset_right = 344.0
-offset_bottom = 91.0
-scale = Vector2(0.996759, 1.19538)
-theme_override_colors/font_color = Color(0.818297, 0, 0.136232, 1)
-theme_override_font_sizes/font_size = 50
-text = "-5"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="timerDamageTaken" type="Timer" parent="lblDamageTaken"]
-
 [node name="Bleeding" type="HBoxContainer" parent="."]
 visible = false
 offset_left = 8.0
@@ -236,14 +222,8 @@ text = "Bleeding: −1 HP for 3 turns"
 [node name="timerDrawHand" type="Timer" parent="."]
 one_shot = true
 
-[node name="lblHeal" type="Label" parent="."]
-self_modulate = Color(0.0493715, 0.595166, 0, 1)
-offset_left = 175.0
-offset_top = 30.0
-offset_right = 262.0
-offset_bottom = 99.0
-theme_override_font_sizes/font_size = 50
-text = "+15"
+[node name="PopsFrom" type="Marker2D" parent="."]
+position = Vector2(338, 78)
 
 [node name="Preview" type="PanelContainer" parent="."]
 visible = false
@@ -297,5 +277,4 @@ vertical_alignment = 1
 visible = false
 
 [connection signal="pressed" from="ViewCards/Button" to="." method="_on_button_pressed"]
-[connection signal="timeout" from="lblDamageTaken/timerDamageTaken" to="." method="_on_timer_timeout"]
 [connection signal="timeout" from="timerDrawHand" to="." method="_on_timer_draw_hand_timeout"]

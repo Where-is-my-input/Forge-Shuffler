@@ -32,12 +32,9 @@ var battle: BattleModel
 @onready var hp_label: Label = $HP/hpLabel
 @onready var lbl_ore: Label = $oreSprite/lblOre
 @onready var lbl_block: Label = $Block/lblBlock
-@onready var lbl_damage_taken: Label = $lblDamageTaken
-@onready var timer_damage_taken: Timer = $lblDamageTaken/timerDamageTaken
 @onready var shield: TextureRect = $Block/Shield
 @onready var bleeding_line: HBoxContainer = $Bleeding
 @onready var timer_draw_hand: Timer = $timerDrawHand
-@onready var lbl_heal: Label = $lblHeal
 @onready var lbl_bleed: Label = $Bleeding/lblBleed
 @onready var pause_menu: CanvasLayer = $PauseMenu
 @onready var hp_chunk: BarChunk = $HP/Chunk
@@ -46,6 +43,8 @@ var battle: BattleModel
 @onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
 @onready var turn_banner: TurnBanner = $TurnBanner
 @onready var reshuffle_flight: ReshuffleFlight = $ReshuffleFlight
+## Where what happens to you pops up: beside your HP bar.
+@onready var pops_from: Marker2D = $PopsFrom
 
 @onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
 @onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
@@ -57,20 +56,24 @@ var deckCemeteryView: int = 0
 
 func _ready() -> void:
 	battle = main.battle
-	lbl_heal.visible = false
 	pause_menu.visibility_changed.connect(cards.refreshPreview)
 	# Paused, the banner would sit under the menu's buttons.
 	pause_menu.visibility_changed.connect(turn_banner.clear)
+	pause_menu.visibility_changed.connect(stillView)
 	deck.generateDeck(battle.new_deck(DeckSize))
 	Global.setDeck(deck)
 	draw(BattleRules.HAND_SIZE, OPENING_DELAY)
 	view_cards.visible = false
-	lbl_damage_taken.visible = false
 	updateHUD()
 
 
 func _process(_delta: float) -> void:
 	PauseGame()
+
+
+## The pause menu opened or closed: the view behind it doesn't shake.
+func stillView() -> void:
+	main.camera.still()
 
 
 ## Where the `slot`-th card drawn this turn (0, 1, 2) sits in the hand.
@@ -183,12 +186,12 @@ func updateHUD() -> void:
 	lbl_bleed.text = tr_n("Bleeding: −%d HP for %d turn", "Bleeding: −%d HP for %d turns", turns) % [BattleRules.bleed_loss(state), turns]
 
 
-## `played` was played: it flies to its target and the hand goes to the discard
-## pile; a second later the bleed tick.
-func endTurn(played: Card) -> void:
+## `played` was played: it flies to its target, then `arrived` is called, and the
+## hand goes to the discard pile; a second later the bleed tick.
+func endTurn(played: Card, arrived: Callable) -> void:
 	battle.discard_hand()
 	Sfx.play(BattleSounds.CARD_PLAY)
-	cards.endTurn(played, playTarget(played))
+	cards.endTurn(played, playTarget(played), arrived)
 	await get_tree().create_timer(1).timeout
 	bleed()
 
@@ -196,15 +199,25 @@ func endTurn(played: Card) -> void:
 func bleed() -> void:
 	var tick: Dictionary = battle.bleed_tick()
 	if tick["bled"]:
+		var loss: int = tick["hp_loss"]
+		pop(tr("−%d") % loss, HitPops.BLEED_COLOR, sizeFor(loss))
 		updateHUD()
 	if tick["dead"]:
 		gameOver()
 
 
-## Shows and plays the enemy's hit (BattleRules.preview_hit's keys). Returns
-## whether it took HP, which shakes the screen.
+## Shows and plays the enemy's hit (BattleRules.preview_hit's keys): what your
+## block did, or the miss, and under it the HP you lost. Returns whether you
+## lost any, which shakes the view.
 func showHit(hit: Dictionary) -> bool:
 	var damage: int = hit["damage"]
+	if hit["miss"]:
+		pop(tr("Miss"), HitPops.MISS_COLOR)
+		Sfx.play(BattleSounds.MISS)
+	elif hit["block_broken"]:
+		pop(tr("Block broken"), HitPops.BLOCK_COLOR)
+	elif hit["blocked"]:
+		pop(tr("Blocked"), HitPops.BLOCK_COLOR)
 	if hit["blocked"]:
 		if !hit["breaks_block"]:
 			Sfx.play(BattleSounds.BLOCK)
@@ -213,20 +226,21 @@ func showHit(hit: Dictionary) -> bool:
 	if hit["block_broken"]:
 		Sfx.play(BattleSounds.BLOCK_BREAK)
 	if damage > 0:
+		pop(tr("−%d") % damage, HitPops.DAMAGE_COLOR, sizeFor(damage))
 		Sfx.play(BattleSounds.HURT)
-		lbl_damage_taken.visible = true
-		lbl_damage_taken.text = str("-", damage)
-		timer_damage_taken.start(3)
-	elif !hit["blocked"]:
-		lbl_damage_taken.visible = true
-		if hit["miss"]:
-			lbl_damage_taken.text = str("miss")
-			Sfx.play(BattleSounds.MISS)
-		timer_damage_taken.start(3)
 	updateHUD()
 	if hit["dead"]:
 		gameOver()
 	return damage > 0
+
+
+## Pops `words` beside your HP bar.
+func pop(words: String, color: Color, font_size: int = HitPops.WORD_SIZE) -> void:
+	main.pops.pop(words, pops_from.global_position, color, font_size, true)
+
+
+func sizeFor(amount: int) -> int:
+	return HitPops.sizeFor(amount, battle.player.max_hp)
 
 
 ## Shows a played card's buff (BattleRules.preview_card's keys), before the
@@ -249,13 +263,18 @@ func showBlock() -> void:
 	updateHUD()
 
 
-## A Heal card: the "+N" it gives (before the max HP cap).
+## A Block card gave this much ("+0": you were at the max).
+func popBlock(played: Dictionary) -> void:
+	var gained: int = played["block_gain"]
+	pop(tr("Block +%d") % gained, HitPops.BLOCK_COLOR)
+
+
+## A Heal card (BattleRules.preview_card's keys): the HP you gained ("+0": you
+## were at the max).
 func showHeal(played: Dictionary) -> void:
 	Sfx.play(BattleSounds.HEAL)
-	var heal: int = played["heal"]
-	if heal > 0:
-		lbl_heal.text = str("+", heal)
-		lbl_heal.visible = true
+	var gained: int = played["heal_gained"]
+	pop(tr("+%d") % gained, HitPops.HEAL_COLOR, sizeFor(gained))
 	updateHUD()
 
 
@@ -274,7 +293,6 @@ func startTurn() -> void:
 ## gathered its cards in BattleModel.end_floor).
 func endFloor() -> void:
 	cards.killCards()
-	timer_damage_taken.timeout.emit()
 	reshuffle()
 
 
@@ -324,11 +342,6 @@ func getDeckCards() -> Array[Card]:
 
 func hideCards() -> void:
 	deck.hideCards()
-
-
-func _on_timer_timeout() -> void:
-	lbl_heal.visible = false
-	lbl_damage_taken.visible = false
 
 
 func PauseGame() -> void:

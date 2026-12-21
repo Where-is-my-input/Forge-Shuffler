@@ -115,7 +115,9 @@ func test_a_buff_that_stops_the_bleeding_hides_the_line() -> void:
 	card.data.buff_level = 1
 	card.data.buff_active = true
 	battle.player.cards.cardAction(card)
-	check(not _control(battle, "Bleeding").is_visible_in_tree(), "gone as the card is played")
+	check(_control(battle, "Bleeding").is_visible_in_tree(), "still there while the card flies")
+	battle.player.cards.finishMotion()
+	check(not _control(battle, "Bleeding").is_visible_in_tree(), "gone as the card lands")
 
 
 func test_hp_never_reads_below_zero() -> void:

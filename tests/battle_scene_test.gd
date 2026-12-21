@@ -76,6 +76,14 @@ func _text(battle: Node, path: String) -> String:
 	return (battle.get_node(path) as Label).text
 
 
+## What pops on screen, the oldest first.
+func _pops(battle: BattleScene) -> Array[String]:
+	var texts: Array[String] = []
+	for pop: PopText in battle.pops.getPops():
+		texts.append(pop.text)
+	return texts
+
+
 func _shown(battle: Node, path: String) -> bool:
 	return (battle.get_node(path) as CanvasItem).is_visible_in_tree()
 
@@ -129,22 +137,27 @@ func test_each_card_kind_plays_as_the_model_says() -> void:
 		var preview: Dictionary = model.preview_card(card.data)
 		var enemy_hp_after: int = preview["enemy_hp_after"]
 		var enemy_damage: int = preview["enemy_damage"]
-		var heal: int = preview["heal"]
-		var heal_stolen: int = preview["heal_stolen"]
+		var heal_gained: int = preview["heal_gained"]
+		var enemy_heal_gained: int = preview["enemy_heal_gained"]
+		var block_gain: int = preview["block_gain"]
+		var replay_hp_before: int = replay.enemy.hp
 		var expected: Dictionary = replay.play_card(replay.hand[0])
 		check_eq(preview, expected, "%s: the scene's preview is what the replay does" % kind_name)
 
 		(battle.get_node("GameScene/Player/Cards") as HandCards).cardAction(card)
+		check_eq(_text(battle, enemy_path + "/HP/hpLabel"), "%d/%d" % [replay_hp_before, model.enemy.max_hp], "%s: the enemy's HP shows nothing yet" % kind_name)
+		check_eq(_pops(battle), [] as Array[String], "%s: nor does anything pop" % kind_name)
+		check(await wait_until(func() -> bool: return card.motion == Card.Motion.NONE), "%s: the card lands" % kind_name)
 		check_eq(_text(battle, enemy_path + "/HP/hpLabel"), "%d/%d" % [maxi(enemy_hp_after, 0), model.enemy.max_hp], "%s: the enemy's HP is the preview's" % kind_name)
 		match kind:
 			CardData.Kind.ATTACK, CardData.Kind.MAGIC:
-				check_eq(_text(battle, enemy_path + "/lblDamageTaken"), "-%d" % enemy_damage, "%s: the enemy shows the damage" % kind_name)
-				check(_shown(battle, enemy_path + "/lblDamageTaken"), "%s: its damage label shows" % kind_name)
+				check_has(_pops(battle), "−%d" % enemy_damage, "%s: the damage pops" % kind_name)
 			CardData.Kind.HEAL:
-				if heal > 0:
-					check_eq(_text(battle, "GameScene/Player/lblHeal"), "+%d" % heal, "heal: the player shows the heal")
-				if heal_stolen > 0:
-					check_eq(_text(battle, enemy_path + "/lblHeal"), "+%d" % heal_stolen, "heal: the enemy shows what it stole")
+				check_has(_pops(battle), "+%d" % heal_gained, "heal: what you gained pops")
+				if enemy_heal_gained > 0:
+					check_has(_pops(battle), "+%d" % enemy_heal_gained, "heal: and what the enemy stole")
+			CardData.Kind.BLOCK:
+				check_has(_pops(battle), "Block +%d" % block_gain, "block: the block gained pops")
 		_check_player_labels(battle, replay.player, kind_name + ", after the card")
 		replay.discard_hand()
 		_check_piles(battle, kind_name + " after the card")
@@ -152,13 +165,13 @@ func test_each_card_kind_plays_as_the_model_says() -> void:
 		# A second later: the bleed tick, then the enemy's hit.
 		replay.bleed_tick()
 		var hit: Dictionary = replay.enemy_turn()
-		await tree.create_timer(1.2).timeout
+		check(await wait_until(func() -> bool: return Global.rng.state == replay.rng.state), "%s: the enemy hits back" % kind_name)
 		_check_player_labels(battle, replay.player, kind_name + ", after the enemy's hit")
 		var damage: int = hit["damage"]
 		if damage > 0:
-			check_eq(_text(battle, "GameScene/Player/lblDamageTaken"), "-%d" % damage, "%s: the player shows the hit" % kind_name)
+			check_has(_pops(battle), "−%d" % damage, "%s: the hit pops" % kind_name)
 		elif _yes(hit, "miss"):
-			check_eq(_text(battle, "GameScene/Player/lblDamageTaken"), "miss", "%s: the player shows the miss" % kind_name)
+			check_has(_pops(battle), "Miss", "%s: the miss pops" % kind_name)
 		check_eq(Global.rng.state, replay.rng.state, "%s: the scene drew exactly the model's numbers" % kind_name)
 
 		# Two seconds after that: the next hand.
