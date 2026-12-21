@@ -86,7 +86,7 @@ static func _not_a_bool() -> Variant:
 ## the rest of the arguments (env assignments and the command).
 const DRIVER := """cd "$1" || exit 2
 shift
-unset WIMI_TEST_LOGS WIMI_TEST_TIMEOUT WIMI_IMPORT_TIMEOUT WIMI_GODOT_ARGS \\
+unset WIMI_TEST_LOGS WIMI_TEST_TIMEOUT WIMI_IMPORT_TIMEOUT WIMI_GODOT_ARGS WIMI_TEST_PARTS \\
 	WIMI_SKIP_IMPORT WIMI_SKIP_COMPILE WIMI_TEST_COPY WIMI_TEST_ISOLATE_USER
 exec env "$@"
 """

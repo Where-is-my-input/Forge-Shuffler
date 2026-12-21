@@ -13,6 +13,7 @@ bash addons/wimi_test/run_tests.sh --test=storage        # suites whose path con
 bash addons/wimi_test/run_tests.sh --test=storage::json  # …and methods containing "json"
 WIMI_SKIP_IMPORT=1 WIMI_SKIP_COMPILE=1 bash addons/wimi_test/run_tests.sh --test=x
 WIMI_TEST_COPY=1 bash addons/wimi_test/run_tests.sh      # on a scratch copy of the project
+WIMI_TEST_PARTS=3 bash addons/wimi_test/run_tests.sh     # the suites in 3 processes at once
 ```
 
 Suites that are `extends SceneTree` scripts, one Godot process each, run
@@ -32,6 +33,7 @@ Environment:
 | `WIMI_SKIP_IMPORT=1`, `WIMI_SKIP_COMPILE=1` | Skip the import or the compile check. |
 | `WIMI_TEST_COPY=1` | Run every step on a copy of the project in `build/test-copy`, made afresh each run without `.git`, `.godot`, `build/` and `android/`, and always imported. The folder the editor has open is never touched. |
 | `WIMI_TEST_ISOLATE_USER=0` | Use the real `user://` (see below). Default 1. |
+| `WIMI_TEST_PARTS` | Godot processes that run the suites at once. Default 1. See "A long run in parts" below. |
 
 Godot's own log goes to `<logs>/godot/` through `--log-file`, so test runs
 never push the game's real logs out of `user://logs`.
@@ -45,6 +47,39 @@ off) never reads the player's real ones, and nothing a test writes reaches
 them. If Godot made nothing there, the run fails: its `user://` went
 somewhere else. macOS isn't covered (`user://` follows `$HOME` there): set
 `WIMI_TEST_ISOLATE_USER=0`.
+
+**A long run in parts.** `WIMI_TEST_PARTS=3` runs the import and the compile
+check once, as always, then three Godot processes at once, each with a third
+of the suites (the sorted list dealt round-robin, so the split is the same on
+every run and suites next to each other land in different parts). Each part
+has its own log (`tests_1.log`, ... and Godot's own in `godot/`; there is no
+`tests.log`), its own `user://` in `build/test-user/part_<i>`, its own
+`WIMI_TEST_TIMEOUT` and the same checks as the single step, and any failing
+part fails the run. One total line in the usual format sums the parts (its
+seconds are the parts' added up; each part's line has its own time). A part
+that ended without its counts (killed, crashed) leaves the total out.
+
+```
+== tests (3 parts at once)
+pass  tests_1 (172s) - RESULT: all checks passed
+pass  tests_2 (181s) - RESULT: all checks passed
+pass  tests_3 (166s) - RESULT: all checks passed
+      1547 passed, 0 failed, 20011 checks (512.4 s)
+```
+
+Before turning it on, check the project's tests:
+
+- **no fixed port** (an ENet test listens on a port of its own for each run,
+  or retries on another);
+- **no file outside `user://`** that another suite also writes or reads
+  (`res://`, `build/`, a system temp path);
+- **nothing left in `user://` for a later suite**: each part starts empty, and
+  the suite before yours is a different one than in a single process;
+- **no tight real-time limits**: the processes share the CPU.
+
+`--part=<i>/<n>` is the runner's side of it, to run one part by hand (to
+reproduce a part's failure: `run_tests.sh --part=2/3`, after the same
+`--test`/`--dir` options). It can't be combined with `WIMI_TEST_PARTS`.
 
 **A project's own engine flags.** Some flags only the command line sets, and
 a game's tests may need them: `--fixed-fps 60` makes physics step exactly
@@ -78,7 +113,7 @@ Run the pieces directly:
 ```
 godot --headless --path . --import
 godot --headless --path . --script res://addons/wimi_test/compile_check.gd [-- --root=res://src --no-scenes --all-addons]
-godot --headless --path . --script res://addons/wimi_test/run_tests.gd [-- --test=x --dir=res://more_tests --timeout=120]
+godot --headless --path . --script res://addons/wimi_test/run_tests.gd [-- --test=x --dir=res://more_tests --timeout=120 --part=1/3]
 ```
 
 ## Write a suite

@@ -10,6 +10,10 @@ extends SceneTree
 ##                   isn't a suite's (a report or harness run on demand)
 ##   --dir=<res://…> look for suites here too (repeatable)
 ##   --only-dirs     look only in the --dir folders, not the defaults
+##   --part=<i>/<n>  run only part i (from 1) of n of the suites the options
+##                   above pick: the sorted list dealt round-robin, so every
+##                   suite is in exactly one part (run_tests.sh's
+##                   WIMI_TEST_PARTS runs the n parts at once)
 ##   --timeout=<s>   per-test limit in seconds (default 60); a suite that
 ##                   sets time_limit higher gets its own
 ##
@@ -39,6 +43,11 @@ var _filter_method := ""
 var _extra_dirs: Array[String] = []
 var _only_dirs := false
 var _timeout_s := 60.0
+## The --part asked for: part _part of _parts (0 of 0 without one).
+var _part := 0
+var _parts := 0
+## Set when --part's value is not one: the run fails with it.
+var _bad_part := ""
 ## SCRIPT ERRORs logged that a test declared with expect_script_error().
 var _expected_errors_seen := 0
 
@@ -60,17 +69,41 @@ func _parse_args() -> void:
 			_extra_dirs.append(arg.trim_prefix("--dir="))
 		elif arg == "--only-dirs":
 			_only_dirs = true
+		elif arg.begins_with("--part="):
+			_parse_part(arg.trim_prefix("--part="))
 		elif arg.begins_with("--timeout="):
 			_timeout_s = maxf(1.0, arg.trim_prefix("--timeout=").to_float())
 
 
+func _parse_part(value: String) -> void:
+	var numbers := value.split("/")
+	if numbers.size() == 2 and numbers[0].is_valid_int() and numbers[1].is_valid_int():
+		_part = numbers[0].to_int()
+		_parts = numbers[1].to_int()
+		if _part >= 1 and _part <= _parts:
+			return
+	_bad_part = "bad --part=%s: want <i>/<n> with 1 <= i <= n, such as --part=1/3" % value
+
+
 func _run() -> void:
+	if _bad_part != "":
+		print(_bad_part)
+		print("RESULT: " + _bad_part)
+		OS.remove_logger(_log)
+		quit(1)
+		return
 	var started := Time.get_ticks_msec()
 	var passed := 0
 	var failed: PackedStringArray = []
 	var total_checks := 0
 	var suites := _find_suites()
-	if suites.is_empty():
+	if _parts > 0:
+		var all_count := suites.size()
+		suites = _part_of(suites)
+		print("part %d/%d: %d of %d suite(s)" % [_part, _parts, suites.size(), all_count])
+		if suites.is_empty():
+			print("no suites in part %d/%d" % [_part, _parts])
+	elif suites.is_empty():
 		print("no test suites found")
 	for path in suites:
 		var script := load(path) as GDScript
@@ -263,6 +296,14 @@ func _find_suites() -> Array[String]:
 	out.sort()
 	if _filter_file != "":
 		out = out.filter(func(p: String) -> bool: return p.contains(_filter_file))
+	return out
+
+
+## The suites of part _part of _parts: `suites` (sorted) dealt round-robin.
+func _part_of(suites: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for index in range(_part - 1, suites.size(), _parts):
+		out.append(suites[index])
 	return out
 
 

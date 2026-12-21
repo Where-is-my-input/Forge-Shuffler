@@ -14,7 +14,7 @@
 #   GODOT              the Godot 4.8 executable (default: the Steam build if
 #                      present, else `godot` on PATH)
 #   WIMI_TEST_LOGS     log folder (default build/test-logs)
-#   WIMI_TEST_TIMEOUT  seconds per step before it is killed (default 900)
+#   WIMI_TEST_TIMEOUT  seconds per step (and per part) before it is killed (default 900)
 #   WIMI_IMPORT_TIMEOUT seconds for the import (default: WIMI_TEST_TIMEOUT)
 #   WIMI_GODOT_ARGS    extra engine flags for every step (default --xr-mode off)
 #                      (the project's own flags, below, come after them)
@@ -25,6 +25,13 @@
 #                      dot-folder (.git, .godot, .claude, ...), build/ and android/), never on the folder the
 #                      editor may have open. The copy is always imported.
 #   WIMI_TEST_ISOLATE_USER=0  use the real user:// (see below; default 1)
+#   WIMI_TEST_PARTS=<n> run the suites in n Godot processes at once (default 1).
+#                      The import and the compile check run once; then part i
+#                      runs --part=i/n of the suites with its own log
+#                      (tests_<i>.log), its own user:// (build/test-user/part_<i>)
+#                      and its own timeout, and one total line sums the parts.
+#                      Tests run this way must not share fixed ports, or files
+#                      outside user://.
 #
 # A project whose tests need engine flags that only the command line sets
 # (--fixed-fps 60, so physics steps once per frame and runs as fast as it can)
@@ -73,6 +80,25 @@ fi
 LOGS="${WIMI_TEST_LOGS:-build/test-logs}"
 TIMEOUT="${WIMI_TEST_TIMEOUT:-900}"
 IMPORT_TIMEOUT="${WIMI_IMPORT_TIMEOUT:-$TIMEOUT}"
+PARTS="${WIMI_TEST_PARTS:-1}"
+# This run's setting: a test that runs this script again doesn't inherit it.
+export -n WIMI_TEST_PARTS
+case "$PARTS" in
+	*[!0-9]* | 0*)
+		echo "run_tests.sh: WIMI_TEST_PARTS wants a number from 1 up, not \"$PARTS\"" >&2
+		exit 2
+		;;
+esac
+if [ "$PARTS" -gt 1 ]; then
+	for arg in "$@"; do
+		case "$arg" in
+			--part=*)
+				echo "run_tests.sh: $arg and WIMI_TEST_PARTS=$PARTS both split the suites: use one" >&2
+				exit 2
+				;;
+		esac
+	done
+fi
 # shellcheck disable=SC2206
 EXTRA=(${WIMI_GODOT_ARGS:---xr-mode off})
 
@@ -113,17 +139,27 @@ winpath() {
 WIMI_TEST_BASH=$(cygpath -w "$BASH" 2> /dev/null || echo "$BASH")
 export WIMI_TEST_BASH
 
+# use_user_dir <folder>: points user:// (and the caches) into <folder>.
+use_user_dir() {
+	mkdir -p "$1/appdata" "$1/localappdata" "$1/xdg-data" "$1/xdg-config" "$1/xdg-cache"
+	APPDATA=$(winpath "$1/appdata")
+	LOCALAPPDATA=$(winpath "$1/localappdata")
+	XDG_DATA_HOME="$1/xdg-data"
+	XDG_CONFIG_HOME="$1/xdg-config"
+	XDG_CACHE_HOME="$1/xdg-cache"
+	export APPDATA LOCALAPPDATA XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME
+}
+
+# user_dir_unused <folder>: whether Godot made nothing in that user://.
+user_dir_unused() {
+	[ -z "$(find "$1/appdata" "$1/xdg-data" -mindepth 1 -print -quit 2> /dev/null)" ]
+}
+
+USER_HOME=""
 if [ "${WIMI_TEST_ISOLATE_USER:-1}" != "0" ]; then
 	USER_HOME="$ROOT/build/test-user"
 	rm -rf "$USER_HOME"
-	mkdir -p "$USER_HOME/appdata" "$USER_HOME/localappdata" \
-		"$USER_HOME/xdg-data" "$USER_HOME/xdg-config" "$USER_HOME/xdg-cache"
-	APPDATA=$(winpath "$USER_HOME/appdata")
-	LOCALAPPDATA=$(winpath "$USER_HOME/localappdata")
-	XDG_DATA_HOME="$USER_HOME/xdg-data"
-	XDG_CONFIG_HOME="$USER_HOME/xdg-config"
-	XDG_CACHE_HOME="$USER_HOME/xdg-cache"
-	export APPDATA LOCALAPPDATA XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME
+	use_user_dir "$USER_HOME"
 	echo "== user:// in build/test-user"
 fi
 
@@ -160,16 +196,28 @@ killed() {
 	[ "$1" -eq 124 ] || [ "$1" -eq 137 ]
 }
 
-# step <name> <args...>: runs Godot with its output in $LOGS/<name>.log.
-step() {
+# engine <name> <args...>: runs Godot with its output in $LOGS/<name>.log.
+engine() {
 	local name="$1"
 	shift
-	local log="$LOGS/$name.log"
+	timeout -k 10 "$TIMEOUT" "$GODOT" --log-file "$LOG_DIR_ABS/$name.log" "${EXTRA[@]}" "$@" > "$LOGS/$name.log" 2>&1
+}
+
+# step <name> <args...>: runs Godot and judges how it went.
+step() {
+	local name="$1"
 	local start
 	start=$(date +%s)
-	timeout -k 10 "$TIMEOUT" "$GODOT" --log-file "$LOG_DIR_ABS/$name.log" "${EXTRA[@]}" "$@" > "$log" 2>&1
+	engine "$@"
 	local code=$?
-	local took=$(( $(date +%s) - start ))
+	judge "$name" "$code" $(($(date +%s) - start))
+}
+
+# judge <name> <exit code> <seconds>: says whether the step whose output is in
+# $LOGS/<name>.log passed.
+judge() {
+	local name="$1" code="$2" took="$3"
+	local log="$LOGS/$name.log"
 	local script_error="" errors expected
 	# The runner prints "expected script errors: N" for the SCRIPT ERRORs tests
 	# declared with expect_script_error(); any beyond those fail the step.
@@ -217,14 +265,70 @@ if [ "${WIMI_SKIP_COMPILE:-0}" != "1" ]; then
 	step _compile_check --headless --path . --script res://addons/wimi_test/compile_check.gd
 fi
 
-echo "== tests"
-step tests --headless --path . --script res://addons/wimi_test/run_tests.gd -- "$@"
-grep -m1 -E "^[0-9]+ passed, [0-9]+ failed" "$LOGS/tests.log" | tr -d '\r' | sed 's/^/      /'
+# run_parts <runner options...>: the suites in $PARTS processes at once, each a
+# part of the list, then each part judged and one total.
+run_parts() {
+	local i pid code took line counts="" missing=""
+	local pids=()
+	echo "== tests ($PARTS parts at once)"
+	# An earlier run's log of the one-process run would be read as this one's.
+	rm -f "$LOGS/tests.log"
+	for ((i = 1; i <= PARTS; i++)); do
+		rm -f "$LOGS/tests_$i.log" "$LOGS/tests_$i.exit"
+		(
+			[ -n "${USER_HOME:-}" ] && use_user_dir "$USER_HOME/part_$i"
+			start=$(date +%s)
+			engine "tests_$i" --headless --path . --script res://addons/wimi_test/run_tests.gd -- "$@" "--part=$i/$PARTS" &
+			child=$!
+			trap 'kill "$child" 2> /dev/null' TERM
+			wait "$child"
+			code=$?
+			echo "$code $(($(date +%s) - start))" > "$LOGS/tests_$i.exit"
+		) &
+		pids+=($!)
+	done
+	# An interrupted run stops what it started.
+	trap 'kill "${pids[@]}" 2> /dev/null; exit 130' INT TERM
+	for pid in "${pids[@]}"; do
+		wait "$pid"
+	done
+	trap - INT TERM
+	for ((i = 1; i <= PARTS; i++)); do
+		code=1
+		took=0
+		[ -f "$LOGS/tests_$i.exit" ] && read -r code took < "$LOGS/tests_$i.exit"
+		judge "tests_$i" "$code" "$took"
+		line=$(tr -d '\r' < "$LOGS/tests_$i.log" | grep -E "^[0-9]+ passed, [0-9]+ failed" | tail -1)
+		if [ -n "$line" ]; then
+			counts="$counts$line"$'\n'
+		else
+			missing="$missing tests_$i"
+		fi
+		if [ -n "${USER_HOME:-}" ] && user_dir_unused "$USER_HOME/part_$i"; then
+			echo "FAIL  user:// - Godot made nothing in build/test-user/part_$i, so it used another user:// (the real one?)"
+			failed="$failed user://part_$i"
+		fi
+	done
+	# A total without every part's counts would read as the whole run's.
+	if [ -n "$missing" ]; then
+		echo "      no total: no counts from$missing"
+	else
+		printf '%s' "$counts" | awk '{ p += $1; f += $3; c += $5; s += substr($7, 2) }
+			END { printf "      %d passed, %d failed, %d checks (%.1f s)\n", p, f, c, s }'
+	fi
+}
 
-if [ -n "${USER_HOME:-}" ] \
-	&& [ -z "$(find "$USER_HOME/appdata" "$USER_HOME/xdg-data" -mindepth 1 -print -quit 2> /dev/null)" ]; then
-	echo "FAIL  user:// - Godot made nothing in build/test-user, so it used another user:// (the real one?)"
-	failed="$failed user://"
+if [ "$PARTS" -gt 1 ]; then
+	run_parts "$@"
+else
+	echo "== tests"
+	step tests --headless --path . --script res://addons/wimi_test/run_tests.gd -- "$@"
+	grep -m1 -E "^[0-9]+ passed, [0-9]+ failed" "$LOGS/tests.log" | tr -d '\r' | sed 's/^/      /'
+
+	if [ -n "${USER_HOME:-}" ] && user_dir_unused "$USER_HOME"; then
+		echo "FAIL  user:// - Godot made nothing in build/test-user, so it used another user:// (the real one?)"
+		failed="$failed user://"
+	fi
 fi
 
 echo
