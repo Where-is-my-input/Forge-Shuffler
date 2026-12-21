@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N10 (M) - cards that deal, lift, fly and shuffle (being built: Claude)
 - N11 (M) - hits that land: numbers, flashes, hit stop, shake (after N10)
 - N12 (M) - the enemy's attack you can see coming and feel (after N11)
 - N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11)
@@ -145,17 +144,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n9-whose-turn-it-is-and-a-how-to-play-page)).
 
 #### C. Bigger improvements
-- <a id="n10"></a>N10. **Cards that deal, lift, fly and shuffle (M).** Added 9 December 2026,
-  from "with more satisfying effects".
-  - Cards are dealt from the deck pile into a fanned hand one after another, with a soft card
-    sound, instead of appearing at once.
-  - Pointing at a card lifts it and brings it forward (the hover from N6, animated).
-  - The played card flies to its target (the enemy, or you for heal and block); the others
-    slide to the discard pile. A reshuffle sends the discard pile back to the deck.
-  - Clicking is ignored while cards are moving, so one turn can never play two cards.
-  - **Done when:** a test plays turns through a reshuffle and checks the pile counts and that
-    a second click mid-flight plays nothing; a windowed capture of a deal and a play looks
-    right.
+- N10. Cards that deal, lift, fly and shuffle. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n10-cards-that-deal-lift-fly-and-shuffle)).
 - <a id="n11"></a>N11. **Hits that land: numbers, flashes, hit stop, shake (M).** Added 9
   December 2026, from "with more satisfying effects".
   - Damage and heal numbers pop at the target, rise and fade, sized by the amount; a magic
@@ -239,6 +229,9 @@ Bugs and gaps found while building something else, not fixed on the way.
   bleed to one more tick.
 - Found while building N6: a run sometimes ends with "2 ObjectDB instances were leaked at exit"
   (it comes and goes, also without a card lifted). Not traced.
+- Found while building N10: if a pile is open when the forge or Game Over arrives, its viewer is still
+  open, and empty, on the next floor or after Restart, until you press "close"
+  (`Player.viewingCards` is never reset). Goes with N16, which reworks the piles.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

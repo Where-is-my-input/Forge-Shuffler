@@ -518,6 +518,53 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
 
 ## C. Bigger improvements
 
+### N10. Cards that deal, lift, fly and shuffle
+
+- <a id="n10"></a>N10. **Cards that deal, lift, fly and shuffle (M).** Added 9 December 2026,
+  from "with more satisfying effects".
+  - Cards are dealt from the deck pile into a fanned hand one after another, with a soft card
+    sound, instead of appearing at once.
+  - Pointing at a card lifts it and brings it forward (the hover from N6, animated).
+  - The played card flies to its target (the enemy, or you for heal and block); the others
+    slide to the discard pile. A reshuffle sends the discard pile back to the deck.
+  - Clicking is ignored while cards are moving, so one turn can never play two cards.
+  - **Done when:** a test plays turns through a reshuffle and checks the pile counts and that
+    a second click mid-flight plays nothing; a windowed capture of a deal and a play looks
+    right.
+  - ✅ **Built (21 December 2026).** Cards leave the deck pile one after another into a small fan
+    (the outer two lean 5°), half a second for the three; one that has landed can already be pointed
+    at. A pointed-at card rises along its own upright. The played card flies to the enemy, to your HP
+    bar (Heal) or to your shield (Block) in 0.24 s, while the other two slide to the discard pile,
+    which bumps as each lands. A reshuffle sends five card backs from the discard pile to the deck.
+    Soft sounds go with the deal, the play and the shuffle. Clicks do nothing until the whole hand
+    has landed, and one turn can never play two cards.
+    - The cards and the pile counts move at once, as the model says; only the pictures take time, so
+      nothing waits for them. `HandCards.canPlay()` is the one gate for playing a card,
+      `Card.still()` the one place that ends any motion cleanly, and `HandCards.finishMotion()` puts
+      every card where it was going (N11, N16).
+    - The jam's rhythm stays (bleed and enemy at 1 s, the hand 2 s later). After a reshuffle, one
+      turn in five, the hand comes 0.28 s later so the backs reach the deck first; a battle's first
+      deal waits 0.15 s.
+    - Fixed on the way: a discard pile open when a reshuffle came left its cards on the table.
+    - **The numbers:** 12 suites, 57 s with the import (the new suite plays 32 s of turns). The
+      sounds play at −26 to −27 dB, at least 6 dB under every hit.
+    - **Tests:** `tests/card_motion_test.gd` (14 tests, about 8,400 checks) plays seven turns through
+      a reshuffle and compares the piles and counters with the model on every frame; a click during
+      the deal and a second click mid-flight play nothing; pause, the forge, game over, Restart, the
+      main menu and opening a pile, each in the middle of a deal, a play, a reshuffle and a lift,
+      leave every card clean; the hover works on the leaning cards. `tests/battle_sounds_test.gd`
+      covers the new sounds.
+    - **Screenshots** (windowed, as contact sheets): a deal, an attack, a heal, a reshuffle and a
+      lifted outer card. `tools/shot.gd` can now save such a sheet (`--frames`, `--every`).
+    - **Not checked:** how the sounds sound (only their levels), a run played by hand, and the web
+      build.
+    - **Try by hand:** click fast during a deal and just after playing; press Esc mid-deal; open the
+      discard pile right after a play; play five turns to see the shuffle.
+    - **Modules:** `wimi_audio` (the three sounds are WimiSynth recipes in
+      `scripts/audio/battle_sounds.gd`) and `wimi_test`.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** the sounds, and dealing face up ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now

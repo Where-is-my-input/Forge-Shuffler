@@ -58,6 +58,10 @@ taken in. So save, then say so.
   - "Your turn" sits over the middle of the enemy for about a second. Fine there?
 
 **Tier C**
+- [N10](docs/roadmap-built.md#n10-cards-that-deal-lift-fly-and-shuffle) (moving cards):
+  - The deal, play and shuffle sounds were set without hearing them, soft and under the music. Too
+    quiet, too loud, or wrong for a card?
+  - Cards are dealt face up from the deck. Would you rather see them turn over on the way?
 
 **Tier D**
 
