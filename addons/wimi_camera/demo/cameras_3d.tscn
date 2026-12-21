@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/wimi_camera/demo/cameras_3d_demo.gd" id="1_demo"]
+
+[node name="Cameras3DDemo" type="Node3D"]
+script = ExtResource("1_demo")
