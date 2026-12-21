@@ -64,7 +64,6 @@ items wait for that one to land first (they change the same code).
 **Tier A**
 
 **Tier B**
-- N7 (S) - HP, block and bleeding you can read at a glance (being built: Claude)
 - N8 (M) - a forge that shows its prices and what each card will become
 - N18 (S) - regenerate and buff ore earned as you climb
 - N9 (S) - whose turn it is, and a How to play page
@@ -139,15 +138,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n5-see-what-the-enemy-will-do)).
 - N6. See what a card will do before you play it. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n6-see-what-a-card-will-do-before-you-play-it)).
-- <a id="n7"></a>N7. **HP, block and bleeding you can read at a glance (S).** Added 9 December
-  2026, from "making it clearer to play".
-  - HP bars in colour (yours and the enemy's), with the numbers kept on them.
-  - Block reads as charges ("Block 1/3") with a one-line hint on hover: "Each hit uses one. A
-    hit no bigger than your block does almost nothing; a bigger one is halved."
-  - Bleeding shows how much it takes and for how long ("Bleeding: −1 HP for 3 turns") instead
-    of a bare "x3".
-  - **Done when:** a test sets block and bleeding and reads the labels; a windowed screenshot
-    shows the HUD.
+- N7. HP, block and bleeding you can read at a glance. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n7-hp-block-and-bleeding-you-can-read-at-a-glance)).
 - <a id="n8"></a>N8. **A forge that shows its prices and what each card will become (M).**
   Added 9 December 2026, from "making it clearer to play".
   - A title and one line on what the forge is for.
@@ -262,9 +254,7 @@ Bugs and gaps found while building something else, not fixed on the way.
   `Cemetery.gd`).
 - Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
   of the labels involved):
-  - The HP label shows a negative number after a killing hit or bleed.
-  - After the last bleed tick, the bleed mark and its "−N" stay up until the next HUD refresh;
-    the enemy's "+N" heal label stays until its next hit.
+  - The enemy's "+N" heal label stays until its next hit.
   - A −Bleed buff played while not bleeding counts the turns below 0.
   - A damage label from an earlier hit can show again when a block-breaking hit deals 0.
   - Pressing a forge button again within 0.09 s starts a second loop at double speed.

@@ -370,6 +370,40 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
       power (both as in the item's examples); a +MaxHP heal draws your bar on the new max while
       you point, so its fill shrinks a little. The words are in `CardPreview`.
 
+### N7. HP, block and bleeding you can read at a glance
+
+- <a id="n7"></a>N7. **HP, block and bleeding you can read at a glance (S).** Added 9 December
+  2026, from "making it clearer to play".
+  - HP bars in colour (yours and the enemy's), with the numbers kept on them.
+  - Block reads as charges ("Block 1/3") with a one-line hint on hover: "Each hit uses one. A
+    hit no bigger than your block does almost nothing; a bigger one is halved."
+  - Bleeding shows how much it takes and for how long ("Bleeding: −1 HP for 3 turns") instead
+    of a bare "x3".
+  - **Done when:** a test sets block and bleeding and reads the labels; a windowed screenshot
+    shows the HUD.
+  - ✅ **Built (21 December 2026).** Both HP bars are red on a dark track, with white outlined
+    numbers in the middle that stop at 0. Next to the shield it says "Block 1/3"; pointing at the
+    shield or the words shows the sentence above. While you bleed, "Bleeding: −1 HP for 3 turns"
+    ("for 1 turn") sits next to the drop and counts down with each tick; it goes with the last
+    tick, or as soon as a −Bleed card stops it.
+    - Two Loose ends went with the old labels: HP reading below 0 after a killing hit or bleed,
+      and the bleed mark staying up after the last tick.
+    - The shield's art is solid black and vanished on the wall once the numbers left it: a small
+      shader in `Scenes/player.tscn` tints it steel blue (the art file is unchanged). The bars'
+      looks are `Scenes/hp_fill.tres` and `Scenes/hp_track.tres`.
+    - **The numbers:** 64 tests in 9 suites, 19 s.
+    - **Tests:** `tests/player_hud_test.gd` (5 tests, 38 checks) sets block and bleeding in the
+      real battle and reads the words, counts a bleed down to its end, checks that HP never reads
+      below 0 for you or the enemy, and that the hint is on the shield and the words.
+    - **Screenshots** (windowed): 7/10 HP, block 1/3, bleeding 3 turns, a half-dead enemy and a
+      card lifted (the chunk to come reads on the red); 0/10 HP with the block hint open.
+    - **Try by hand:** let a Samara make you bleed and watch the line count down; point at the
+      shield; die and check the bar reads 0.
+    - **Modules:** `wimi_test` brought to 1.8.0; the hint uses N5's `Scenes/hover_hint.gd`.
+    - **Built by** an Opus 5.6 agent at medium effort, checked by Claude.
+    - **For you to decide:** the shield in steel blue; the open hint covers the bleeding and floor
+      lines under it.
+
 ## C. Bigger improvements
 
 ## D. New features (last)

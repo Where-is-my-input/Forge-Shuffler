@@ -34,6 +34,9 @@ taken in. So save, then say so.
     +2" starts with the card's power. Keep both, or make them alike?
   - A heal with the +MaxHP buff draws your HP bar on the new max while you point at it, so its
     fill shrinks a little. Fine?
+- [N7](docs/roadmap-built.md#n7-hp-block-and-bleeding-you-can-read-at-a-glance) (HP, block and
+  bleeding). The shield's art is black and vanished on the wall, so it is tinted steel blue on
+  screen (your art file is unchanged). Keep the blue, or another colour?
 
 **Tier C**
 
