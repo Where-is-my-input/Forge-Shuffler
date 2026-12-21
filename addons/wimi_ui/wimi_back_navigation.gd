@@ -15,7 +15,8 @@ extends Node
 ##   3. a visible, enabled BaseButton named one of `back_button_names`: its
 ##      pressed signal is emitted, so the screen's own handler runs;
 ##   4. on the main menu (`main_menu_path`, or a screen in `main_menu_group`):
-##      quit_requested, and with `auto_quit` the game quits;
+##      quit_requested, and with `auto_quit` the game quits (`cancel_quits` off:
+##      from Android's Back only);
 ##   5. otherwise nothing: a screen with a forced flow has no way back.
 ## So a new screen gets Back for free by naming its exit button "BackButton".
 ##
@@ -46,26 +47,42 @@ const DISMISSABLE_GROUP := &"wimi_back_dismissable"
 @export var main_menu_group: StringName = &"wimi_main_menu"
 ## Quit the game after quit_requested.
 @export var auto_quit: bool = true
+## Esc and a pad's B quit on the main menu too. Off: there they do nothing, and
+## only Android's Back quits (one stray press would close the game).
+@export var cancel_quits: bool = true
 ## The action that means Back (Esc). Empty: none.
 @export var cancel_action: StringName = &"ui_cancel"
 ## A joypad button that means Back on any pad, whether or not it is mapped to
 ## `cancel_action`. JOY_BUTTON_INVALID: none.
 @export var joypad_button: JoyButton = JOY_BUTTON_B
+## Esc goes back even while a text field is being typed in. Off: the field takes
+## the first Esc to end the typing, as Godot does, and the second goes back.
+@export var over_fields: bool = false
 ## The screen searched. Null: the current scene.
 @export var screen: Node = null
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		handle_back()
+		# Later this frame: the tree is telling every node now, and no node can be
+		# taken out meanwhile (a Back button that changes the scene does).
+		handle_back.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if over_fields and _typing() and is_back_event(event):
+		_go_back()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_back_event(event):
-		return
+	if is_back_event(event):
+		_go_back()
+
+
+func _go_back() -> void:
 	# Read first: the screen's own handler may take this node out of the tree.
 	var viewport := get_viewport()
-	if handle_back() != &"":
+	if handle_back(cancel_quits) != &"":
 		viewport.set_input_as_handled()
 
 
@@ -80,8 +97,9 @@ func is_back_event(event: InputEvent) -> bool:
 
 
 ## Does what Back means now (see the class doc). Returns what it did:
-## &"dismissed", &"popup", &"button", &"quit", or &"" for nothing.
-func handle_back() -> StringName:
+## &"dismissed", &"popup", &"button", &"quit", or &"" for nothing. With
+## `may_quit` off, Back on the main menu does nothing.
+func handle_back(may_quit: bool = true) -> StringName:
 	var scene := current_screen()
 	if scene == null:
 		return &""
@@ -105,13 +123,19 @@ func handle_back() -> StringName:
 			button.pressed.emit()
 			back_handled.emit(&"button", button)
 			return &"button"
-	if is_main_menu(scene):
+	if may_quit and is_main_menu(scene):
 		back_handled.emit(&"quit", scene)
 		quit_requested.emit()
 		if auto_quit:
 			get_tree().quit()
 		return &"quit"
 	return &""
+
+
+## Whether the focus is on a text field being typed in.
+func _typing() -> bool:
+	var owner := get_viewport().gui_get_focus_owner()
+	return (owner is LineEdit and (owner as LineEdit).is_editing()) or owner is TextEdit
 
 
 ## The screen Back acts on: `screen`, else the current scene.

@@ -49,6 +49,11 @@ extends Node
 ## the static restore(opener, fallback). is_overlay_open() says an overlay is
 ## up: a game that refocuses a page whose focus went missing waits for it.
 ##
+## A game also played by touch or mouse can keep the focus frame off until the
+## player navigates: with `shows_focus` set, a page opens with its first
+## control focused but not drawn so, and the first direction or Accept only
+## shows where the focus is (nothing unseen is pressed).
+##
 ## The static helpers (collect, wire_controls, neighbor, horizontal_step) work
 ## without a node.
 
@@ -91,6 +96,13 @@ signal tab_switched(index: int)
 ## When the application gets its window back and nothing has the focus, put it
 ## back on the control that had it last (anywhere, not only under `root`).
 @export var restore_lost_focus: bool = true
+
+## Whether the focus this node gives is drawn: a `func() -> bool`, true while the
+## player navigates (the pad is the device in use, say). While it returns false,
+## the focus is given hidden (Control.grab_focus(true)), and a press of a
+## direction or Accept on a control whose focus is hidden only shows it. Not
+## set: always drawn, every press acts.
+var shows_focus: Callable = Callable()
 
 ## The controls of the page as of the last wire(), in tree order.
 var controls: Array[Control] = []
@@ -157,11 +169,11 @@ func wire_later() -> void:
 func focus_first() -> bool:
 	for candidate: Variant in [preferred, _last_focused]:
 		if is_instance_valid(candidate) and controls.has(candidate):
-			(candidate as Control).grab_focus()
+			_give_focus(candidate as Control)
 			return true
 	if controls.is_empty():
 		return false
-	controls[0].grab_focus()
+	_give_focus(controls[0])
 	return true
 
 
@@ -233,7 +245,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## Does what this node does with `event` on its own (the shoulders, an
-## ItemList's ends, a page with no focus; see the class doc) and returns
+## ItemList's ends, a page with no focus or a hidden one; see the class doc) and returns
 ## whether it took it. With `handles_input` off, the game calls this from its
 ## own input handling, so it decides what comes first.
 func handle_input(event: InputEvent) -> bool:
@@ -249,7 +261,9 @@ func handle_input(event: InputEvent) -> bool:
 		step_page(page)
 		return true
 	if owner == null:
-		return _is_navigation(event) and not controls.is_empty() and focus_first()
+		return _is_navigation(event) and not controls.is_empty() and focus_first() and _show_focus()
+	if shows_focus.is_valid() and not owner.has_focus(true) and _is_navigation(event):
+		return _show_focus()
 	return exit_item_lists and owner is ItemList and _leave_item_list(owner as ItemList, event)
 
 
@@ -350,7 +364,7 @@ static func horizontal_step(event: InputEvent) -> int:
 	elif event.is_action_pressed(&"ui_right", true):
 		direction = 1
 	if direction != 0 and event is InputEventJoypadMotion \
-			and not Input.is_action_just_pressed(&"ui_left" if direction < 0 else &"ui_right"):
+			and not Input.is_action_just_pressed_by_event(&"ui_left" if direction < 0 else &"ui_right", event):
 		return 0
 	return direction
 
@@ -399,6 +413,19 @@ static func _ensure_pad_action(action: StringName, button: JoyButton) -> InputEv
 
 # --- Internals ------------------------------------------------------------------------
 
+## Focuses `control`, drawn or not as `shows_focus` says.
+func _give_focus(control: Control) -> void:
+	control.grab_focus(shows_focus.is_valid() and not bool(shows_focus.call()))
+
+
+## Draws the focus where it is. Always true, for handle_input().
+func _show_focus() -> bool:
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner != null:
+		owner.grab_focus()
+	return true
+
+
 func _watch(control: Control) -> void:
 	if not control.visibility_changed.is_connected(wire_later):
 		control.visibility_changed.connect(wire_later)
@@ -430,6 +457,8 @@ func _restore_if_lost(remembered: Variant) -> void:
 	if owner != null and owner.is_visible_in_tree():
 		return
 	if restore(remembered, _last_anywhere):
+		if shows_focus.is_valid():
+			_give_focus(get_viewport().gui_get_focus_owner())
 		return
 	if grab_focus and root != null and is_instance_valid(root) and root.is_visible_in_tree():
 		focus_first()

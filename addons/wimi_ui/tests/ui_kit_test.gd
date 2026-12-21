@@ -92,6 +92,22 @@ func test_keypad_types_into_its_target() -> void:
 	check_eq((keypad.get_child(0) as Button).focus_mode, Control.FOCUS_NONE, "a touch-only pad never takes the focus")
 
 
+## A game that lets the pad onto the keys and keeps a tapped key from taking the focus.
+func test_keypad_focusable_changes_while_it_is_up() -> void:
+	var keypad := put(page(), WimiNumericKeypad.new(), Rect2(40, 100, 300, 300)) as WimiNumericKeypad
+	await frames(1)
+	var seven := keypad.key_button("7")
+	seven.grab_focus()
+	keypad.focusable = false
+	check(focused() == null, "the key lets go of the focus")
+	check_eq(seven.focus_mode, Control.FOCUS_NONE, "and takes it no more")
+	keypad.focusable = true
+	check(keypad.key_button("7") == seven, "the keys are the same buttons")
+	seven.grab_focus()
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	check(focused() == keypad.key_button("8"), "back on, the d-pad moves over them")
+
+
 func test_theme_builder() -> void:
 	var theme := WimiThemeBuilder.build()
 	check(theme.has_stylebox(&"focus", &"Button"), "buttons get a focus ring")

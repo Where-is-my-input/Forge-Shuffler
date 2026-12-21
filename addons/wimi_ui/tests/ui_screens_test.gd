@@ -132,6 +132,57 @@ func test_back_from_escape_and_pad() -> void:
 	check_eq(presses["count"], 3, "the action alone still works")
 
 
+func test_only_android_back_quits_when_cancel_quits_is_off() -> void:
+	var setup := await _back_scene()
+	var scene: Control = setup["scene"]
+	var nav: WimiBackNavigation = setup["nav"]
+	(setup["back"] as Button).visible = false
+	scene.add_to_group(nav.main_menu_group)
+	nav.cancel_quits = false
+	watch_signals(nav)
+	await key(KEY_ESCAPE)
+	await pad(JOY_BUTTON_B)
+	check_signal_count(nav, &"quit_requested", 0, "Esc and B leave the main menu alone")
+	nav.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await frames(1)
+	check_signal_count(nav, &"quit_requested", 1, "Android's Back quits")
+	nav.cancel_quits = true
+	await pad(JOY_BUTTON_B)
+	check_signal_count(nav, &"quit_requested", 2, "with it on, so does B")
+
+
+## The system tells every node of Back in one go, and a Back button often takes its
+## screen out of the tree.
+func test_android_back_can_take_the_screen_out() -> void:
+	var setup := await _back_scene()
+	var scene: Control = setup["scene"]
+	var root := tree.root
+	(setup["back"] as Button).pressed.connect(func() -> void: root.remove_child(scene))
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await frames(1)
+	check(not scene.is_inside_tree(), "the screen is gone")
+	root.add_child(scene)
+
+
+func test_back_over_a_field_being_typed_in() -> void:
+	var setup := await _back_scene()
+	var presses: Dictionary = setup["presses"]
+	var nav: WimiBackNavigation = setup["nav"]
+	var field := put(setup["scene"], LineEdit.new(), Rect2(10, 80, 200, 40)) as LineEdit
+	field.grab_focus()
+	await key(KEY_ESCAPE)
+	check_eq(presses["count"], 0, "Esc only ends the typing")
+	await key(KEY_ESCAPE)
+	check_eq(presses["count"], 1, "the next one goes back")
+	nav.over_fields = true
+	field.edit()
+	await key(KEY_ESCAPE)
+	check_eq(presses["count"], 2, "with over_fields the first one does, once")
+	field.edit()
+	await pad(JOY_BUTTON_B)
+	check_eq(presses["count"], 3, "and so does B, once")
+
+
 func test_back_with_nothing_to_do_goes_on_to_the_game() -> void:
 	# In the tree before the navigation, so it hears unhandled input after it
 	# (Godot hands _unhandled_input to the last node in the tree first), the

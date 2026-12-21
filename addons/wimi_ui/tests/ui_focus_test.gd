@@ -233,3 +233,57 @@ func test_game_can_own_the_input_order() -> void:
 	focus.handles_input = true
 	await pad(JOY_BUTTON_RIGHT_SHOULDER)
 	check_eq(focused_name(), "B10", "turned back on, it reads input again")
+
+
+## A game also played by touch: the focus is there but not drawn until the
+## player navigates.
+func test_focus_hidden_until_the_player_navigates() -> void:
+	var grid := await _grid(false)
+	var b: Dictionary = grid["buttons"]
+	var first := b["B00"] as Button
+	var presses := {"count": 0}
+	first.pressed.connect(func() -> void: presses["count"] = int(presses["count"]) + 1)
+	var navigates := {"now": false}
+	var focus := WimiFocus.new()
+	focus.shows_focus = func() -> bool: return navigates["now"]
+	(grid["root"] as Control).add_child(focus)
+	await frames(3)
+	check(first.has_focus() and not first.has_focus(true), "the page opens with its first control focused, not drawn so")
+	await pad(JOY_BUTTON_A)
+	check(first.has_focus(true), "the first Accept shows where the focus is")
+	check_eq(presses["count"], 0, "and presses nothing unseen")
+	await pad(JOY_BUTTON_A)
+	check_eq(presses["count"], 1, "the next one presses")
+	first.grab_focus(true)
+	await press(&"ui_down")
+	check(first.has_focus(true), "a direction shows the focus where it is, too")
+	await press(&"ui_down")
+	check_eq(focused_name(), "B10", "and the next one moves it")
+	first.release_focus()
+	tree.root.gui_release_focus()
+	await stick(JOY_AXIS_LEFT_Y, 1.0)
+	await stick(JOY_AXIS_LEFT_Y, 0.0)
+	check(focused() != null and focused().has_focus(true), "a direction with nothing focused shows the focus")
+	navigates["now"] = true
+	tree.root.gui_release_focus()
+	focus.wire()
+	check(focused() != null and focused().has_focus(true), "while the player navigates the focus is drawn at once")
+
+
+func test_a_stick_push_steps_once() -> void:
+	var row := put(page(), Button.new(), Rect2(100, 100, 200, 50)) as Button
+	var steps: Array[int] = []
+	row.gui_input.connect(func(event: InputEvent) -> void:
+		var step := WimiFocus.horizontal_step(event)
+		if step != 0:
+			steps.append(step))
+	row.grab_focus()
+	for value: float in [0.3, 0.6, 0.8, 1.0]:
+		var motion := InputEventJoypadMotion.new()
+		motion.device = PAD_DEVICE
+		motion.axis = JOY_AXIS_LEFT_X
+		motion.axis_value = value
+		send(motion)
+	await stick(JOY_AXIS_LEFT_X, 0.9)
+	await stick(JOY_AXIS_LEFT_X, 0.0)
+	check_eq(steps, [1], "one push is one step, however many events a frame brings")

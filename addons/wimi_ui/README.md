@@ -79,6 +79,9 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   fallback, without a LineEdit starting to edit) and `can_focus(control)`.
   `is_overlay_open()` lets a game that refocuses a page whose focus went
   missing wait while an overlay is up.
+  `shows_focus` (a `func() -> bool`, true while the player navigates) is for a
+  game also played by touch or mouse: while it is false a page opens with its
+  focus not drawn, and the first direction or Accept only shows where it is.
 - `WimiBackNavigation` (Node, autoload): Esc / pad B (`joypad_button`) /
   Android Back → 1. a visible node in group `wimi_back_dismissable` with
   `dismiss()`; 2. a visible popup / dialog in the screen (hidden, `canceled`);
@@ -90,6 +93,9 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   a menu (`screen` = the menu) beside the game's own Back key, which still
   gets Esc while that menu is shut; `joypad_button = JOY_BUTTON_INVALID`
   leaves Back to `ui_cancel` alone (a game whose B is an attack).
+  `cancel_quits = false`: on the main menu only Android's Back quits, not Esc or B.
+  `over_fields = true`: Esc goes back at once from a text field being typed in
+  (Godot's fields take the first Esc to end the typing).
 - `WimiSafeArea` (Node, autoload): insets every full-rect Control added under
   the root by the display cutout. Mobile only (`mobile_only`); fake it with
   `-- --fake-safe-area` in debug builds or `fake = true` (`fake_top`...).
@@ -126,7 +132,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `spoke_orbit` and `centre_dot` (shares of the ring's radius); `restart()`,
   `elapsed_seconds()`, `second_changed`, static `clock_text()`.
 - `WimiNumericKeypad` (GridContainer): `keys` (exported; default digits),
-  `backspace_key`, `focusable` (pad/keyboard use, off for touch-only),
+  `backspace_key`, `focusable` (pad/keyboard use, off for touch-only; it can change
+  while the keypad is up, the keys stay the same buttons),
   `target` LineEdit (types at its caret, keeps `max_length`, emits its
   `text_changed`); signals `key_pressed(text)`, `backspace_pressed`;
   `press(key)`, `key_button(key)`. `action_keys`: keys that do something instead

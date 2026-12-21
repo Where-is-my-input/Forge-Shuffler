@@ -34,8 +34,16 @@ signal action_pressed(key: String)
 ## pressing one emits `action_pressed(key)` and types nothing, whatever the
 ## `target`.
 @export var action_keys: PackedStringArray = PackedStringArray()
-## Keys take the focus (pad and keyboard use).
-@export var focusable: bool = true
+## Keys take the focus (pad and keyboard use). It can change while the keypad is
+## up, for a game that lets a pad onto the keys and keeps a tapped key from taking
+## the focus: the keys stay the same buttons, and one with the focus loses it when
+## this goes off.
+@export var focusable: bool = true:
+	set(value):
+		focusable = value
+		for child in get_children():
+			if child is Button:
+				(child as Button).focus_mode = _key_focus_mode()
 ## The least size of each key.
 @export var key_min_size: Vector2 = Vector2(56, 56)
 ## The keys' text size. 0: the theme's Button font_size.
@@ -64,7 +72,7 @@ func rebuild() -> void:
 		button.text = key
 		button.custom_minimum_size = key_min_size
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.focus_mode = Control.FOCUS_ALL if focusable else Control.FOCUS_NONE
+		button.focus_mode = _key_focus_mode()
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		if key_font_size > 0:
 			button.add_theme_font_size_override(&"font_size", key_font_size)
@@ -94,6 +102,10 @@ func press(key: String) -> void:
 	if field != null:
 		_type(field, key)
 	key_pressed.emit(key)
+
+
+func _key_focus_mode() -> Control.FocusMode:
+	return Control.FOCUS_ALL if focusable else Control.FOCUS_NONE
 
 
 static func _type(field: LineEdit, key: String) -> void:
