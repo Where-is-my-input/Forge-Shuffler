@@ -24,6 +24,12 @@ extends Node
 ## so the loop rises under the sting's decay rather than after a gap. A track
 ## change asked for during a sting waits for it.
 ##
+## Each track may carry its own gain (track_gains, dB per key), so a folder of
+## tracks mastered at different levels plays evenly, and play_random() picks
+## from a list without ever repeating the pick before it. duck() lowers (and
+## optionally muffles) the whole bus for a pause menu or a replay and gives it
+## back with clear_duck(), without touching the tracks' own fades.
+##
 ## The node runs while the tree is paused and its fades ignore
 ## Engine.time_scale, so neither a pause menu nor a hit-stop stalls them.
 ## Meant as an autoload (the README suggests "Music").
@@ -64,6 +70,17 @@ static var instance: WimiMusic
 @export var silent_db: float = -60.0
 ## Full volume of a track, dB.
 @export var full_db: float = 0.0
+## false: everything but the sound. Tracks are chosen and loaded, fades and ducks run,
+## signals fire, but no stream is started (a dedicated server, a headless test that
+## must exit without a playing stream). A stopped player is then one with no stream:
+## read it through current_source() and the players' `stream` and `volume_db`, not `playing`.
+@export var audible: bool = true
+## Key -> dB added to full_db when that track is fading in: tracks mastered at
+## different levels sit at one loudness. A key that resolves through a fallback
+## uses the gain of the key that has the file. Missing keys are 0.
+@export var track_gains: Dictionary = {}
+## How long duck() and clear_duck() take, seconds, when not told.
+@export var duck_fade_seconds: float = 0.4
 
 var _tracks: Dictionary = {}
 var _raw: Dictionary = {}
@@ -79,6 +96,14 @@ var _sting_active: bool = false
 var _sting_key: String = ""
 var _sting_serial: int = 0
 var _tweens: Dictionary = {}
+var _wanted_gain: float = 0.0
+var _playing_gain: float = 0.0
+var _last_pick: String = ""
+var _pick_rng: RandomNumberGenerator
+var _duck_target_db: float = 0.0
+var _duck_amp: AudioEffectAmplify
+var _duck_lowpass: AudioEffectLowPassFilter
+var _duck_tween: Tween
 
 
 func _enter_tree() -> void:
@@ -115,16 +140,28 @@ func path_for(key: String) -> String:
 ## What `key` plays, following `fallbacks`: "track:<key>" for a registered
 ## track, a file path, or "" for silence.
 func resolve(key: String) -> String:
+	return str(_resolve_entry(key).get("source", ""))
+
+
+## The dB gain `key` plays at (track_gains of the key that resolved, 0 when it
+## has none); 0 for a key with no source.
+func gain_for(key: String) -> float:
+	return float(track_gains.get(str(_resolve_entry(key).get("key", "")), 0.0))
+
+
+## {"source", "key"}: what `key` plays and which key in its fallback chain
+## owns it; empty when it is silence.
+func _resolve_entry(key: String) -> Dictionary:
 	var seen: Dictionary = {}
 	var candidate := key
 	while candidate != "" and not seen.has(candidate):
 		seen[candidate] = true
 		if _tracks.has(candidate) and _source_exists(_tracks[candidate]):
-			return TRACK_PREFIX + candidate
-		if music_dir != "" and _file_exists(path_for(candidate)):
-			return path_for(candidate)
+			return {"source": TRACK_PREFIX + candidate, "key": candidate}
+		if music_dir != "" and file_exists(path_for(candidate)):
+			return {"source": path_for(candidate), "key": candidate}
 		candidate = str(fallbacks.get(candidate, ""))
-	return ""
+	return {}
 
 
 ## Crossfades to `key`'s track ("" fades to silence); the same source keeps
@@ -136,9 +173,84 @@ func play_track(key: String) -> void:
 	if source == _wanted:
 		return
 	_wanted = source
+	_wanted_gain = gain_for(key)
 	track_changed.emit(key)
 	if not _sting_active:
 		_switch_to(source)
+
+
+## Plays one of `keys`, never the one picked last time (when there is more than
+## one to choose from), and returns it ("" for an empty list). `rng` draws the
+## pick: pass your own to keep it off the global random numbers (a game whose
+## matches replay from a seed does); omitted, the node's own randomised
+## generator is used. Only picks made here are remembered: play_track() does
+## not change what "last time" means.
+func play_random(keys: Array, rng: RandomNumberGenerator = null) -> String:
+	var key := pick_random(keys, rng)
+	if key == "":
+		return ""
+	_last_pick = key
+	play_track(key)
+	return key
+
+
+## What play_random() would pick now, without playing or remembering it.
+func pick_random(keys: Array, rng: RandomNumberGenerator = null) -> String:
+	var options: Array[String] = []
+	for key in keys:
+		options.append(str(key))
+	if options.size() > 1:
+		options.erase(_last_pick)
+	if options.is_empty():
+		return ""
+	if rng == null:
+		if _pick_rng == null:
+			_pick_rng = RandomNumberGenerator.new()
+			_pick_rng.randomize()
+		rng = _pick_rng
+	return options[rng.randi_range(0, options.size() - 1)]
+
+
+## The key play_random() picked last ("" before the first).
+func last_pick() -> String:
+	return _last_pick
+
+
+## Lowers the whole music bus by `db` (negative) over `seconds`
+## (duck_fade_seconds when negative), and, when `lowpass_hz` > 0, muffles it
+## through a low-pass at that cutoff: a pause menu, a replay. It rides on two
+## effects the node adds to the bus, so the tracks' own fades and the player's
+## volume setting are untouched. Ducking again moves to the new level.
+func duck(db: float, seconds: float = -1.0, lowpass_hz: float = 0.0) -> void:
+	_ensure_duck_effects()
+	_duck_target_db = minf(db, 0.0)
+	var index := AudioServer.get_bus_index(bus)
+	if _duck_lowpass != null and index >= 0:
+		var slot := _effect_slot(index, _duck_lowpass)
+		if slot >= 0:
+			if lowpass_hz > 0.0:
+				_duck_lowpass.cutoff_hz = lowpass_hz
+			AudioServer.set_bus_effect_enabled(index, slot, lowpass_hz > 0.0)
+	_tween_duck(_duck_target_db, seconds)
+
+
+## Gives the bus back its level (and un-muffles it) over `seconds`.
+func clear_duck(seconds: float = -1.0) -> void:
+	if _duck_amp == null:
+		_duck_target_db = 0.0
+		return
+	_duck_target_db = 0.0
+	_tween_duck(0.0, seconds, true)
+
+
+## The level duck() asked for, dB (0 when not ducked).
+func duck_db() -> float:
+	return _duck_target_db
+
+
+## The level the bus is ducked to right now, dB (a fade in progress included).
+func current_duck_db() -> float:
+	return _duck_amp.volume_db if _duck_amp != null else 0.0
 
 
 ## Plays `key` once over the ducked loop. Returns false (and the loop carries
@@ -152,7 +264,7 @@ func play_sting(key: String) -> bool:
 	_sting.stream = stream
 	_sting.bus = _bus()
 	_sting.volume_db = full_db
-	_sting.play()
+	_begin(_sting)
 	_sting_key = key
 	_schedule_sting_tail()
 	sting_started.emit(key)
@@ -160,7 +272,7 @@ func play_sting(key: String) -> bool:
 		return true
 	_sting_active = true
 	var loop := _loops[_active]
-	if loop.playing:
+	if _running(loop):
 		if pause_under_sting:
 			_fade(loop, silent_db, duck_seconds, _pause.bind(loop))
 		else:
@@ -177,13 +289,13 @@ func play_ambience(key: String) -> void:
 		return
 	_ambient_source = source
 	if source == "":
-		if _ambient.playing:
-			_fade(_ambient, silent_db, crossfade_seconds, _ambient.stop)
+		if _running(_ambient):
+			_fade(_ambient, silent_db, crossfade_seconds, _end.bind(_ambient))
 		return
 	_ambient.stream = _load(source, true)
 	_ambient.bus = _bus()
 	_ambient.volume_db = silent_db
-	_ambient.play()
+	_begin(_ambient)
 	_fade(_ambient, full_db, crossfade_seconds)
 
 
@@ -202,6 +314,8 @@ func stop() -> void:
 	_track = ""
 	_wanted = ""
 	_playing = ""
+	_wanted_gain = 0.0
+	_playing_gain = 0.0
 	_ambient_source = ""
 	_sting_active = false
 	_sting_serial += 1
@@ -283,6 +397,54 @@ func _ensure_players() -> void:
 	_ambient = _make_player("Ambience")
 
 
+func _ensure_duck_effects() -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index < 0:
+		return
+	if _duck_amp == null or _effect_slot(index, _duck_amp) < 0:
+		_duck_amp = AudioEffectAmplify.new()
+		AudioServer.add_bus_effect(index, _duck_amp)
+	if _duck_lowpass == null or _effect_slot(index, _duck_lowpass) < 0:
+		_duck_lowpass = AudioEffectLowPassFilter.new()
+		AudioServer.add_bus_effect(index, _duck_lowpass)
+		AudioServer.set_bus_effect_enabled(index, AudioServer.get_bus_effect_count(index) - 1, false)
+
+
+func _effect_slot(index: int, effect: AudioEffect) -> int:
+	for slot in AudioServer.get_bus_effect_count(index):
+		if AudioServer.get_bus_effect(index, slot) == effect:
+			return slot
+	return -1
+
+
+func _tween_duck(to_db: float, seconds: float, release: bool = false) -> void:
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = null
+	if _duck_amp == null:
+		return
+	var span := duck_fade_seconds if seconds < 0.0 else seconds
+	if span <= 0.0 or not is_inside_tree():
+		_duck_amp.volume_db = to_db
+		if release:
+			_release_lowpass()
+		return
+	_duck_tween = create_tween()
+	_duck_tween.set_ignore_time_scale(true)
+	var from_db := _duck_amp.volume_db
+	_duck_tween.tween_method(func(progress: float) -> void: _duck_amp.volume_db = lerpf(from_db, to_db, progress), 0.0, 1.0, span)
+	if release:
+		_duck_tween.tween_callback(_release_lowpass)
+
+
+func _release_lowpass() -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if _duck_lowpass != null and index >= 0:
+		var slot := _effect_slot(index, _duck_lowpass)
+		if slot >= 0:
+			AudioServer.set_bus_effect_enabled(index, slot, false)
+
+
 func _make_player(player_name: String) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = player_name
@@ -300,8 +462,9 @@ func _bus() -> StringName:
 func _switch_to(source: String) -> void:
 	var outgoing := _loops[_active]
 	if outgoing.stream != null:
-		_fade(outgoing, silent_db, crossfade_seconds, outgoing.stop)
+		_fade(outgoing, silent_db, crossfade_seconds, _end.bind(outgoing))
 	_playing = source
+	_playing_gain = _wanted_gain
 	var stream := _load(source, true)
 	if stream == null:
 		_playing = ""
@@ -312,8 +475,8 @@ func _switch_to(source: String) -> void:
 	incoming.bus = _bus()
 	incoming.volume_db = silent_db
 	incoming.stream_paused = false
-	incoming.play()
-	_fade(incoming, full_db, crossfade_seconds)
+	_begin(incoming)
+	_fade(incoming, full_db + _playing_gain, crossfade_seconds)
 
 
 ## The sting is (nearly) over: the loop comes back where it paused, or the
@@ -331,9 +494,9 @@ func _on_sting_finished() -> void:
 	if _playing == "" or loop.stream == null:
 		return
 	loop.stream_paused = false
-	if not loop.playing:
-		loop.play()
-	_fade(loop, full_db, crossfade_seconds)
+	if not _running(loop):
+		_begin(loop)
+	_fade(loop, full_db + _playing_gain, crossfade_seconds)
 
 
 func _schedule_sting_tail() -> void:
@@ -348,6 +511,24 @@ func _schedule_sting_tail() -> void:
 func _on_sting_tail(serial: int) -> void:
 	if serial == _sting_serial:
 		_on_sting_finished()
+
+
+## Starts `player` (unless the node is not audible).
+func _begin(player: AudioStreamPlayer) -> void:
+	if audible:
+		player.play()
+
+
+## Whether `player` has something going: playing, or (not audible) holding a stream.
+func _running(player: AudioStreamPlayer) -> bool:
+	return player.playing if audible else player.stream != null
+
+
+## Stops `player`; one that was never started drops its stream too.
+func _end(player: AudioStreamPlayer) -> void:
+	player.stop()
+	if not audible:
+		player.stream = null
 
 
 func _pause(player: AudioStreamPlayer) -> void:
@@ -391,18 +572,28 @@ func _load(source: String, loop: bool) -> AudioStream:
 		if given is AudioStream:
 			stream = given
 		elif given is String or given is StringName:
-			stream = _load_path(str(given))
+			stream = load_file(str(given))
 	elif source != "":
-		stream = _load_path(source)
+		stream = load_file(source)
 	if stream != null:
 		set_looping(stream, loop)
 	return stream
 
 
-## res:// paths through ResourceLoader (its cache keeps one live instance);
-## others (a user:// file) read raw, kept weakly so a second request while it
-## plays returns the same stream.
-func _load_path(path: String) -> AudioStream:
+## Whether a track file is at `path` (a registered or fallback source is
+## only used when this says yes). Override to ask somewhere else, e.g. a game
+## that caches its asset lookups.
+func file_exists(path: String) -> bool:
+	if path.begins_with("res://") or path.begins_with("uid://"):
+		return ResourceLoader.exists(path)
+	return FileAccess.file_exists(path)
+
+
+## The stream in the file at `path`, or null. res:// paths go through
+## ResourceLoader (its cache keeps one live instance); others (a user:// file)
+## read raw, kept weakly so a second request while it plays returns the same
+## stream. Override to load tracks another way (with file_exists()).
+func load_file(path: String) -> AudioStream:
 	if path.begins_with("res://") or path.begins_with("uid://"):
 		return load(path) as AudioStream if ResourceLoader.exists(path) else null
 	var previous: WeakRef = _raw.get(path)
@@ -428,14 +619,8 @@ func _source_exists(source: Variant) -> bool:
 	if source is AudioStream:
 		return true
 	if source is String or source is StringName:
-		return _file_exists(str(source))
+		return file_exists(str(source))
 	return false
-
-
-static func _file_exists(path: String) -> bool:
-	if path.begins_with("res://") or path.begins_with("uid://"):
-		return ResourceLoader.exists(path)
-	return FileAccess.file_exists(path)
 
 
 static func _wav_frames(wav: AudioStreamWAV) -> int:

@@ -167,6 +167,43 @@ func test_wav_round_trip_and_wrap_guard() -> void:
 	check_eq(info["clipped"], 0, "and no clipping")
 
 
+func test_ping_pong_loop() -> void:
+	# Plain low-passed noise, never made into a loop: played forward, then
+	# back, then forward again, it turns at each end without a seam.
+	var bed := WimiSynth.noise(0.5, 11, 3000.0)
+	var n := bed.size()
+	var wav := WimiSynth.to_wav(bed, RATE, true, false, true, AudioStreamWAV.LOOP_PINGPONG)
+	check_eq(wav.loop_mode, AudioStreamWAV.LOOP_PINGPONG, "a ping-pong loop")
+	check(wav.loop_begin == 0 and wav.loop_end == n, "over all of it")
+	check_eq(wav.data.size(), (n + WimiSynth.WRAP_GUARD) * 2, "with the guard frames after loop_end")
+	var mirrored := true
+	for k in WimiSynth.WRAP_GUARD:
+		mirrored = mirrored and wav.data.decode_s16((n + k) * 2) == wav.data.decode_s16((n - 1 - k) * 2)
+	check(mirrored, "the guard mirrors the loop's last frames, where playback turns")
+	var inside := WimiSynth.decode_wav(wav)
+	check_eq(inside.size(), n, "decoding stops at loop_end")
+	var heard := _ping_pong(WimiSynth.decode_wav(wav, false), n, 3)
+	check(heard.size() > 5 * n, "three times there and back (%d frames)" % heard.size())
+	check(_largest_step(heard) <= _largest_step(inside),
+		"no step at the turns larger than inside the loop (%.5f vs %.5f)" % [_largest_step(heard), _largest_step(inside)])
+	check_eq(WimiSynth.to_wav(bed, RATE, true, false, false, AudioStreamWAV.LOOP_PINGPONG).data.size(), n * 2,
+		"without the guard, just the loop")
+	check_eq(WimiSynth.to_wav(bed, RATE, true).loop_mode, AudioStreamWAV.LOOP_FORWARD, "a loop still loops forward unless told")
+	check_eq(WimiSynth.to_wav(bed, RATE, false, false, true, AudioStreamWAV.LOOP_PINGPONG).loop_mode,
+		AudioStreamWAV.LOOP_DISABLED, "a one-shot ignores the loop mode")
+	var stereo := WimiSynth.to_wav(PackedFloat32Array([0.1, -0.1, 0.2, -0.2, 0.3, -0.3]), RATE, true, true, true,
+		AudioStreamWAV.LOOP_PINGPONG)
+	check(stereo.loop_end == 3 and stereo.data.slice(12, 16) == stereo.data.slice(8, 12),
+		"a stereo ping-pong mirrors whole frames")
+
+
+func test_full_scale() -> void:
+	var four := PackedFloat32Array([0.5, -0.5, 1.0, -2.0])
+	check_eq(_shorts(WimiSynth.to_wav(four)), [16383, -16383, 32767, -32767], "1 is written as 32767 unless told")
+	var own := WimiSynth.to_wav(four, RATE, false, false, true, AudioStreamWAV.LOOP_FORWARD, 32000.0)
+	check_eq(_shorts(own), [16000, -16000, 32000, -32000], "a bank's own scale, clipped at it")
+
+
 func test_example_recipes() -> void:
 	# Ported from LineAndDine's test_autoload: every sound renders, none clips,
 	# each is generated at its loudness target, and the loop is seamless.
@@ -285,6 +322,31 @@ func _largest_step(buffer: PackedFloat32Array) -> float:
 
 func _seam(buffer: PackedFloat32Array) -> float:
 	return absf(buffer[0] - buffer[buffer.size() - 1])
+
+
+## The frames a ping-pong loop over the first `n` of `frames` plays, one per
+## step at its own rate, as AudioStreamPlaybackWAV walks it: up to loop_end
+## itself (the first guard frame), then back down to 0, `passes` times.
+func _ping_pong(frames: PackedFloat32Array, n: int, passes: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var offset := 0
+	for _pass in passes:
+		while offset <= n:
+			out.append(frames[offset])
+			offset += 1
+		offset = n - (offset - n)
+		while offset >= 0:
+			out.append(frames[offset])
+			offset -= 1
+		offset = -offset
+	return out
+
+
+func _shorts(wav: AudioStreamWAV) -> Array[int]:
+	var out: Array[int] = []
+	for i in wav.data.size() >> 1:
+		out.append(wav.data.decode_s16(i * 2))
+	return out
 
 
 func _ones(seconds: float) -> PackedFloat32Array:

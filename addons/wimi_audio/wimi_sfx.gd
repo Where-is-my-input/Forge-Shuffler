@@ -9,6 +9,7 @@ extends Node
 ##   sfx.play(&"hit")                         # flat, through the speakers
 ##   sfx.play_2d(&"hit", enemy.global_position)
 ##   sfx.play_3d(&"door", door.global_position)
+##   sfx.play_following(&"clank", train, hit_point)   # rides the train as it moves
 ##
 ## Players come from fixed pools (flat, 2D and 3D; the positional ones are made
 ## on first use), so a pile-up of sounds never spawns nodes mid-frame or grows
@@ -19,6 +20,9 @@ extends Node
 ## Every BaseButton that enters the tree clicks when pressed (click_event, or
 ## back_event for one named like back/cancel/close, or the event in its
 ## EVENT_META); set NO_CLICK_META on a button to keep it quiet.
+##
+## Optionally every PopupPanel that enters the tree plays popup_open_event as it
+## opens and popup_close_event as it hides (both off by default).
 ##
 ## Missing buses are created (bus, with a limiter); a bank entry naming a bus
 ## the layout lacks plays on `bus` instead, never on Master behind the SFX
@@ -44,6 +48,12 @@ static var instance: WimiSfx
 
 ## Off: play() and its kind do nothing (a dedicated server, a muted test).
 @export var enabled: bool = true
+## Off: a play does everything but start the sound (voice taken, caps and
+## cooldowns counted, played() emitted), so a dedicated server or a headless
+## test runs the same logic with nothing sent to the mixer (a sound still
+## sounding when the process ends is reported as a leaked resource there).
+## The voice is not "playing", so is_busy() and playing_count() say no.
+@export var audible: bool = true
 ## Registers WimiSfxRecipes.events() for every event the game has not defined.
 @export var include_example_bank: bool = true
 ## Seed for variant picks and jitter; 0 picks one at random.
@@ -77,12 +87,25 @@ static var instance: WimiSfx
 @export var default_cooldown: float = 0.0
 ## Random +/- share of pitch per play; an entry's "jitter" overrides it.
 @export var default_jitter: float = 0.05
+## On: an event with several variants never plays the same one twice running
+## (the default). Off: every play picks at random from all of them.
+@export var avoid_repeats: bool = true
 ## 3D: full volume within this many metres.
 @export var unit_size_3d: float = 8.0
-## 3D: gone by this distance.
+## 3D: gone by this distance; an entry's "max_distance" overrides it.
 @export var max_distance_3d: float = 220.0
-## 2D: gone by this distance, pixels.
+## 3D: the most a sound near the listener is raised, dB. 0 plays it no louder
+## than its file; Godot's own AudioStreamPlayer3D default is 3.
+@export var max_db_3d: float = 0.0
+## 2D: gone by this distance, pixels; an entry's "max_distance" overrides it.
 @export var max_distance_2d: float = 2000.0
+## 2D: how fast a sound fades with distance (AudioStreamPlayer2D.attenuation:
+## 1 is Godot's own fall-off, 0 plays it as loud at max_distance as beside
+## the listener).
+@export var attenuation_2d: float = 1.0
+## 2D: how far a sound off to one side pans (AudioStreamPlayer2D.panning_strength,
+## 1 is Godot's own, 0 plays it flat in the middle).
+@export_range(0.0, 3.0) var panning_strength_2d: float = 1.0
 
 @export_group("Buttons")
 ## Makes every BaseButton entering the tree click when pressed.
@@ -93,6 +116,12 @@ static var instance: WimiSfx
 ## bank has it).
 @export var back_event: StringName = &"ui_back"
 @export var back_name_hints: PackedStringArray = PackedStringArray(["back", "cancel", "close"])
+
+@export_group("Popups")
+## What a PopupPanel plays as it opens (about_to_popup); empty: nothing.
+@export var popup_open_event: StringName = &""
+## What a PopupPanel plays as it hides (popup_hide); empty: nothing.
+@export var popup_close_event: StringName = &""
 
 var _events: Dictionary = {}
 var _streams: Dictionary = {}
@@ -109,6 +138,9 @@ var _frame_counts: Dictionary = {}
 var _warned: Dictionary = {}
 ## button instance id -> the Callable connected to its pressed signal
 var _wired: Dictionary = {}
+## voice -> {"node": instance id of the node it follows, "local": its place in
+## that node's own space (Vector3 or Vector2)}
+var _follows: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -131,7 +163,9 @@ func _ready() -> void:
 			if not _events.has(event):
 				_events[event] = examples[event]
 	_pool(Space.FLAT)
-	if auto_click_buttons:
+	# Physics runs only while some voice follows a node (play_following).
+	set_physics_process(not _follows.is_empty())
+	if auto_click_buttons or popup_open_event != &"" or popup_close_event != &"":
 		get_tree().node_added.connect(_on_node_added)
 		_wire_tree(get_tree().root)
 
@@ -170,6 +204,8 @@ func _exit_tree() -> void:
 ##   cooldown            - seconds before it may play again
 ##   max_per_frame       - plays allowed in one frame
 ##   important           - never stolen by another event when the pool is full
+##   max_distance        - placed sounds (2D, 3D): gone by this distance
+##                         (default max_distance_2d / max_distance_3d)
 func add_event(event: StringName, entry: Dictionary) -> void:
 	_events[event] = entry
 	_streams.erase(event)
@@ -212,8 +248,16 @@ func variants(event: StringName) -> Array[AudioStream]:
 	return _streams[event]
 
 
+## Loads (or renders) every event's variants now, so no first play of an event
+## waits for its files. Call it once the bank is filled, e.g. at startup.
+func preload_variants() -> void:
+	for event: StringName in _events:
+		variants(event)
+
+
 ## One of `event`'s sounds - always the first for a "fixed" one, otherwise at
-## random and never the same twice running - or null when it has none. For a
+## random and (with avoid_repeats, the default) never the same twice running -
+## or null when it has none. For a
 ## caller that plays it on a player of its own.
 func pick(event: StringName) -> AudioStream:
 	if _entry(event).is_empty():
@@ -223,6 +267,8 @@ func pick(event: StringName) -> AudioStream:
 		return null
 	if bool(_events[event].get("fixed", false)) or choices.size() == 1:
 		return choices[0]
+	if not avoid_repeats:
+		return choices[_rng.randi_range(0, choices.size() - 1)]
 	var last: int = int(_last_pick.get(event, -1))
 	var index := _rng.randi_range(0, choices.size() - 1)
 	if last >= 0:
@@ -266,6 +312,43 @@ func play_at(event: StringName, at: Variant, volume_db: float = 0.0, pitch: floa
 	return play(event, volume_db, pitch)
 
 
+## Plays `event` on `node` and keeps it there: the voice follows the node
+## every physics frame until it ends, as if it were the node's child, so a
+## sound rides whatever made it - a moving train, a turning planet, a running
+## enemy. `position` (a global Vector3 for a Node3D, Vector2 for a Node2D)
+## pins it to that point of the node, turning and moving with it; null plays
+## it at the node's origin. play_at() only places a sound where a node is.
+##
+## The voice stays in the pool, so caps, stealing and stop() treat it like any
+## other. It stops following once it ends, is stopped or taken by another
+## sound, or the node leaves the tree (it then plays on where it last was). A
+## node that isn't placed (null, a plain Node, one outside the tree) can't be
+## followed: the sound plays at `position` (2D or 3D by its type), else flat.
+func play_following(event: StringName, node: Node, position: Variant = null, volume_db: float = 0.0,
+		pitch: float = 1.0) -> Node:
+	if node is Node3D and node.is_inside_tree():
+		var at := (node as Node3D).global_position
+		if position is Vector3:
+			at = position as Vector3
+		return _play(event, Space.SPACE_3D, at, volume_db, pitch, node)
+	if node is Node2D and node.is_inside_tree():
+		var at_2d := (node as Node2D).global_position
+		if position is Vector2:
+			at_2d = position as Vector2
+		return _play(event, Space.SPACE_2D, Vector3(at_2d.x, at_2d.y, 0.0), volume_db, pitch, node)
+	if position is Vector3 or position is Vector2:
+		return play_at(event, position, volume_db, pitch)
+	return play(event, volume_db, pitch)
+
+
+## The node `player` follows now (see play_following), or null.
+func followed_node(player: Node) -> Node:
+	if not _follows.has(player):
+		return null
+	var id: int = int(_follows[player]["node"])
+	return instance_from_id(id) as Node if is_instance_id_valid(id) else null
+
+
 ## Stops every sound of `event` (every sound when empty).
 func stop(event: StringName = &"") -> void:
 	for player: Node in _voices.keys():
@@ -273,6 +356,14 @@ func stop(event: StringName = &"") -> void:
 		if event == &"" or StringName(info["event"]) == event:
 			player.call("stop")
 			_voices.erase(player)
+			_follows.erase(player)
+
+
+## Forgets when every event last played, so each one may play again at once
+## (a cooldown or two sounds in one frame no longer hold a sound back).
+func clear_cooldowns() -> void:
+	_last_played.clear()
+	_frame_counts.clear()
 
 
 ## Sounds playing now, of `event` (of all when empty).
@@ -288,11 +379,13 @@ func playing_count(event: StringName = &"") -> int:
 func is_busy(player: Node) -> bool:
 	if not _voices.has(player):
 		return false
-	var info: Dictionary = _voices[player]
-	var busy := bool(player.get("playing")) and Time.get_ticks_usec() < int(info["ends"])
-	if not busy:
-		_voices.erase(player)
-	return busy
+	# A voice is busy for as long as it really sounds. Its estimated end (the sound's length plus
+	# 20 ms) is not trusted: a late mixer on a loaded machine leaves the voice sounding past it,
+	# and freeing it then let a new voice start beside it, above the event's voice cap.
+	if bool(player.get("playing")):
+		return true
+	_voices.erase(player)
+	return false
 
 
 ## The pooled players of `space` (flat, 2D, 3D), made if need be.
@@ -314,6 +407,8 @@ func create_player(event: StringName, space: Space = Space.FLAT) -> Node:
 	player.set("bus", _bus_for(entry))
 	player.set("pitch_scale", maxf(0.05, float(entry.get("pitch", 1.0))))
 	player.set("volume_db", float(entry.get("db", 0.0)))
+	if space != Space.FLAT:
+		player.set("max_distance", _max_distance(space, entry))
 	return player
 
 
@@ -332,6 +427,15 @@ func wire_button(button: BaseButton) -> void:
 	_wired[id] = call
 
 
+## Makes `popup` play popup_open_event as it opens and popup_close_event as
+## it hides (see the class doc). Wiring a popup twice does nothing.
+func wire_popup(popup: Popup) -> void:
+	if not popup.about_to_popup.is_connected(_on_popup_opened):
+		popup.about_to_popup.connect(_on_popup_opened)
+	if not popup.popup_hide.is_connected(_on_popup_closed):
+		popup.popup_hide.connect(_on_popup_closed)
+
+
 ## The event `button` plays when pressed.
 func event_for_button(button: BaseButton) -> StringName:
 	if button.has_meta(EVENT_META):
@@ -346,7 +450,10 @@ func event_for_button(button: BaseButton) -> StringName:
 
 # --- internals -------------------------------------------------------------------
 
-func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pitch: float) -> Node:
+## `follow`: a node in the tree (Node3D for SPACE_3D, Node2D for SPACE_2D) the
+## voice keeps its place on (see play_following).
+func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pitch: float,
+		follow: Node = null) -> Node:
 	if not enabled:
 		return null
 	var entry := _entry(event)
@@ -358,6 +465,8 @@ func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pi
 	var player := _claim(event, space, entry)
 	if player == null:
 		return null
+	# A voice taken from a sound that followed a node follows it no more.
+	_follows.erase(player)
 	var fixed := bool(entry.get("fixed", false))
 	var jitter := 0.0 if fixed else float(entry.get("jitter", default_jitter))
 	var volume_jitter := 0.0 if fixed else float(entry.get("volume_jitter_db", 0.0))
@@ -368,10 +477,23 @@ func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pi
 	player.set("pitch_scale", pitch_scale)
 	player.set("volume_db", float(entry.get("db", 0.0)) + volume_db + _rng.randf_range(-volume_jitter, volume_jitter))
 	if space == Space.SPACE_2D:
-		(player as AudioStreamPlayer2D).global_position = Vector2(where.x, where.y)
+		var player_2d := player as AudioStreamPlayer2D
+		player_2d.max_distance = _max_distance(space, entry)
+		player_2d.global_position = Vector2(where.x, where.y)
+		if follow is Node2D:
+			_follows[player] = {"node": follow.get_instance_id(),
+				"local": (follow as Node2D).global_transform.affine_inverse() * player_2d.global_position}
 	elif space == Space.SPACE_3D:
-		(player as AudioStreamPlayer3D).global_position = where
-	player.call("play")
+		var player_3d := player as AudioStreamPlayer3D
+		player_3d.max_distance = _max_distance(space, entry)
+		player_3d.global_position = where
+		if follow is Node3D:
+			_follows[player] = {"node": follow.get_instance_id(),
+				"local": (follow as Node3D).global_transform.affine_inverse() * where}
+	if _follows.has(player):
+		set_physics_process(true)
+	if audible:
+		player.call("play")
 	_serial += 1
 	var now := Time.get_ticks_usec()
 	var length := stream.get_length()
@@ -464,14 +586,17 @@ func _make_player(space: Space) -> Node:
 	if space == Space.SPACE_2D:
 		var player_2d := AudioStreamPlayer2D.new()
 		player_2d.max_distance = max_distance_2d
+		player_2d.attenuation = attenuation_2d
+		player_2d.panning_strength = panning_strength_2d
 		player_2d.bus = bus
 		return player_2d
 	if space == Space.SPACE_3D:
 		var player_3d := AudioStreamPlayer3D.new()
 		player_3d.unit_size = unit_size_3d
 		player_3d.max_distance = max_distance_3d
-		# The default max_db (+3) makes a sound next to the listener louder than its file.
-		player_3d.max_db = 0.0
+		# max_db_3d 0: Godot's default (+3) makes a sound next to the listener
+		# louder than its file.
+		player_3d.max_db = max_db_3d
 		player_3d.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 		player_3d.bus = bus
 		return player_3d
@@ -485,6 +610,12 @@ func _bus_for(entry: Dictionary) -> StringName:
 	if AudioServer.get_bus_index(wanted) >= 0:
 		return wanted
 	return bus if AudioServer.get_bus_index(bus) >= 0 else &"Master"
+
+
+## How far a placed sound of `entry` carries in `space`.
+func _max_distance(space: Space, entry: Dictionary) -> float:
+	var fallback := max_distance_2d if space == Space.SPACE_2D else max_distance_3d
+	return float(entry.get("max_distance", fallback))
 
 
 static func _loops(stream: AudioStream) -> bool:
@@ -534,18 +665,58 @@ func _load(event: StringName, entry: Dictionary) -> Array[AudioStream]:
 
 func _on_voice_finished(player: Node) -> void:
 	_voices.erase(player)
+	_follows.erase(player)
+
+
+func _physics_process(_delta: float) -> void:
+	_update_follows()
+
+
+## Moves every voice that follows a node to its place on that node; drops
+## the ones that have ended or whose node is gone or out of the tree.
+func _update_follows() -> void:
+	for player: Node in _follows.keys():
+		var info: Dictionary = _follows[player]
+		var id: int = int(info["node"])
+		var node: Node = instance_from_id(id) as Node if is_instance_id_valid(id) else null
+		if node == null or not node.is_inside_tree() or not is_busy(player):
+			_follows.erase(player)
+			continue
+		var local: Variant = info["local"]
+		if node is Node3D and player is AudioStreamPlayer3D:
+			(player as AudioStreamPlayer3D).global_position = (node as Node3D).global_transform * (local as Vector3)
+		elif node is Node2D and player is AudioStreamPlayer2D:
+			(player as AudioStreamPlayer2D).global_position = (node as Node2D).global_transform * (local as Vector2)
+	if _follows.is_empty():
+		set_physics_process(false)
 
 
 func _on_node_added(node: Node) -> void:
+	_wire_node(node)
+
+
+func _wire_node(node: Node) -> void:
 	if node is BaseButton:
-		wire_button(node as BaseButton)
+		if auto_click_buttons:
+			wire_button(node as BaseButton)
+	elif node is PopupPanel:
+		wire_popup(node as PopupPanel)
 
 
 func _wire_tree(node: Node) -> void:
 	for child in node.get_children():
-		if child is BaseButton:
-			wire_button(child as BaseButton)
+		_wire_node(child)
 		_wire_tree(child)
+
+
+func _on_popup_opened() -> void:
+	if popup_open_event != &"":
+		play(popup_open_event)
+
+
+func _on_popup_closed() -> void:
+	if popup_close_event != &"":
+		play(popup_close_event)
 
 
 func _on_button_pressed(id: int) -> void:

@@ -34,7 +34,7 @@ static func ensure(bus_name: StringName, send: StringName = &"Master", volume_db
 ## `reverb_wet` > 0) and a hard limiter at `ceiling_db`, so a burst of sounds at
 ## once never stacks into a blast.
 static func ensure_sfx_bus(bus_name: StringName, ceiling_db: float = -1.0, reverb_wet: float = 0.0,
-		send: StringName = &"Master", volume_db: float = 0.0) -> int:
+		send: StringName = &"Master", volume_db: float = 0.0, soft_limiter: bool = false) -> int:
 	if exists(bus_name):
 		return AudioServer.get_bus_index(bus_name)
 	var index := ensure(bus_name, send, volume_db)
@@ -49,8 +49,9 @@ static func ensure_sfx_bus(bus_name: StringName, ceiling_db: float = -1.0, rever
 		reverb.dry = 1.0
 		reverb.wet = reverb_wet
 		AudioServer.add_bus_effect(index, reverb)
-	var limiter := AudioEffectHardLimiter.new()
-	limiter.ceiling_db = ceiling_db
+	# soft_limiter: the soft-clip AudioEffectLimiter instead of the hard one.
+	var limiter: AudioEffect = AudioEffectLimiter.new() if soft_limiter else AudioEffectHardLimiter.new()
+	limiter.set("ceiling_db", ceiling_db)
 	AudioServer.add_bus_effect(index, limiter)
 	return index
 

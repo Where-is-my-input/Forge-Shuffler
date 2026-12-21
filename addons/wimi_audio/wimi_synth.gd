@@ -36,8 +36,10 @@ const LOUDNESS_WINDOW := 0.05
 const END_FADE := 0.008
 ## Material rendered past a crossfaded loop's end and faded into its start, seconds.
 const LOOP_OVERLAP := 0.05
-## Frames of a loop's start repeated after its loop_end (see to_wav()).
+## Frames written after a loop's loop_end (see to_wav()).
 const WRAP_GUARD := 8
+## The 16-bit value to_wav() writes a sample of 1 as, unless told.
+const FULL_SCALE := 32767.0
 ## Samples a wrapping filter runs over a buffer's end before its start, so it
 ## starts carrying what the end leaves.
 const WARM := 4096
@@ -550,28 +552,42 @@ static func wrap_tail(buffer: PackedFloat32Array, loop_samples: int) -> PackedFl
 # --- streams -------------------------------------------------------------------
 
 ## `samples` as a 16-bit AudioStreamWAV (read as left/right interleaved when
-## `stereo`). A `loop` loops forward over all of it; with `guard`, its first
-## WRAP_GUARD frames are repeated after loop_end, because playback reads a
-## frame past loop_end as it wraps - without the guard that frame is whatever
-## lies after the data, and every wrap can click.
+## `stereo`). A `loop` plays all of it over and over in `loop_mode`:
+## LOOP_FORWARD, or LOOP_PINGPONG (forward, then back, then forward...: noise
+## played backwards is still noise, so a noise bed loops this way with no seam
+## and no crossfade to dip its level) or LOOP_BACKWARD. With `guard`,
+## WRAP_GUARD frames follow loop_end, because playback reads a frame past
+## loop_end as it wraps or turns - without the guard that frame is whatever
+## lies after the data, and every wrap can click: the loop's first frames for
+## a forward or backward loop, its last ones mirrored for a ping-pong.
+## `full_scale` is what a sample of 1 is written as (32767, 0 dBFS): a bank of
+## sounds moving onto WimiSynth passes the scale it wrote at, and every sample
+## stays as it was.
 static func to_wav(samples: PackedFloat32Array, rate: int = DEFAULT_RATE, loop: bool = false, stereo: bool = false,
-		guard: bool = true) -> AudioStreamWAV:
+		guard: bool = true, loop_mode: AudioStreamWAV.LoopMode = AudioStreamWAV.LOOP_FORWARD,
+		full_scale: float = FULL_SCALE) -> AudioStreamWAV:
 	var data := PackedByteArray()
 	data.resize(samples.size() * 2)
 	for i in samples.size():
-		data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32767.0))
+		data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * full_scale))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = rate
 	wav.stereo = stereo
-	if loop:
+	if loop and loop_mode != AudioStreamWAV.LOOP_DISABLED:
 		var frames: int = (samples.size() >> 1) if stereo else samples.size()
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_mode = loop_mode
 		wav.loop_begin = 0
 		wav.loop_end = frames
 		if guard and frames > 0:
 			var frame_bytes := 4 if stereo else 2
-			data.append_array(data.slice(0, mini(WRAP_GUARD, frames) * frame_bytes))
+			var count := mini(WRAP_GUARD, frames)
+			if loop_mode == AudioStreamWAV.LOOP_PINGPONG:
+				for k in count:
+					var at := (frames - 1 - k) * frame_bytes
+					data.append_array(data.slice(at, at + frame_bytes))
+			else:
+				data.append_array(data.slice(0, count * frame_bytes))
 	wav.data = data
 	return wav
 
