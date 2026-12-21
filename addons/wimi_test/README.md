@@ -286,6 +286,45 @@ over, so a member one test reassigns is not seen by the tests after it.
 `assert_ne` failed. `expect_script_error` cannot cover an error raised after an
 `await`: the coroutine dies there and the test times out.
 
+### Engine flags for one suite: ENGINE_ARGS
+
+Some engine flags only the command line sets, and one suite may need what the
+others don't: a test of how the view moves at 120 Hz needs `--fixed-fps 120`
+while the simulation's tests run at 90. A suite declares them, and the runner
+runs it in a child Godot:
+
+```gdscript
+extends WimiTestCase              # or WimiNodeTestCase
+
+const ENGINE_ARGS := ["--fixed-fps", "120"]
+
+func test_view_moves_every_frame() -> void: ...
+```
+
+- The child gets the run's own flags first (`--xr-mode off`, the project's
+  `godot_args`), then the suite's, so the suite's wins over the same flag.
+- It is read from the suite or a base script of it; an array of strings, or
+  one string split at spaces.
+- Suites asking for the same flags share one child. Children run after the
+  other suites, one at a time, so a run is never more than two Godots at once
+  (two per part with `WIMI_TEST_PARTS`; a part keeps its child logs in
+  `<logs>/godot/part_<i>/`).
+- Everything works there as in the runner's process: `before_all` /
+  `after_all`, `time_limit`, `expect_script_error`, `--test` filters.
+- A child's lines are printed into the run's output and its tests, checks,
+  failures and expected script errors count in the run's result. A SCRIPT
+  ERROR in its log that no test declared fails the run, even one no test was
+  running for. So does a child that quits early, and one still running when
+  the step's time (`WIMI_TEST_TIMEOUT`) is nearly up: it is killed, never
+  left behind.
+- Each child also writes its own Godot log, `tests_<flags>.log`, next to the
+  step's in `<logs>/godot/`.
+
+The runner's options for this, set by the bash runners: `--engine-args=`,
+`--step-timeout=`, `--log-dir=`; and for the child itself `--suite=<path>`
+(run exactly this file), `--in-process` (ignore `ENGINE_ARGS`) and
+`--results-file=`.
+
 ## Screenshots: WimiShot
 
 ```gdscript

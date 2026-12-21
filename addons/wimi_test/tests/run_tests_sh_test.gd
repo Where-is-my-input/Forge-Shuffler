@@ -5,7 +5,8 @@ extends WimiTestCase
 ## throwaway folder in build/test-user; a test that spins forever (which
 ## the runner's own time limit can't stop) is killed at WIMI_TEST_TIMEOUT; and
 ## the engine flags a project names in project.godot reach every step; and a
-## SCRIPT ERROR a test declared passes the step, but one more in the log fails it.
+## SCRIPT ERROR a test declared passes the step, but one more in the log fails it,
+## in a child run (ENGINE_ARGS) too.
 
 const MODULE := "res://addons/wimi_test"
 const PROBE_NAME := "WimiShProbe"
@@ -80,6 +81,40 @@ static var flag: bool = _not_a_bool()
 
 static func _not_a_bool() -> Variant:
 	return null
+"""
+
+## In a child run of its own (ENGINE_ARGS), logs a SCRIPT ERROR it declared.
+const CHILD_DECLARED_SUITE := """extends WimiTestCase
+
+const ENGINE_ARGS := ["--fixed-fps", "60"]
+
+
+func test_declares_its_error_in_a_child() -> void:
+	expect_script_error("Out of bounds get index '4'")
+	var empty: Array = []
+	var value: Variant = empty[4]
+	check(value == null, "never reached")
+"""
+
+## In a child run, leaves a node that logs a SCRIPT ERROR as the child shuts
+## down, outside any test: the child's tests pass, its log does not.
+const CHILD_STRAY_SUITE := """extends WimiTestCase
+
+const ENGINE_ARGS := ["--fixed-fps", "60"]
+
+
+class Strayer:
+	extends Node
+
+	func _exit_tree() -> void:
+		var empty: Array = []
+		var value: Variant = empty[6]
+		print(value)
+
+
+func test_leaves_an_error_behind() -> void:
+	tree.root.add_child(Strayer.new())
+	check(true, "the test itself passes")
 """
 
 ## cd into the project, drop the WIMI_* settings this run inherited, then run
@@ -164,6 +199,26 @@ func test_a_declared_script_error_passes_the_step() -> void:
 	check_has(stray["text"], "Nil", "and the step names it")
 
 
+func test_script_errors_in_a_child_run_reach_the_step() -> void:
+	var env := ["WIMI_TEST_COPY=1", "WIMI_SKIP_COMPILE=1", "WIMI_TEST_TIMEOUT=120"]
+	var project := _make_project("children")
+	var run := _run_sh(project, env, "--test=child_declared")
+	check_eq(run["code"], 0, "a SCRIPT ERROR a child's test declared doesn't fail the step")
+	check_has(run["text"], "pass  tests", "the tests step passes")
+	var logs := project.path_join("build/test-logs")
+	var log := FileAccess.get_file_as_string(logs.path_join("tests.log"))
+	check_eq(log.count("SCRIPT ERROR"), 1, "the child's error is in the step's log once")
+	check_eq(log.count("expected script errors: 1"), 1, "and counted once")
+	check(FileAccess.file_exists(logs.path_join("godot/tests_fixed-fps_60.log")),
+			"the child's own Godot log is next to the step's")
+	var stray := _run_sh(project, env, "--test=child_")
+	log = FileAccess.get_file_as_string(logs.path_join("tests.log"))
+	check_has(log, "2 passed, 1 failed", "both child tests pass, and the child counts as a failure")
+	check_eq(stray["code"], 1, "a stray error in a child fails the step")
+	check_has(stray["text"], "FAIL  tests", "the tests step fails")
+	check_has(log, "Out of bounds get index '6'", "the stray error is in the step's log")
+
+
 ## A project with this module (without its tests), the probe suites, and
 ## `settings` added to its project.godot.
 func _make_project(folder: String, settings: String = "") -> String:
@@ -179,6 +234,8 @@ func _make_project(folder: String, settings: String = "") -> String:
 	_write(project.path_join("tests/fps_test.gd"), FPS_SUITE)
 	_write(project.path_join("tests/expect_test.gd"), EXPECT_SUITE)
 	_write(project.path_join("tests/expect_stray_test.gd"), STRAY_SCRIPT)
+	_write(project.path_join("tests/child_declared_test.gd"), CHILD_DECLARED_SUITE)
+	_write(project.path_join("tests/child_stray_test.gd"), CHILD_STRAY_SUITE)
 	return project
 
 

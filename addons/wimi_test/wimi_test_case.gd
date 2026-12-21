@@ -15,6 +15,10 @@ extends RefCounted
 ## Nodes given to add_node() are freed after the test; files written under
 ## temp_dir() are deleted when the run ends. A suite whose tests must be in the
 ## scene tree themselves extends WimiNodeTestCase instead.
+##
+## A suite that needs engine flags of its own (a frame rate, say) declares
+## them, const ENGINE_ARGS := ["--fixed-fps", "120"], and runs in a child
+## Godot with them after the run's own (see run_tests.gd).
 
 ## The running SceneTree (the runner itself). Use it for frames and timers.
 var tree: SceneTree

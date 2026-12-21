@@ -3,7 +3,7 @@ extends WimiTestCase
 ## project made in temp_dir(): every suite runs in exactly one part, one total
 ## line sums them, each part has its own user://, and a failing test or a
 ## SCRIPT ERROR in one part fails the run. Two parts at most, so this run is
-## never more than three Godot processes.
+## three Godot processes at once (five while both parts run a child of their own).
 
 const MODULE := "res://addons/wimi_test"
 
@@ -21,6 +21,19 @@ const FAILING_SUITE := """extends WimiTestCase
 
 func test_fails() -> void:
 	check(false, "PROBE made to fail")
+"""
+
+## Asks for engine flags of its own, so it runs in a child Godot of its part.
+const FLAGS_SUITE := """extends WimiTestCase
+
+const ENGINE_ARGS := ["--fixed-fps", "120"]
+
+
+func test_runs_at_120() -> void:
+	print("PROBE ran %s in " + OS.get_user_data_dir())
+	check(true, "ran")
+	await frames(2)
+	check_near(tree.root.get_process_delta_time(), 1.0 / 120.0, 0.0001, "at 120 frames a second")
 """
 
 ## Not a suite, but named like one: loading it logs a SCRIPT ERROR outside any
@@ -105,6 +118,24 @@ func test_a_failure_or_script_error_in_one_part_fails_the_run() -> void:
 	check_eq(spun["code"], 1, "a part that hangs fails the run")
 	check_has(spun["text"], "killed after 8s", "it was killed at its timeout")
 	check_has(spun["text"], "no total: no counts from tests_2", "and no total is made up")
+
+
+func test_each_part_runs_its_own_suites_with_engine_flags() -> void:
+	# a and b ask for the same flags and land in different parts, so two child
+	# Godots with one flag set run at the same time.
+	var project := _make_project("flags", ["c"])
+	for suite: String in ["a", "b"]:
+		_write(project.path_join("tests/%s_test.gd" % suite), FLAGS_SUITE % suite)
+	var run := _run_sh(project, ["WIMI_TEST_PARTS=2"], [])
+	check_eq(run["code"], 0, "the run passes")
+	check_has(run["text"], "      3 passed, 0 failed, 5 checks (", "the total counts the children's tests")
+	for i in 2:
+		var suite: String = ["a", "b"][i]
+		var part := "part_%d" % (i + 1)
+		var log := _log(project, "tests_%d" % (i + 1))
+		check_eq(log.count("PROBE ran %s in " % suite), 1, "%s ran in %s's child" % [suite, part])
+		check_has(_log(project, "godot/%s/tests_fixed-fps_120" % part), "PROBE ran %s in " % suite,
+				"%s keeps its child's log apart" % part)
 
 
 func test_the_part_option_and_bad_values() -> void:

@@ -259,7 +259,8 @@ run() {
 	if [ -d "addons/$name/tests" ]; then
 		module="$name"
 		own_user_run "$name" "$LOGS/$label.log" --headless --path . --script res://addons/wimi_test/run_tests.gd \
-			-- --only-dirs "--dir=res://addons/$name/tests"
+			-- --only-dirs "--dir=res://addons/$name/tests" "--engine-args=${EXTRA[*]-}" \
+			"--step-timeout=$TIMEOUT" "--log-dir=$GODOT_LOGS/$label"
 	else
 		local flags
 		flags=$(suite_flags "$name")

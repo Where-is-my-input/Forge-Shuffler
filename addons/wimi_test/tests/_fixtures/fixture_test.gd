@@ -26,4 +26,5 @@ func test_script_error_in_coroutine() -> void:
 
 
 func test_hangs() -> void:
-	await tree.create_timer(60.0).timeout
+	# A minute of real time: a game timer runs out early under --fixed-fps.
+	await wait_until(func() -> bool: return false, 60.0)

@@ -125,6 +125,20 @@ func test_declares_its_error() -> void:
 	check(value == null, "never reached")
 """
 
+## A module's suite that asks for engine flags: it runs in a child of the
+## module's process, and declares a SCRIPT ERROR there.
+const CHILD_SUITE := """extends WimiTestCase
+
+const ENGINE_ARGS := ["--fixed-fps", "60"]
+
+
+func test_declares_its_error_in_a_child() -> void:
+	expect_script_error("Out of bounds get index '5'")
+	var empty: Array = []
+	var value: Variant = empty[5]
+	check(value == null, "never reached")
+"""
+
 ## A stand-in for Godot: records its arguments in calls.txt beside it; a_test
 ## doesn't start the first time, b_test never does (exit 127, as `timeout`
 ## gives when it can't run the engine), and everything else passes.
@@ -242,8 +256,10 @@ func test_known_failures_and_script_errors() -> void:
 	check_has(text, "script errors (each fails its suite):\n  error_test - SCRIPT ERROR", "and again in the summary")
 	check_has(text, "FAILED: error_test\n", "only error_test fails the run")
 	check_has(text, "pass  wimi_probe (", "a module's declared SCRIPT ERROR passes it")
-	check_has(FileAccess.get_file_as_string(_logs().path_join("wimi_probe.log")), "expected script errors: 1",
-			"(its log has the error and its declaration)")
+	check_has(FileAccess.get_file_as_string(_logs().path_join("wimi_probe.log")), "expected script errors: 2",
+			"(its log has the errors and their declarations, one from a child run)")
+	check(FileAccess.file_exists(_logs().path_join("godot/wimi_probe/tests_fixed-fps_60.log")),
+			"the child run of a module keeps its Godot log in a folder of the module's")
 
 
 func test_a_throwaway_user_dir_for_each() -> void:
@@ -339,6 +355,7 @@ func _make_project(folder: String) -> String:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(MODULE.path_join(file)), addon.path_join(file))
 	_write(path.path_join("addons/wimi_probe/tests/probe_test.gd"), MODULE_SUITE)
 	_write(path.path_join("addons/wimi_probe/tests/declared_test.gd"), DECLARED_SUITE)
+	_write(path.path_join("addons/wimi_probe/tests/child_test.gd"), CHILD_SUITE)
 	_write(path.path_join("tests/plain_test.gd"), PLAIN_SUITE)
 	_write(path.path_join("tests/test_prefix.gd"), PLAIN_SUITE)
 	_write(path.path_join("tests/fps_test.gd"), FPS_SUITE)

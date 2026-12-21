@@ -5,6 +5,7 @@ extends WimiTestCase
 ## expect_script_error (a declared error passes, a missing or an undeclared
 ## one fails).
 
+const Runner := preload("res://addons/wimi_test/run_tests.gd")
 const HOOK_FIXTURES := "res://addons/wimi_test/tests/_hook_fixtures"
 
 
@@ -59,6 +60,10 @@ func _child_output() -> String:
 	var args := PackedStringArray([
 		"--headless", "--path", ProjectSettings.globalize_path("res://"),
 		"--log-file", ProjectSettings.globalize_path(temp_dir().path_join("hooks.log")),
+	])
+	# This run's engine flags: a game with OpenXR on must not start a headset here.
+	args.append_array(Runner.run_engine_args())
+	args.append_array([
 		"--script", "res://addons/wimi_test/run_tests.gd",
 		"--", "--dir=" + HOOK_FIXTURES, "--only-dirs", "--timeout=5",
 	])

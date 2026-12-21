@@ -7,7 +7,8 @@ extends Node
 ## Everything else is as in WimiTestCase: the same check_* helpers, signal
 ## watching, waits, before_all/after_all, before_each/after_each, time_limit
 ## and expect_script_error, and a test fails on a failed check, a SCRIPT ERROR
-## or a timeout. (It forwards each helper to a WimiTestCase it holds, so the
+## or a timeout, and ENGINE_ARGS runs the suite in a child Godot with flags of
+## its own. (It forwards each helper to a WimiTestCase it holds, so the
 ## two kinds of suite check and wait the same way.)
 ##
 ##   extends WimiNodeTestCase

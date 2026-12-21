@@ -52,6 +52,10 @@
 # project's user://logs (which keeps only the last few: test runs would push
 # out the developer's own game logs).
 #
+# A suite that declares ENGINE_ARGS runs in a child Godot of the tests step
+# with those flags after these (see run_tests.gd): its log is printed into the
+# step's, so everything below covers it too.
+#
 # A step fails on a non-zero exit, on any "SCRIPT ERROR" in its log (but
 # those its tests declared with expect_script_error()), when its output lacks
 # the line "RESULT: all checks passed" (a script that quit() the tree ended it
@@ -278,7 +282,9 @@ run_parts() {
 		(
 			[ -n "${USER_HOME:-}" ] && use_user_dir "$USER_HOME/part_$i"
 			start=$(date +%s)
-			engine "tests_$i" --headless --path . --script res://addons/wimi_test/run_tests.gd -- "$@" "--part=$i/$PARTS" &
+			# Each part keeps the logs of its suites' own child Godots (ENGINE_ARGS) apart.
+			engine "tests_$i" --headless --path . --script res://addons/wimi_test/run_tests.gd -- \
+				--engine-args="${EXTRA[*]}" --step-timeout="$TIMEOUT" --log-dir="$LOG_DIR_ABS/part_$i" "$@" "--part=$i/$PARTS" &
 			child=$!
 			trap 'kill "$child" 2> /dev/null' TERM
 			wait "$child"
@@ -322,7 +328,11 @@ if [ "$PARTS" -gt 1 ]; then
 	run_parts "$@"
 else
 	echo "== tests"
-	step tests --headless --path . --script res://addons/wimi_test/run_tests.gd -- "$@"
+	# The runner starts a child Godot for suites that ask for their own engine
+	# flags (ENGINE_ARGS): it gives them this step's flags, kills them before this
+	# step's timeout, and logs them next to this step's log.
+	step tests --headless --path . --script res://addons/wimi_test/run_tests.gd -- \
+		--engine-args="${EXTRA[*]}" --step-timeout="$TIMEOUT" --log-dir="$LOG_DIR_ABS" "$@"
 	grep -m1 -E "^[0-9]+ passed, [0-9]+ failed" "$LOGS/tests.log" | tr -d '\r' | sed 's/^/      /'
 
 	if [ -n "${USER_HOME:-}" ] && user_dir_unused "$USER_HOME"; then
