@@ -66,7 +66,7 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N10 (M) - cards that deal, lift, fly and shuffle
+- N10 (M) - cards that deal, lift, fly and shuffle (being built: Claude)
 - N11 (M) - hits that land: numbers, flashes, hit stop, shake (after N10)
 - N12 (M) - the enemy's attack you can see coming and feel (after N11)
 - N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11)
