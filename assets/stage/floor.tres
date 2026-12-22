@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://addons/wimi_shaders/ps1_model.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/stage/floor.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/affine = 0.7
+shader_parameter/light_color = Vector3(1.5, 1.5, 1.5)
+shader_parameter/fog_color = Color(0.055, 0.05, 0.068, 1)
+shader_parameter/fog_near = 6.0
+shader_parameter/fog_far = 12.5

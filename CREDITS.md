@@ -8,6 +8,14 @@ or the script that makes it. The in-game credits screen is `Scenes/credits.tscn`
 - **Art:** @Makaai_, @Ikkisoad (everything in `Art/`).
 - **Code:** @Ikkisoad.
 
+## The battle's 3D room
+
+| File | What | Source | Licence |
+|---|---|---|---|
+| `assets/stage/room.glb` | The dungeon: walls, arch, pillars, torches, floor | generated: `tools/blender/dungeon_room.py`, run by Blender | the team's own |
+| `assets/stage/wall.png`, `assets/stage/floor.png`, `assets/stage/trim.png`, `assets/stage/flame.png` | Its textures and the torches' flame | generated: `tools/paint_stage.gd` | the team's own |
+| `assets/enemies/*.png` | The 13 enemy drawings, 256 pixels on their longer side | made by `tools/shrink_enemies.gd` from the drawings in `Art/` by @Makaai_ and @Ikkisoad | the team's own |
+
 ## Music
 
 | File | What | Source | Licence |
