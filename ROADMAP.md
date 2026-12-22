@@ -72,6 +72,7 @@ items wait for that one to land first (they change the same code).
 **Tier C**
 
 - N20 (L) - the game in 3D, in the style of the PS1 (after N21)
+
 **Tier D**
 
 **Tier E**
@@ -211,6 +212,37 @@ None open. The ones fixed on 21 December 2026 are in
 ## Later
 Ideas outside the queue, not to be started until you say so.
 
-- A best floor saved between sessions (today the record lasts until the game is closed).
-- Translations: the card art carries its English text ("Deals damage", "Heals").
-- A settings page (music and sound volume, fullscreen).
+- Translations: the card art carries its English text ("Deals damage", "Heals"). Easier after N20, which
+  makes the cards anew.
+
+### Proposals (Claude, 22 December 2026)
+What would most improve the game now, in the order Claude would build them. None is started, and none has
+a number: a yes in [QUESTIONS.md](QUESTIONS.md) puts it in the queue.
+
+- **The record survives closing the game (S).** Today the best floor is forgotten as soon as you go back
+  to the main menu and press Play.
+  - It is saved on the PC, or in the browser for the web build (`wimi_storage`), and shown on the main menu.
+  - **Done when:** you close the game, open it, and your record is still there.
+- **A settings page: music, sounds, fullscreen, faster turns (S).** There is no way to turn the music down,
+  and each turn has pauses that a player who knows the game may not want.
+  - From the main menu and the pause menu, with `wimi_settings` and `wimi_ui`; kept between sessions.
+  - **Done when:** each setting works at once, with the mouse, the keys and a controller.
+- **How far a run really goes, measured (S).** The numbers are the jam's, and nobody knows on which floor
+  runs end or which enemy ends them.
+  - A tool plays thousands of runs without a screen, with a few simple ways of playing, and writes a table:
+    floors reached, what killed you, how much ore and how many buffs were used.
+  - **Done when:** the table is in `docs/analysis/`, with what Claude would change in the numbers, for you
+    to choose. The next three lean on it.
+- **You see the enemy's next hit, not only its range (M).** Today "Hits 1–6" makes Block a guess. If the
+  hit is rolled before you play, "Hits for 5 next" makes each turn a decision: block it, heal, or race it.
+  - It makes the game easier, so the enemies' numbers may have to go up a little.
+  - **Done when:** the number shown is always the hit that comes, and the preview of a card counts it in.
+- **You choose cards on the way up (M).** The deck is always the same 15 cards; only Regenerate changes
+  one, at random.
+  - Every third floor, with the special ores, you are shown three new cards and may put one in the place of
+    one of yours.
+  - **Done when:** two runs can end with decks that play differently because of what you picked.
+- **A boss every ten floors (M).** The climb is the same four enemies forever, with bigger numbers.
+  - A boss has two traits at once (steals healing and breaks block, say) and gives a reward of its own. It
+    can start as a bigger, recoloured enemy, with no new art.
+  - **Done when:** floor 10 feels like an arrival, and its traits are written under its HP bar like the others'.
