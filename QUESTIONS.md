@@ -162,8 +162,12 @@ taken in. So save, then say so.
   - Esc on an open pile now closes the pile instead of pausing over it. Fine?
     - **Claude's choice (22 December 2026):** Fine: Esc leaves what is in front, as in the menus.
 
-- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). The room is in the game, and the enemies are next as 3D
-  models. Two choices are left:
+- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). [Samara](docs/roadmap-built.md#n20b-samara-as-a-3d-model) is a
+  3D model since 0.10.0: [in motion](build/questions/n20b/samara.mp4),
+  [each drawing beside its model](build/questions/n20b/drawing-and-model.png), [her moves](build/questions/n20b/moves.png).
+  The other three are being made the same way.
+  - Is she still the Samara you know? Her head is a sixth bigger than drawn and her face two fifths, so that the
+    eye and the smile read in the big pixels, and Samara III's black is a little lighter, to stand out from the arch.
   - Laying @Makaai_'s and @Ikkisoad's drawings over models changes how their art is seen. Do you want to
     show them Samara's pictures before a build with the models goes out?
   - The forge's 15 card panels hide most of a 3D forge. Leave the screen as it is, or rearrange it?
