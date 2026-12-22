@@ -415,7 +415,7 @@ def head(body):
     show = [face_uv(0.09, 0.27, 0.15), face_uv(0.10, 0.10, 0.13), face_uv(0.10, 0.06, 0.13)]
     for i in range(3):
         # Light along the top and dark under it, or it is lost against the face.
-        body.skin("head", 0.60 if i == 1 else 1.5, 0.7)
+        body.skin("head", 0.72 if i == 1 else 1.5, 0.7)
         k = (i + 1) % 3
         four = [base[i], base[k], neck[k], neck[i]]
         put(four, [show[i], show[k], show[k], show[i]], sum(four, Vector()) / 4 - middle)
@@ -548,11 +548,12 @@ def step(at, base):
 
 
 def idle():
-    """It runs on the spot, slowly, and slowest where the drawing has it; both fires burn."""
-    steps, keys = 54, {}
+    """It runs on the spot: it hangs in the pose of the drawing for more than half of the time, then
+    steps through, taller as its legs pass; both fires burn."""
+    steps, keys = 60, {}
     for i in range(steps + 1):
         u = i / steps
-        at = u - 0.085 * math.sin(math.tau * u)
+        at = u - 0.130 * math.sin(math.tau * u)
 
         def wave(late=0.0, times=1, t=u):
             return math.sin(math.tau * t * times - late)
@@ -562,12 +563,12 @@ def idle():
             return math.sin(math.tau * at * times - late) + math.sin(late)
         twist = 1.0 - math.cos(math.tau * at)
         reach = [Vector(REST[b][k] for k in "xyz") for b in ("arm_a", "arm_b", "hand")]
-        reach[0] += Vector((0.05 * swing(0, 2), 0.09 * swing(0.3, 2), 0.05 * twist))
+        reach[0] += Vector((0.05 * swing(0, 2), 0.06 * swing(0.3, 2) - 0.09 * (1.0 - math.cos(2 * math.tau * at)), 0.05 * twist))
         reach[1] += Vector((0.08 * swing(0.5, 2), 0, 0.10 * swing(0.4)))
         reach[2] += Vector((0.09 * swing(0.9, 2), 0, 0.14 * swing(0.8)))
         pose = arm(*reach)
         pose.update({
-            "hips": {"move": (0, 0.055 * (1.0 - math.cos(2 * math.tau * at)) + 0.010 * swing(0.6, 2), 0), "yaw": 7.0 * twist},
+            "hips": {"move": (0, 0.080 * (1.0 - math.cos(2 * math.tau * at)) + 0.010 * swing(0.6, 2), 0), "yaw": 7.0 * twist},
             "chest": {"yaw": -10.0 * twist, "roll": 1.6 * swing(0.4, 2), "pitch": 2.0 * swing(0.2, 2)},
             "head": {"roll": 2.6 * swing(0.8, 2), "yaw": 2.0 * swing(0.3), "pitch": 2.4 * swing(1.2, 2)},
             "jaw": {"pitch": 1.0 + 1.5 * wave(0.5, 2)},
@@ -578,7 +579,7 @@ def idle():
             "glow_a": {"size": 1.0 + 0.05 * wave(0.9, 7), "roll": 5.0 * wave(0.4, 5), "yaw": 14.0 * wave(0.2, 3)},
             "glow_b": {"size": 1.0 + 0.12 * wave(2.2, 6), "roll": 11.0 * wave(1.6, 5), "yaw": 10.0 * wave(1.0, 4)},
             "leg_r": step(at, 0.0), "leg_l": step(at + 0.5, 0.5)})
-        keys[1.8 * u] = (pose, "line")
+        keys[2.0 * u] = (pose, "line")
     return keys
 
 
@@ -609,7 +610,7 @@ SWEPT = dict(arm((0.50, -0.50, 0.70), (0.82, -0.50, 0.30), (0.88, -0.42, 0.20)),
 # Thrown back, the fires blown flat.
 STRUCK = dict(arm((-0.86, 0.45, 0.10), (-0.55, 0.82, -0.10), (-0.35, 0.90, -0.20)), **{
     "hips": {"move": (0.10, -0.06, -0.18), "yaw": -6, "pitch": -8}, "chest": {"yaw": -8, "pitch": -18, "roll": -12},
-    "head": {"yaw": 14, "pitch": -20, "roll": -12}, "jaw": {"pitch": 26}, "stump": {"pitch": -30, "roll": 34},
+    "head": {"yaw": 34, "pitch": -10, "roll": -16}, "jaw": {"pitch": 26}, "stump": {"pitch": -30, "roll": 34},
     "fire_a": {"roll": -16}, "fire_b": {"roll": -52, "pitch": -12}, "fire_c": {"roll": -66, "pitch": -14}, "glow_a": {"roll": -46}, "glow_b": {"roll": -64},
     "leg_r": {"foot": (0.02, 0.10, 0.06), "roll": -14}, "leg_l": {"foot": (-0.18, -0.18, 0.02), "roll": -90}})
 SWAYED = dict(arm((-0.70, 0.62, 0.20), (-0.02, 0.98, 0.18), (0.30, 0.92, 0.10)), **{
