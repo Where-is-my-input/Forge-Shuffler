@@ -28,13 +28,15 @@ FPS = 30
 
 
 class Drawing:
-    """A drawing `units` wide and tall, shown `tall` metres tall and `wide` wide."""
+    """A drawing `units` wide and tall, shown `tall` metres tall and `wide` wide. It stands
+    `back` metres behind the spot its feet are said to be at: what comes out of it then
+    does so round that spot."""
 
-    def __init__(self, units, tall, wide):
-        self.units, self.tall, self.wide = units, tall, wide
+    def __init__(self, units, tall, wide, back=0.0):
+        self.units, self.tall, self.wide, self.back = units, tall, wide, back
 
     def at(self, x, y, z=0.0):
-        return Vector((self.x(x), self.y(y), z))
+        return Vector((self.x(x), self.y(y), z - self.back))
 
     def x(self, x):
         return (x / self.units[0] - 0.5) * self.wide
@@ -71,16 +73,17 @@ class Patch:
 
 class Body(lib.Sheet):
     """Faces, each corner with its bones, and each face with how much light its place
-    gets (`shade`: less inside a sleeve or under a hem)."""
+    gets (`shade`: less inside a sleeve or under a hem; `lamps`: the torches alone)."""
 
     def __init__(self, name, size=128):
         super().__init__(name, size)
         self.carried = "root"
         self.shade = 1.0
-        self.extra = []  # (weights of each corner, shade)
+        self.lamps = 1.0
+        self.extra = []  # (weights of each corner, shade, lamps)
 
-    def skin(self, carried, shade=1.0):
-        self.carried, self.shade = carried, shade
+    def skin(self, carried, shade=1.0, lamps=1.0):
+        self.carried, self.shade, self.lamps = carried, shade, lamps
 
     def weights(self, p):
         if isinstance(self.carried, str):
@@ -92,7 +95,7 @@ class Body(lib.Sheet):
     def face(self, points, uvs, looks, normals=None):
         super().face(points, uvs, looks, normals)
         kept = self.faces[-1][0]
-        self.extra.append(([self.weights(p) for p in kept], self.shade))
+        self.extra.append(([self.weights(p) for p in kept], self.shade, self.lamps * self.shade))
 
     def drawn(self, points, patch, looks=(0, 0, 1)):
         """A face whose corners are places in the drawing, (x, y, z), showing them."""
@@ -185,7 +188,7 @@ class Body(lib.Sheet):
         its bones."""
         kept = self.extra
         verts, polys, uvs, colours, lamps, carried = [], [], [], [], [], []
-        for (points, face_uvs, normals), (weights, shade) in zip(self.faces, kept):
+        for (points, face_uvs, normals), (weights, shade, near) in zip(self.faces, kept):
             poly = []
             n = normals[0]
             for p, uv, w in zip(points, face_uvs, weights):
@@ -194,7 +197,7 @@ class Body(lib.Sheet):
                 still, a, b = light(p, n)
                 uvs.append((uv[0], 1.0 - uv[1]))
                 colours.append([min(c * shade, 1.0) for c in still] + [1.0])
-                lamps.append((a * shade, 1.0 - b * shade))
+                lamps.append((a * near, 1.0 - b * near))
                 carried.append(w)
             polys.append(poly)
         me = bpy.data.meshes.new(self.name)
@@ -311,14 +314,14 @@ def lamp(p, n, at):
     """How much of the flame at `at` reaches a face."""
     to = Vector(at) - p
     d = to.length
-    facing = 0.58 * max(0.0, n.dot(to / max(d, 0.001)) * 1.2 - 0.2)
+    facing = 0.42 * max(0.0, n.dot(to / max(d, 0.001)) * 1.2 - 0.2)
     return facing * (max(0.0, 1.0 - (d / 5.5) ** 2) ** 2) / (1.0 + (d / 0.72) ** 2)
 
 
 def light(p, n):
     """The drawing as it was drawn where it looks at you, darker as it turns away and
     down by the floor, and a torch on either side."""
-    still = 0.36 + 0.50 * max(0.0, n.z) + 0.10 * n.y
+    still = 0.38 + 0.53 * max(0.0, n.z) + 0.10 * n.y
     still *= 0.78 + 0.22 * lib.smoothstep(0.0, 0.7, p.y)
     a, b = [lamp(p, n, at) for at in FLAMES]
     return (still * 0.98, still, still * 1.04), a, b

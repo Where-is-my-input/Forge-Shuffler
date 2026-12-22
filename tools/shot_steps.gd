@@ -50,7 +50,10 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		elif _options.has("play") or not _options.has("frames"):
 			battle.player.cards.finishMotion()
 	if battle != null and _options.has("take"):
-		_pose(battle)
+		var take: PackedStringArray = _option("take", "idle:0").split(":")
+		var posed: Enemy = battle.enemies.current()
+		_hold(posed, StringName(take[0]), take[1].to_float())
+		posed.figure.model.rotation_degrees.y = _option("turn", "0").to_float()
 	if battle != null and _options.has("card"):
 		_lift_card(battle, _option("card", "0").to_int())
 	if battle != null and _options.has("play"):
@@ -75,6 +78,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		button.pressed.emit()
 	for step: String in _option("steps", "").split(",", false):
 		await _press(step)
+	if battle != null and _options.has("look"):
+		return await _save_look(battle)
 	if battle != null and _options.has("roster"):
 		return await _save_roster(battle)
 	if _options.has("frames"):
@@ -152,20 +157,117 @@ func _save_roster(battle: BattleScene) -> int:
 	return 0 if saved == OK else 1
 
 
-## Holds the enemy in --take=<name>:<seconds>, turned by --turn, where its attack has it then.
-func _pose(battle: BattleScene) -> void:
-	var enemy: Enemy = battle.enemies.current()
-	var take: PackedStringArray = _option("take", "idle:0").split(":")
-	if take[0] == "draw_back":
-		enemy.lungeSize = Enemy.DRAWN_BACK_SIZE
-		enemy.lunge = Enemy.DRAWN_BACK
-		enemy.lean = Enemy.DRAWN_BACK_LEAN
-	elif take[0] == "strike":
-		enemy.reach()
-	enemy.figure.play(StringName(take[0]), take[1].to_float())
+## Holds the enemy in this take, `seconds` in, where its moves have it at that moment.
+func _hold(enemy: Enemy, take: StringName, seconds: float) -> void:
+	enemy.rest()
+	match take:
+		EnemyFigure.DRAW_BACK:
+			enemy.lungeSize = Enemy.DRAWN_BACK_SIZE
+			enemy.lunge = Enemy.DRAWN_BACK
+			enemy.lean = Enemy.DRAWN_BACK_LEAN
+		EnemyFigure.STRIKE:
+			enemy.reach()
+			enemy.stopAttack()
+		EnemyFigure.HIT:
+			enemy.recoil = Enemy.RECOIL
+		EnemyFigure.FALL:
+			enemy.fall = pow(seconds / Enemy.FALL_SECONDS, 2.0)
+	enemy.figure.play(take, seconds)
 	enemy.figure.set_process(false)
-	if enemy.figure.model != null:
-		enemy.figure.model.rotation_degrees.y = _option("turn", "0").to_float()
+
+
+## Nothing but the room and who stands in it.
+func _clear_view(battle: BattleScene) -> void:
+	for shown: Node in battle.game_scene.get_children():
+		if shown is CanvasItem and shown != battle.stage and shown != battle.enemies:
+			(shown as CanvasItem).visible = false
+	var enemy: Enemy = battle.enemies.current()
+	# Its bar and its panel come and go with it (Enemy.place()): out of the view, then.
+	enemy.hp.position.y -= 5000.0
+	enemy.intent_panel.position.y -= 5000.0
+	for card: Node in battle.player.cards.get_children():
+		(card as Card).visible = false
+	battle.stage.driftStrength = 0.0
+
+
+## Saves what --look asks for, a 3D enemy in the room without the cards and the bars:
+## "variants", its three drawings each beside its model, as tall; or "takes", each take at
+## its strongest moment.
+func _save_look(battle: BattleScene) -> int:
+	_clear_view(battle)
+	var enemy: Enemy = battle.enemies.current()
+	var images: Array[Image] = []
+	var labels: Array[String] = []
+	var columns: int = 3
+	if _option("look", "") == "variants":
+		columns = 6
+		for variant: int in 3:
+			enemy.data.variant = variant
+			enemy.setup(enemy.data)
+			_hold(enemy, EnemyFigure.IDLE, 0.3)
+			var number: String = ["I", "II", "III"][variant]
+			images.append(_drawing(enemy.data, Vector2i(330, 430)))
+			labels.append("%s: the drawing" % number)
+			images.append_array(await WimiShot.capture(_tree.root, 1, 0.0, 0.2, Rect2i(407, 0, 330, 430)))
+			labels.append("%s: in the game" % number)
+	else:
+		var moments: Array[Array] = [[EnemyFigure.IDLE, 0.4, "idle"], [EnemyFigure.DRAW_BACK, 0.3, "draw_back"],
+			[EnemyFigure.STRIKE, Enemy.LUNGE_SECONDS, "strike, as it lands"], [EnemyFigure.STRIKE, 0.3, "strike, on past you (a miss)"],
+			[EnemyFigure.HIT, 0.0, "hit"], [EnemyFigure.FALL, 0.45, "fall"]]
+		for moment: Array in moments:
+			var take: StringName = moment[0]
+			var seconds: float = moment[1]
+			_hold(enemy, take, seconds)
+			if images.size() == 3:
+				enemy.lunge = Enemy.PAST
+				enemy.lungeSize = Enemy.PAST_SIZE
+				enemy.lean = Enemy.PAST_LEAN
+			images.append_array(await WimiShot.capture(_tree.root, 1, 0.0, 0.2, Rect2i(186, 0, 780, 648)))
+			labels.append(str(moment[2]))
+	var path: String = WimiShot.out_dir("build/shots").path_join(_option("name", "shot.png"))
+	var saved: Error = await _save_labelled(images, labels, columns, path)
+	print("shot: %s (%d pictures, %s)" % [ProjectSettings.globalize_path(path), images.size(), error_string(saved)])
+	return 0 if saved == OK else 1
+
+
+## The drawing of this enemy as the battle showed it when it was flat, on a plain ground.
+func _drawing(data: EnemyData, cell: Vector2i) -> Image:
+	var names: Array[String] = ["mina_maluca", "samara2", "samara3"]
+	var drawing: Image = Image.load_from_file(ProjectSettings.globalize_path("res://Art/%s.png" % names[data.variant]))
+	drawing.convert(Image.FORMAT_RGBA8)
+	drawing.fix_alpha_edges()
+	var tall: int = roundi(EnemyFigure.TALL[data.kind])
+	# It was shown a third taller than it was drawn.
+	drawing.resize(roundi(tall * 0.7619 * drawing.get_width() / drawing.get_height()), tall, Image.INTERPOLATE_LANCZOS)
+	var ground: Image = Image.create_empty(cell.x, cell.y, false, Image.FORMAT_RGBA8)
+	ground.fill(Color8(58, 62, 74))
+	ground.blend_rect(drawing, Rect2i(Vector2i.ZERO, drawing.get_size()), Vector2i(floori((cell.x - drawing.get_width()) / 2.0), 2))
+	return ground
+
+
+## The pictures in one, `columns` to a row, each with its label under it.
+func _save_labelled(images: Array[Image], labels: Array[String], columns: int, path: String) -> Error:
+	const LABEL: int = 40
+	var cell: Vector2i = images[0].get_size()
+	var page: SubViewport = SubViewport.new()
+	page.size = Vector2i(cell.x * columns, (cell.y + LABEL) * ceili(images.size() / float(columns)))
+	page.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_tree.root.add_child(page)
+	for i: int in images.size():
+		var at: Vector2 = Vector2((i % columns) * cell.x, floori(i / float(columns)) * (cell.y + LABEL))
+		var shown: Sprite2D = Sprite2D.new()
+		shown.texture = ImageTexture.create_from_image(images[i])
+		shown.centered = false
+		shown.position = at
+		page.add_child(shown)
+		var label: Label = Label.new()
+		label.text = labels[i]
+		label.add_theme_font_size_override(&"font_size", 24)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.position = at + Vector2(0, cell.y + 2)
+		label.size = Vector2(cell.x, LABEL)
+		page.add_child(label)
+	return await WimiShot.save(page, path)
 
 
 ## Sets the HP, block and bleeding the options give, and shows them.

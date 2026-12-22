@@ -25,7 +25,7 @@ OUT = os.path.join(lib.ROOT, "assets", "enemies", "samara.glb")
 STRIKE_LANDS = 0.14
 
 # Drawn 1919 units wide and 1932 tall; the battle shows her a third taller than drawn.
-D = figure.Drawing((1919, 1932), 2.72, 2.72 * 194.0 / 256.0)
+D = figure.Drawing((1919, 1932), 2.72, 2.72 * 194.0 / 256.0, 0.12)
 FACE = D.patch((0, 0, 32, 64), [(845, 50), (1005, 50), (845, 340)])
 HAIR = D.patch((32, 0, 32, 64), [(770, 0), (1110, 0), (770, 760)])
 CAPE = D.patch((64, 0, 64, 64), [(615, 290), (1265, 290), (615, 1140)])
@@ -86,6 +86,7 @@ def skirt(body):
     folds = [1.0, 0.93, 1.02, 0.94, 1.0, 1.0, 1.0, 1.0, 1.0, 0.94, 1.02, 0.93]
     rings = []
     for y, left, right, front, back, fold in (
+            (860, 850, 1056, 0.10, 0.10, 0.0),
             (1040, 800, 1115, 0.13, 0.13, 0.0), (1250, 742, 1192, 0.20, 0.18, 0.4),
             (1480, 712, 1252, 0.26, 0.23, 0.8), (1700, 672, 1325, 0.32, 0.28, 1.0),
             (1840, 575, 1402, 0.36, 0.32, 1.2)):
@@ -94,7 +95,7 @@ def skirt(body):
     # The hem trails out at the sides, and lifts a little over her feet.
     low = [1898, 1896, 1900, 1912, 1914, 1916, 1918, 1916, 1914, 1912, 1900, 1896]
     rings.append([(x, y, z * folds[i]) for i, (x, y, z) in
-                  enumerate(body.ring(D, turns, low, 430, 1512, 0.41, 0.38, 955))])
+                  enumerate(body.ring(D, turns, low, 430, 1512, 0.40, 0.38, 955))])
     body.skin(skirt_bones)
     # The first ring is up inside the upper robe, in its shadow.
     body.shell(rings, SKIRT)
@@ -110,14 +111,14 @@ def cape(body):
     rings.append(body.ring(D, turns, hem, 630, 1256, 0.31, 0.28, 940))
     body.skin(cape_bones)
     body.shell(rings, CAPE)
-    # Under it, the dark between it and the lower robe.
-    body.skin(cape_bones, 0.10)
+    # Its inside, as high as the robe goes: dark, and out of the lower robe's way.
+    body.skin(cape_bones, 0.6)
     low = rings[-1]
     for i in range(len(low)):
         k = (i + 1) % len(low)
         a, b = D.at(*low[i]), D.at(*low[k])
-        inside = D.at(945, 960)
-        body.face([a, b, inside], [SKIRT.part(0.5, 0.1), SKIRT.part(0.55, 0.1), SKIRT.part(0.5, 0.05)], (0, -1, 0))
+        inside = D.at(945, 420)
+        body.face([a, b, inside], [SKIRT.part(0.5, 0.1), SKIRT.part(0.55, 0.1), SKIRT.part(0.5, 0.05)], (-(a + b).x, 0, -(a + b).z))
 
 
 def head(body):
@@ -206,7 +207,7 @@ def arm(body, side):
     body.spike([at(410, 1650, 0.18), at(440, 1650, 0.20), at(470, 1612, 0.17)], at(442, 1742, 0.18), dark, tip)
 
     # The blade: an edge all round, and a ridge along it on either face.
-    body.skin("blade_" + s)
+    body.skin("blade_" + s, 1.1, 0.45)
 
     def forward(y):
         return 0.17 + 0.13 * lib.smoothstep(1500, 900, y)
@@ -229,12 +230,12 @@ def toes(body):
     tx, ty, tw, th = TOES
     for left, right in ((676, 800), (1106, 1254)):
         a, b = D.x(left), D.x(right)
-        front = [Vector((a, 0.055, 0.34)), Vector((b, 0.055, 0.34)), Vector((b, 0.045, 0.455)), Vector((a, 0.045, 0.455))]
+        front = [Vector((a, 0.055, 0.20)), Vector((b, 0.055, 0.20)), Vector((b, 0.045, 0.325)), Vector((a, 0.045, 0.325))]
         body.face(front, [(tx + 1, ty + 1), (tx + tw - 1, ty + 1), (tx + tw - 1, ty + th * 0.5), (tx + 1, ty + th * 0.5)], (0, 1, 0))
-        down = [front[3], front[2], Vector((b, 0.0, 0.465)), Vector((a, 0.0, 0.465))]
+        down = [front[3], front[2], Vector((b, 0.0, 0.335)), Vector((a, 0.0, 0.335))]
         body.face(down, [(tx + 1, ty + th * 0.5), (tx + tw - 1, ty + th * 0.5), (tx + tw - 1, ty + th - 1), (tx + 1, ty + th - 1)], (0, 0, 1))
         for x, looks in ((a, -1), (b, 1)):
-            body.face([Vector((x, 0.055, 0.34)), Vector((x, 0.045, 0.455)), Vector((x, 0.0, 0.465)), Vector((x, 0.0, 0.34))], [(tx + 3, ty + 4)] * 4, (looks, 0, 0))
+            body.face([Vector((x, 0.055, 0.20)), Vector((x, 0.045, 0.325)), Vector((x, 0.0, 0.335)), Vector((x, 0.0, 0.20))], [(tx + 3, ty + 4)] * 4, (looks, 0, 0))
 
 
 # --- What she does ---------------------------------------------------------------------
@@ -258,9 +259,9 @@ def idle():
         def wave(late=0.0, times=1):
             return math.sin(t * times - late)
         keys[seconds * i / steps] = {
-            "body": {"roll": 1.6 * wave(), "yaw": 7.0 * wave(0.3), "pitch": 1.0 * wave(0, 2)},
-            "chest": {"roll": 1.4 * wave(0.4), "yaw": 6.0 * wave(0.7), "pitch": 1.5 + 1.5 * wave(0.8, 2)},
-            "head": {"roll": -3.0 - 7.0 * wave(1.0), "yaw": -9.0 * wave(0.9), "pitch": 2.0 + 3.0 * wave(1.6, 2)},
+            "body": {"roll": 1.6 * wave(), "yaw": 10.0 * wave(0.3), "pitch": 1.0 * wave(0, 2)},
+            "chest": {"roll": 1.4 * wave(0.4), "yaw": 9.0 * wave(0.7), "pitch": 1.5 + 1.5 * wave(0.8, 2)},
+            "head": {"roll": -3.0 - 7.0 * wave(1.0), "yaw": -15.0 * wave(0.9), "pitch": 2.0 + 3.0 * wave(1.6, 2)},
             "hem": {"yaw": 3.0 * wave(1.2), "move": (0.012 * wave(1.5), 0, 0)},
             "arm_l": {"roll": 2.5 * wave(0.9) - 1.5, "pitch": 4.0 * wave(1.3)},
             "arm_r": {"roll": 2.5 * wave(1.3) + 1.5, "pitch": 4.0 * wave(2.3)},
@@ -272,13 +273,13 @@ def idle():
 
 
 # Drawn up, her arms out and the blades over her head like a mantis.
-RAISED = both({"arm": {"roll": -62, "yaw": -14, "pitch": 10}, "fore": {"roll": -34, "yaw": -8}, "blade": {"roll": -12, "pitch": -14}},
+RAISED = both({"arm": {"roll": -66, "yaw": -12, "pitch": 8}, "fore": {"roll": -34, "yaw": -6}, "blade": {"roll": 46, "pitch": -8}},
               body={"pitch": -6, "yaw": -6}, chest={"pitch": -11, "yaw": -8}, head={"pitch": 20, "roll": -10, "yaw": 8}, hem={"yaw": -3})
 # The blades come round and meet in front of her.
-LANDED = both({"arm": {"yaw": 48, "pitch": -34, "roll": 6}, "fore": {"yaw": 34, "pitch": -12, "roll": 10}, "blade": {"yaw": 12, "pitch": 42}},
-              body={"pitch": 9, "yaw": 6}, chest={"pitch": 17, "yaw": 9}, head={"pitch": -14, "roll": 8, "yaw": -8}, hem={"yaw": 4})
+LANDED = both({"arm": {"pitch": -64, "yaw": 10, "roll": -8}, "fore": {"pitch": -48, "yaw": 6}, "blade": {"pitch": 112, "roll": -38}},
+              body={"pitch": 9, "yaw": 2}, chest={"pitch": 17, "yaw": 4}, head={"pitch": -14, "roll": 8, "yaw": -8}, hem={"yaw": 4})
 # And on, past each other.
-PAST = both({"arm": {"yaw": 66, "pitch": -20, "roll": 18}, "fore": {"yaw": 44, "pitch": -4, "roll": 16}, "blade": {"yaw": 20, "pitch": 58}},
+PAST = both({"arm": {"pitch": -46, "yaw": 30, "roll": 6}, "fore": {"pitch": -30, "yaw": 16}, "blade": {"pitch": 78, "roll": -92}},
             body={"pitch": 11, "yaw": 12}, chest={"pitch": 20, "yaw": 18}, head={"pitch": -12, "roll": 10, "yaw": -14}, hem={"yaw": 7})
 STRUCK = both({"arm": {"roll": -20, "yaw": 22, "pitch": -26}, "fore": {"roll": -10, "yaw": 14, "pitch": -16}, "blade": {"roll": -10, "yaw": 14}},
               body={"pitch": -8, "yaw": 9}, chest={"pitch": -17, "yaw": 14, "roll": -4}, head={"pitch": -22, "yaw": 16, "roll": -14}, hem={"yaw": -3})

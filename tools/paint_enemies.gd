@@ -48,19 +48,22 @@ class Stroke:
 		color = painted
 
 
-## A variant: its drawing, the picture it makes, how much lower its head is, and the lines
-## that go over it.
+## A variant: its drawing, the picture it makes, how much lower its head is, the lines that go
+## over it, and what black becomes on its robe and arms: with none, a black robe is a hole in a
+## dark room.
 class Variant3D:
 	var drawing: String
 	var picture: String
 	var head_drop: float
 	var strokes: Array[Stroke]
+	var darkest: Color
 
-	func _init(from: String, to: String, drop: float, over: Array[Stroke]) -> void:
+	func _init(from: String, to: String, drop: float, over: Array[Stroke], least: Color = Color.BLACK) -> void:
 		drawing = from
 		picture = to
 		head_drop = drop
 		strokes = over
+		darkest = least
 
 
 var _failed: bool = false
@@ -70,7 +73,7 @@ func _init() -> void:
 	paint(Vector2(1919, 1932), _samara_patches(), [
 		Variant3D.new("mina_maluca", "samara_1", 0.0, _samara_face(Color8(240, 214, 20), Color8(70, 34, 24))),
 		Variant3D.new("samara2", "samara_2", 40.0, _samara_face(Color8(240, 34, 40), Color8(66, 14, 22))),
-		Variant3D.new("samara3", "samara_3", 40.0, _samara_face(Color8(20, 150, 140), Color8(50, 18, 28)))])
+		Variant3D.new("samara3", "samara_3", 40.0, _samara_face(Color8(20, 150, 140), Color8(50, 18, 28)), Color8(15, 12, 16))])
 	quit(1 if _failed else 0)
 
 
@@ -101,8 +104,8 @@ func _samara_patches() -> Array[Patch]:
 			Vector2(370, 1245), Vector2(342, 1320), Vector2(336, 1416), Vector2(298, 1350), Vector2(267, 1242),
 			Vector2(180, 1204), Vector2(108, 1124), Vector2(82, 1000)]),
 		# The arm on the same side, from the sleeve to the elbow, and on to the hand.
-		Patch.new(Rect2i(96, 64, 16, 32), [Vector2(737, 1062), Vector2(797, 1090), Vector2(646, 1400), Vector2(578, 1400)]),
-		Patch.new(Rect2i(96, 96, 16, 32), [Vector2(578, 1400), Vector2(646, 1400), Vector2(425, 1690), Vector2(345, 1700)]),
+		Patch.new(Rect2i(96, 64, 16, 32), [Vector2(745, 1064), Vector2(790, 1086), Vector2(640, 1400), Vector2(592, 1400)]),
+		Patch.new(Rect2i(96, 96, 16, 32), [Vector2(592, 1410), Vector2(640, 1410), Vector2(425, 1680), Vector2(370, 1700)]),
 		# The hook at the end of it.
 		Patch.new(Rect2i(112, 64, 16, 48), [Vector2(326, 1712), Vector2(330, 1788), Vector2(180, 1775), Vector2(180, 1768)]),
 		Patch.new(Rect2i(112, 112, 16, 16), _rect(1108, 1890, 1254, 1930))]
@@ -132,7 +135,7 @@ func paint(units: Vector2, patches: Array[Patch], variants: Array[Variant3D]) ->
 		drawing.convert(Image.FORMAT_RGBA8)
 		var picture: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 		for patch: Patch in patches:
-			_lay(picture, drawing, patch, Vector2(drawing.get_size()) / units, variant.head_drop if patch.head else 0.0)
+			_lay(picture, drawing, patch, Vector2(drawing.get_size()) / units, variant.head_drop if patch.head else 0.0, Color.BLACK if patch.head else variant.darkest)
 		for stroke: Stroke in variant.strokes:
 			_draw(picture, stroke)
 		var error: Error = picture.save_png(OUT + variant.picture + ".png")
@@ -140,7 +143,7 @@ func paint(units: Vector2, patches: Array[Patch], variants: Array[Variant3D]) ->
 		_failed = _failed or error != OK
 
 
-func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop: float) -> void:
+func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop: float, darkest: Color) -> void:
 	var size: Vector2i = patch.place.size
 	var bounds: Rect2i = Rect2i(Vector2i.ZERO, drawing.get_size())
 	var found: Dictionary[Vector2i, Color] = {}
@@ -163,7 +166,8 @@ func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop
 		for x: int in size.x:
 			filled[Vector2i(x, y)] = _nearest(found, Vector2i(x, y), size)
 	for at: Vector2i in filled:
-		picture.set_pixelv(patch.place.position + at, found[at] if found.has(at) else _around(filled, at))
+		var color: Color = found[at] if found.has(at) else _around(filled, at)
+		picture.set_pixelv(patch.place.position + at, darkest + color * (Color.WHITE - darkest))
 
 
 ## The average of the pixels round this one: what was filled in is plain cloth, without
