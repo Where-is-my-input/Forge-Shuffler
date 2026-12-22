@@ -380,6 +380,9 @@ func _to_the_last_hand(battle: BattleScene) -> void:
 ## A battle caught with cards (or card backs) in the air, or a card half way up.
 func _caught(moment: Moment) -> BattleScene:
 	var battle: BattleScene = _open_battle(1.0)
+	# This frame was measured at the last speed set, up to FAST: a lift begun in it
+	# could be over in its first step. The next one goes by the new speed.
+	await tree.process_frame
 	var player: Player = battle.player
 	var middle: Callable = func() -> bool:
 		var card: Card = _card(battle, 1)
