@@ -63,6 +63,8 @@ items wait for that one to land first (they change the same code).
 
 **Tier A**
 
+- N22 (S) - what a release has to carry, and what it should not
+
 **Tier B**
 
 - N21 (S) - five small changes from the questions (being built: Claude)
@@ -128,6 +130,18 @@ quick, and N20 will build on those scenes.
   ([notes](docs/roadmap-built.md#n17-our-own-sounds-in-place-of-the-uncredited-ones)).
 - N19. The game on wimi-components. ✅ Built 11 December 2026
   ([notes](docs/roadmap-built.md#n19-the-game-on-wimi-components)).
+
+- <a id="n22"></a>N22. **What a release has to carry, and what it shouldn't (S).** Added 22 December 2026, from a
+  review of the whole game. Before the next web build:
+  - The credits screen says "Made with Godot Engine", with the engine's licence text
+    (`Engine.get_license_text()`), which that licence asks every copy to carry. Today it isn't there.
+  - The music and the forge hammers (CC-BY 3.0) show their links and the licence's address on that screen, not
+    only in `CREDITS.md`, which isn't in the build. `wimi_ui`'s scrolling text page fits all of it.
+  - The web build leaves out the tests and tools it ships today (about 0.8 MB of scripts):
+    `exclude_filter="tests/*,tools/*,addons/wimi_test/*,addons/*/tests/*,addons/*/demo/*"` in
+    `export_presets.cfg`.
+  - **Done when:** the credits page reads and scrolls with the mouse, the keys and a controller, and one web
+    build made after a fresh import plays a floor without them.
 
 #### B. Small improvements
 - N4. The battle rules in one place, typed and tested. ✅ Built 9 December 2026
