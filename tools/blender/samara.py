@@ -292,6 +292,10 @@ KNEELING = both({"arm": {"roll": -26, "yaw": 10, "pitch": -34}, "fore": {"roll":
 FOLDED = both({"arm": {"roll": -44, "yaw": 16, "pitch": -58}, "fore": {"roll": -20, "pitch": -30}, "blade": {"roll": 30, "pitch": 34}},
               body={"pitch": 22, "yaw": 22, "roll": -8, "move": (0.05, -0.82, 0.06)}, chest={"pitch": 44, "yaw": 16, "roll": -8},
               head={"pitch": 42, "roll": 22, "yaw": 10}, hem={"yaw": 8})
+# And lies still, a little lower.
+SPENT = both({"arm": {"roll": -50, "yaw": 18, "pitch": -62}, "fore": {"roll": -24, "pitch": -26}, "blade": {"roll": 38, "pitch": 40}},
+             body={"pitch": 26, "yaw": 24, "roll": -10, "move": (0.05, -0.90, 0.06)}, chest={"pitch": 50, "yaw": 16, "roll": -8},
+             head={"pitch": 48, "roll": 24, "yaw": 10}, hem={"yaw": 8})
 
 
 def main():
@@ -309,7 +313,9 @@ def main():
     rig.take("draw_back", {0.0: {}, 0.24: RAISED, 0.32: RAISED})
     rig.take("strike", {0.0: RAISED, STRIKE_LANDS: LANDED, 0.21: LANDED, 0.30: PAST, 0.53: {}}, "LINEAR")
     rig.take("hit", {0.0: STRUCK, 0.05: STRUCK, 0.22: SWAYED, 0.4: {}})
-    rig.take("fall", {0.0: STRUCK, 0.1: STRUCK, 0.42: KNEELING, 0.9: FOLDED})
+    # Folded by the middle of Enemy.FALL_SECONDS, while most of her is still there: the dots
+    # that take her come late.
+    rig.take("fall", {0.0: STRUCK, 0.05: STRUCK, 0.22: KNEELING, 0.42: FOLDED, 0.9: SPENT})
     rig.export(OUT)
 
 
