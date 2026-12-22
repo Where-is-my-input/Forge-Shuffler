@@ -63,7 +63,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier A**
 
-- N22 (S) - what a release has to carry, and what it should not (being built: Claude, on the branch `n22`)
+- N22 (S) - what a release has to carry, and what it should not (written on the branch `n22`; needs a look and a web build)
 
 **Tier B**
 
@@ -140,6 +140,10 @@ quick, and N20 will build on those scenes.
     `exclude_filter="tests/*,tools/*,addons/wimi_test/*,addons/*/tests/*,addons/*/demo/*"` in
     `export_presets.cfg`.
   - Pictures nothing uses stay out of the build too: `Art/background.png` is one (since 22 December 2026).
+  - **Written, on the branch `n22` (22 December 2026), not on `main`:** the credits page and the filter, with
+    their tests; `credits_test`, `smoke_test` and `controller_test` pass. The extras of that day were stopped
+    there because the PC was too loaded. **Left:** look at the page on screen, make one web build after a
+    fresh import and play a floor in it, then rebase, land and raise the version.
   - **Done when:** the credits page reads and scrolls with the mouse, the keys and a controller, and one web
     build made after a fresh import plays a floor without them.
 
