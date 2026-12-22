@@ -66,7 +66,7 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N15 (S) - a game over screen worth reading (after N13)
+- N15 (S) - a game over screen worth reading (after N13) (being built: Claude)
 - N16 (M) - keyboard and controller play (after N10, N14)
 
 **Tier D**
