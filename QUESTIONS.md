@@ -94,6 +94,13 @@ taken in. So save, then say so.
     in view?
   - What Restart keeps and what the main menu loses are written beside the buttons. Are the words right?
   - "New record!" fades in with the rest. Should it have a sound or an effect of its own?
+- [N16](docs/roadmap-built.md#n16-keyboard-and-controller-play) (keyboard and controller).
+  Play a floor and the forge with your controller, then change to the mouse, and say what to change:
+  - Does it work on your real controller? The tests only send its events.
+  - Each new hand lifts its middle card by itself. Fine, or the first one?
+  - After the mouse, the first press only shows where the focus is, so nothing is played by surprise.
+    Fine, or should it act at once?
+  - Esc on an open pile now closes the pile instead of pausing over it. Fine?
 
 **Tier D**
 

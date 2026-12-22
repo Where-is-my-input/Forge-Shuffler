@@ -780,6 +780,66 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the 5 s before the panel, the words, and a sound for "New record!"
       ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N16. Keyboard and controller play
+
+- <a id="n16"></a>N16. **Keyboard and controller play (M).** Added 9 December 2026: every game
+  is playable on a controller, menus included (a house rule), and this one is mouse-only.
+  - Left/right picks a card in the hand (it lifts and shows its preview); confirm plays it.
+    The deck and discard piles and the forge's card grid and buttons are reachable the same
+    way; holding confirm on Upgrade repeats like the mouse.
+  - Every menu (main, pause, game over, credits, How to play) works with the keyboard and a
+    pad; Esc or Start opens and closes pause.
+  - **Modules ([N19](#n19-the-game-on-wimi-components)):** `wimi_input`
+    for the actions and `wimi_ui` for the menus' focus and pad Accept / Back; N5's hover tips
+    (`Scenes/hover_hint.gd`, a tooltip that wraps on a solid panel) move onto `wimi_ui`, which
+    gets that tooltip in the library, and on a pad the tips show for the focused card or line.
+  - **Done when:** a test drives a whole floor and a forge visit with input events only (no
+    mouse), and the menus by focus.
+  - ✅ **Built (21 December 2026).** The whole game plays with the keyboard or a controller, menus included,
+    and with the mouse as before.
+
+    | | Keyboard | Controller |
+    |---|---|---|
+    | Move | Arrows or WASD | D-pad or left stick |
+    | Confirm | Enter or Space | A |
+    | Back | Esc | B |
+    | Pause and go on | Esc | Start |
+    | Forge: jump to Continue | C | Y |
+
+    - **Battle:** Left and Right lift a card with its preview, Confirm plays it. Past the left end of the
+      hand is the deck, past the right end the discard pile: Confirm opens one, Back closes it. Up goes to
+      the enemy's lines, and Left from there to your Block, each showing its hover text; Down comes back.
+      Each new hand lifts its middle card by itself.
+    - **Forge:** it starts on the first card's Upgrade. Up and Down go over a card's buff line and three
+      buttons, Left and Right to the next card; the ores are above, Continue below and at the right end.
+      Holding Confirm repeats like the mouse. A greyed button keeps the focus, its text says why, and
+      Confirm shakes the ore's counter.
+    - **Menus:** every one works by Up, Down and Confirm; Back closes only the page in front, and the focus
+      goes back where it was.
+    - **Mouse and keys:** the last one used leads. With the keys or a controller the pointer hides, the
+      focus has a gold ring and one line names that device's buttons; with the mouse there is neither. If
+      nothing is chosen yet, the first press after the mouse only shows where the focus is.
+    - Loose end gone: a pile left open when the forge opens is closed.
+    - The actions are set in `scripts/ui/controls.gd` (the autoload `Controls`), no longer in
+      `project.godot`; `Scenes/hover_hint.gd` is now the library's `WimiHoverTip`.
+    - **The numbers:** 18 suites, 155 tests, 101 s; the new one takes 42 s.
+    - **Tests:** `tests/controller_test.gd` (10 tests, 917 checks) plays a floor with a card of each kind,
+      the kill, the forge and the next battle, and walks every menu, by key events and then by controller
+      events, with no mouse event at all. It also checks that every stop in the forge can be reached,
+      that two cards are never lifted, and that a mouse-only player never sees a ring.
+    - **Screenshots** (windowed): the hand, a pile, the enemy's lines, the forge (a button, a greyed one,
+      an ore, Continue), the main menu, pause, How to play, credits and Game Over; and eight mouse-only
+      screens compared with the ones before.
+    - **Not checked:** a real controller (the tests send its events), a run played by hand, and the web
+      build.
+    - **Try by hand:** a whole floor and the forge with a controller, holding A on Upgrade and holding a
+      direction; change between mouse and controller with a hand dealt; Esc with a pile open.
+    - **Modules:** `wimi_input` 1.2.0 installed; `wimi_ui` 1.12.0 has the hover text that wraps
+      (`WimiHoverTip`) and shows it for the focused control (`WimiFocusTip`), both made here.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** which card is lifted first, the first press after the mouse, Esc on an open
+      pile, and the keys ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now

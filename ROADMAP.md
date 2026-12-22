@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N16 (M) - keyboard and controller play (after N10, N14) (being built: Claude)
 
 **Tier D**
 
@@ -151,19 +150,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n14-forge-effects-sparks-ticks-and-unlocks)).
 - N15. A game over screen worth reading. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n15-a-game-over-screen-worth-reading)).
-- <a id="n16"></a>N16. **Keyboard and controller play (M).** Added 9 December 2026: every game
-  is playable on a controller, menus included (a house rule), and this one is mouse-only.
-  - Left/right picks a card in the hand (it lifts and shows its preview); confirm plays it.
-    The deck and discard piles and the forge's card grid and buttons are reachable the same
-    way; holding confirm on Upgrade repeats like the mouse.
-  - Every menu (main, pause, game over, credits, How to play) works with the keyboard and a
-    pad; Esc or Start opens and closes pause.
-  - **Modules ([N19](docs/roadmap-built.md#n19-the-game-on-wimi-components)):** `wimi_input`
-    for the actions and `wimi_ui` for the menus' focus and pad Accept / Back; N5's hover tips
-    (`Scenes/hover_hint.gd`, a tooltip that wraps on a solid panel) move onto `wimi_ui`, which
-    gets that tooltip in the library, and on a pad the tips show for the focused card or line.
-  - **Done when:** a test drives a whole floor and a forge visit with input events only (no
-    mouse), and the menus by focus.
+- N16. Keyboard and controller play. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n16-keyboard-and-controller-play)).
 
 #### D. New features (last)
 
@@ -186,9 +174,6 @@ Bugs and gaps found while building something else, not fixed on the way.
   bleed to one more tick.
 - Found while building N6: a run sometimes ends with "2 ObjectDB instances were leaked at exit"
   (it comes and goes, also without a card lifted). Not traced.
-- Found while building N10: if a pile is open when the forge opens, its viewer is still open, and empty,
-  on the next floor, until you press "close" (`Player.viewingCards` is never reset). N15 fixed it for
-  Game Over. Goes with N16, which reworks the piles.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.
