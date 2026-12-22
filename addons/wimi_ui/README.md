@@ -259,6 +259,12 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   a device out (a racing wheel or pedals); `is_question` (Callable, node ->
   bool) names a game's own confirm, under which it stops as under a
   `WimiMenuConfirm`.
+- `WimiTextScroll` (ScrollContainer): a long `text` (how to play, credits) in
+  the room its screen gives it, with the rows under it (Back) kept on screen
+  and focused. Wheel, touch, scroll bar, right stick, Page Up / Down, Home /
+  End, and Up / Down (a step, on while held) where the focus has nowhere to go
+  that way. `step`, `speed`, `variation`, `top_when_shown`, `scope`;
+  `overflows()`, `can_scroll(direction)`.
 - `WimiHoldButton` (Button): `confirmed` after holding `hold_seconds`.
 - `WimiIconFactory` (static): `icon(key, color, size, stroke)` cached,
   `register(key, svg_drawing)`, `from_svg()`, `has_icon()`; built-ins close,
@@ -307,7 +313,7 @@ $Hud.add_child(WimiUiFactory.warning("Incoming: lightning"))
 player sends it): rows, fitting, focus, screens (safe area, Back, toasts, HUD
 scale, dialog fit, cue), kit (formats, keypad, theme, factory), the 1.7 theme
 options (leaning and chamfered boxes, brackets, status bar, bundled fonts,
-icons) and the menu framework.
+icons), the menu framework and the scrolling text.
 
 Each test temporarily binds its menu pad events to device 3, puts Godot's own
 default keys on the `ui_*` actions (a game may add more, WASD say) and restores the
