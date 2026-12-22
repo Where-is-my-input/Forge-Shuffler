@@ -15,6 +15,7 @@ extends RefCounted
 ## prompt() names an action's button on that device, for a hint on screen:
 ##
 ##   hint.text = "[%s] Open" % device.prompt(&"interact")   # [E], [X] or [Square]
+##   hint.text = device.fill(tr("[{interact}] Open"))             # the same, in one sentence
 ##
 ## What counts: a key or a mouse button pressed, the mouse moved more than a
 ## nudge, a pad's button pressed, a stick or a trigger pushed past its drift.
@@ -155,7 +156,8 @@ func _use(on_pad: bool, on_mouse: bool) -> bool:
 ## the other one's, and one with nothing bound at all gives `fallback`. It is
 ## read from the InputMap at each call, so it follows a rebinding: ask again
 ## on device_changed, and after the player changes a binding.
-func prompt(action: StringName, fallback: String = "") -> String:
+## `short`: a name for a small key cap (WimiInputEvents.short_label()).
+func prompt(action: StringName, fallback: String = "", short: bool = false) -> String:
 	if not InputMap.has_action(action):
 		return fallback
 	var other := ""
@@ -164,10 +166,39 @@ func prompt(action: StringName, fallback: String = "") -> String:
 			continue # an empty binding
 		var on_pad := WimiInputEvents.slot_of(event) == WimiInputEvents.Slot.PAD
 		if on_pad == pad:
-			return WimiInputEvents.label(event, pad_style())
+			return _named(event, short)
 		if other.is_empty():
-			other = WimiInputEvents.label(event, pad_style())
+			other = _named(event, short)
 	return fallback if other.is_empty() else other
+
+
+func _named(event: InputEvent, short: bool) -> String:
+	return WimiInputEvents.short_label(event, pad_style()) if short else WimiInputEvents.label(event, pad_style())
+
+
+## A sentence with its actions' names in curly brackets, each made the button on the device
+## used last: fill("[{interact}] Open") is "[E] Open", or "[X] Open" on a pad. So a translator
+## has whole sentences, and moves the button where their language wants it.
+## `names`: what else may stand in brackets, or what an action is called instead
+## ({"move": "WASD"}). What is neither stays as it is. `short`: names for a small key cap.
+func fill(text: String, names: Dictionary = {}, short: bool = false) -> String:
+	var out := ""
+	var from := 0
+	while true:
+		var open := text.find("{", from)
+		var close := text.find("}", open) if open >= 0 else -1
+		if close < 0:
+			return out + text.substr(from)
+		var word := text.substr(open + 1, close - open - 1)
+		out += text.substr(from, open - from)
+		if names.has(word):
+			out += str(names[word])
+		elif InputMap.has_action(word):
+			out += prompt(word, WimiInputEvents.NONE_LABEL, short)
+		else:
+			out += "{" + word + "}"
+		from = close + 1
+	return out
 
 
 ## How to name the pad's buttons: by the pad used last, or the first one

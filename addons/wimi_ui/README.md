@@ -196,6 +196,25 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   time), `sides` (the first with room), `gap`, `margin`; `is_showing()`,
   `shown_text()`, `shown_rect()`, `clear()`. A focus that isn't drawn (a click's)
   shows none.
+- `WimiFitScroll` (ScrollContainer, 1.24): a menu's column as tall as it wants to be while its
+  panel fits on the screen, scrolled (following the focus) when it doesn't:
+  `WimiFitScroll.around(column, panel)`, once the column is in the panel. `margin`, `least`.
+- `WimiColorSwatches` (Control, 1.24): a row of ready-made colours a pad can choose from, Left /
+  Right going round, or a click. `value`, `colors`, signal `color_picked(color)`; a colour that is
+  none of them (from a full picker beside it) shows none.
+- `WimiKeyLine` (HFlowContainer, 1.24): a sentence with its buttons drawn as key caps:
+  `say(tr("Press {keys} to dash"), {"keys": ["X", "Shift"]})`. The names come from the game
+  (`WimiInputDevice.prompt()` of wimi_input). `widest` before it goes on in a new line; theme type
+  variations `key_look` (`Key`; a plain cap where the theme has none) and `word_look`; `spoken()` for a test.
+- `WimiLabelRoom` (RefCounted, 1.24): room for labels over a world, so none lies under a HUD panel or
+  over another: `begin(screen, panels)` each frame, then `place(wanted, reach) -> Vector2` for each, the
+  most important first: how far to move it, `Vector2.INF` when there is no room.
+- `WimiNewsLine` (RefCounted, 1.24): one line for news and who has it: `say(text, rank, seconds)`
+  with `Rank` NEWS, PRIZE, DANGER (takes the line at once) or OUT (ends all before it); `advance(delta)`,
+  `text()`, `strength()`. What had to give way comes back while it is still news.
+- `WimiSaveWarning` (RefCounted, 1.24): `report(tree, error)` with what each write of a save returned: a
+  dialog tells the player once that nothing is being saved, and again only after a save has worked.
+  `title`, `text`, `ok_text`, `width`, and `show`, a Callable for a game with a way of its own; `forget()`.
 
 ## Numbers
 

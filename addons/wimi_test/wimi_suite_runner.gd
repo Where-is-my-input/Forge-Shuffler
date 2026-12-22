@@ -215,6 +215,8 @@ func _run_test(script: GDScript, method: String, suite: Object = null) -> Dictio
 		late.append("before_each did not finish within %.0f s" % limit)
 	if not await _finish_within(Callable(test, &"after_each"), limit):
 		late.append("after_each did not finish within %.0f s" % limit)
+	# What it left held down would play on in the next test.
+	WimiTestInput.release_all()
 	test.call(&"_wimi_clean_up")
 	var checks := int(test.get(&"checks"))
 	var failures: PackedStringArray = test.get(&"failures")

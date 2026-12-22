@@ -68,6 +68,12 @@ const MOUSE_BUTTON_NAMES := {
 }
 ## What label() shows for no input at all.
 const NONE_LABEL := "-"
+## Names short enough for a key cap: see short_label().
+const SHORT_KEYS := {KEY_ESCAPE: "Esc", KEY_LEFT: "◄", KEY_RIGHT: "►", KEY_UP: "▲", KEY_DOWN: "▼"}
+const SHORT_MOUSE := {MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB"}
+const SHORT_PAD := {JOY_BUTTON_DPAD_LEFT: "◄", JOY_BUTTON_DPAD_RIGHT: "►", JOY_BUTTON_DPAD_UP: "▲", JOY_BUTTON_DPAD_DOWN: "▼"}
+const PLAYSTATION_SIGNS := {JOY_BUTTON_A: "✕", JOY_BUTTON_B: "○", JOY_BUTTON_X: "□", JOY_BUTTON_Y: "△"}
+const SHORT_STICKS := {JOY_AXIS_LEFT_X: "LS", JOY_AXIS_LEFT_Y: "LS", JOY_AXIS_RIGHT_X: "RS", JOY_AXIS_RIGHT_Y: "RS"}
 
 
 # --- building events ---------------------------------------------------------
@@ -213,6 +219,26 @@ static func label(event: InputEvent, style: PadStyle = PadStyle.BOTH) -> String:
 		var motion := event as InputEventJoypadMotion
 		return axis_name(int(motion.axis), motion.axis_value, style)
 	return event.as_text()
+
+
+## label(), short enough for a small key cap on a HUD: "Esc", "LMB", "◄", "LS", a PlayStation
+## button's sign. Told by what the input is, not by its name, which may be a translator's.
+## A pad of unknown kind is taken for an Xbox one: a cap has no room for two names. (The font
+## needs the arrows ◄ ► ▲ ▼ and the signs ✕ ○ □ △; Godot's own has them.)
+static func short_label(event: InputEvent, style: PadStyle = PadStyle.BOTH) -> String:
+	var one := PadStyle.XBOX if style == PadStyle.BOTH else style
+	var short := ""
+	if event is InputEventKey:
+		var pressed := event as InputEventKey
+		short = SHORT_KEYS.get(int(pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode), "")
+	elif event is InputEventMouseButton:
+		short = SHORT_MOUSE.get(int((event as InputEventMouseButton).button_index), "")
+	elif event is InputEventJoypadButton:
+		var button := int((event as InputEventJoypadButton).button_index)
+		short = SHORT_PAD.get(button, PLAYSTATION_SIGNS.get(button, "") if one == PadStyle.PLAYSTATION else "")
+	elif event is InputEventJoypadMotion:
+		short = SHORT_STICKS.get(int((event as InputEventJoypadMotion).axis), "")
+	return label(event, one) if short.is_empty() else _tr(short)
 
 
 ## A key's name on this keyboard's layout. Keypad keys keep their own names:

@@ -29,6 +29,7 @@ const SHADERS: Dictionary = {
 	"black_hole": [Shader.MODE_CANVAS_ITEM, {"active": "0.0", "core_radius": "0.285", "disc_radius": "0.42"}, ["age"]],
 	"inflatable": [Shader.MODE_SPATIAL, {"arena_half_size": "vec2(8.0,12.0)", "wall_reach": "1.0", "max_dent": "0.36", "chamber_spacing": "2.0"}, ["loads", "tint", "wall"]],
 	"inflatable_overlay": [Shader.MODE_SPATIAL, {"surface_offset": "0.01", "rest_height": "0.025"}, ["loads", "disk"]],
+	"screen_outline": [Shader.MODE_SPATIAL, {"line_opacity": "0.55", "threshold": "0.05", "fade_start": "30.0", "fade_end": "140.0"}, ["line_color"]],
 	"sprite_outline": [Shader.MODE_SPATIAL, {"outline_width": "6.0", "outline_min_pixels": "0.0", "outline_pad": "8.0", "outline_pixel_size": "0.01", "outline_threshold": "0.5", "outline_smoothing": "1.5", "mip_bias": "0.0"}, ["outline_color", "albedo_texture", "billboard"]],
 	"ps1_model": [Shader.MODE_SPATIAL, {"wobble": "1.0", "wobble_pixels": "1.0", "affine": "1.0", "light_strength": "1.0", "fog_near": "5.0", "fog_far": "20.0", "alpha_cut": "0.5", "soft_alpha": "0.0", "lamp_rim": "0.0", "rim_texels": "2.0", "flash": "0.0", "vanish": "0.0", "lamp_sheen": "0.0", "mip_bias": "0.0"}, ["albedo_texture", "light_color", "lamp_a", "lamp_b", "fog_color"]],
 	"ps1_picture": [Shader.MODE_CANVAS_ITEM, {"levels": "32.0", "dither": "1.0", "strength": "1.0"}, []],

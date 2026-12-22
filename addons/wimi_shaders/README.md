@@ -1,7 +1,7 @@
 # wimi_shaders
 
 Self-contained, uniform-driven shaders (all noise is procedural, no
-textures), plus two small helper nodes. Every shader below renders on
+textures), plus a few small helper nodes. Every shader below renders on
 **GL Compatibility** (checked windowed in the demos, and sprite_outline and the
 ps1 pair by their tests' pixel checks). Includes use relative paths, so the folder can live
 anywhere.
@@ -184,6 +184,15 @@ picture.material = ps1_picture_material
   `wipe_time[96]` (seconds on `now`'s clock when a blade last crossed each of
   48 bins per wiper). The film blur needs screen-texture mipmaps, which GL
   Compatibility does not make: there it is sharp, the rest is the same.
+- `screen_outline.gdshader` with `WimiScreenOutline` (1.7): a thin dark line where one thing stands
+  in front of another, on a whole 3D scene at once, whatever its models and materials:
+  `world.add_child(WimiScreenOutline.make(color, opacity, priority))`. It reads the depth
+  picture, so see-through things have none; `set_look(parameter, value)` for `threshold`, `fade_start`,
+  `fade_end` (metres).
+- `WimiFxPool` (MultiMeshInstance3D, 1.7): short-lived copies of one mesh in one draw call, for tracers,
+  sparks, rings, wrecks: `make(mesh, shader, room, tinted, area)`, `add(place, kind, life, strength,
+  seed_of, color)`, `advance(delta)`, `live()`, `clear()`. Its shader reads `INSTANCE_CUSTOM`: x kind, y age 0..1,
+  z seed 0..1, w strength (`COLOR` too when tinted). Full, the oldest make way.
 - `hit_ring.gdshader`: procedural expanding ring; `progress` (0..1),
   `intensity`, `ring_color`, `inner/outer_softness`, `fill` (faint disc
   inside), `solid` (1 = a plain solid disc whose edge is at `progress`, no ring).

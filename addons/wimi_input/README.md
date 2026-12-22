@@ -1,3 +1,4 @@
+| `short_label(event, style)` | `label`, short enough for a small key cap (1.8): "Esc", "LMB", "◄", "LS", ✕ ○ □ △ on a PlayStation pad |
 # wimi_input
 
 Input helpers that every game ends up rewriting: register InputMap actions
@@ -275,7 +276,8 @@ Two more rules:
 |---|---|
 | `note(event)` | Takes the event into account; whether the device changed |
 | `kind_of(event)` | `Kind.KEYS`, `Kind.PAD` or `Kind.NONE`, without the focus and the hush |
-| `prompt(action, fallback = "")` | The action's button on the device used last, by name |
+| `prompt(action, fallback = "", short = false)` | The action's button on the device used last, by name; `short` for a small key cap |
+| `fill(text, names = {}, short = false)` | A whole sentence with its actions in curly brackets named (1.8): `fill(tr("[{interact}] Open"))` is "[E] Open" or "[X] Open"; `names` for what else is in brackets |
 | `pad_id` / `pad_style()` | The pad used last (-1 before any), and how its buttons are named; `style_override` is for tests |
 | `use_pad(on)` | Sets the device (emits `device_changed` when it changed) |
 | `use_mouse(on)` | Sets whether the mouse is the last thing used (emits `mouse_changed` when it changed) |

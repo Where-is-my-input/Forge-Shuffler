@@ -1,4 +1,5 @@
 # wimi_audio
+| `WimiLatencyCalibration` | The sums of a latency calibration (1.11): `time_of(beat)`, `press(ms)`, `verdict()` (OK, FEW, SCATTERED), `measured_ms()`, `proposal_ms()`, the compensation to save. The game plays the beats and shows them. |
 
 Procedural sound and the plumbing to play it. A game gets working, mixed
 feedback sounds without a single audio file, and swaps any of them for a

@@ -1,3 +1,4 @@
+| `WimiClockWarnings` | When a countdown speaks up (1.6): `read(seconds_left)` each frame gives `WARNING` once at each mark ([60, 30]), `TICK` on each of the last seconds, else `NOTHING`; safe on a guest whose clock is set back a little. `shown()`, `reset()`. |
 # wimi_gameplay
 
 Small, game-agnostic gameplay helpers. All but `WimiPop3D` (a node) is static or a plain

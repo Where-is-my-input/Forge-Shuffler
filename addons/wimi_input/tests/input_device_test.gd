@@ -293,3 +293,25 @@ func test_the_pad_in_hand_is_the_one_named() -> void:
 	check_eq(_device.pad_id, -1, "reset: no pad")
 	check_eq(_device.style_override, -1, "and the pads' own names")
 	check_eq(_device.pad_style(), WimiInputEvents.connected_pad_style(), "with none in hand, the first one connected")
+
+
+func test_a_sentence_with_its_buttons_filled_in() -> void:
+	_device.style_override = WimiInputEvents.PadStyle.XBOX
+	var action := _action([WimiInputEvents.mouse_button(MOUSE_BUTTON_LEFT), WimiInputEvents.pad_button(JOY_BUTTON_DPAD_LEFT)])
+	var sentence := "[{%s}] Open, {way} to go; {nobody} and { stay" % action
+	check_eq(_device.fill(sentence, {"way": "WASD"}), "[Left mouse] Open, WASD to go; {nobody} and { stay", "on the keyboard")
+	check_eq(_device.fill(sentence, {"way": "WASD"}, true), "[LMB] Open, WASD to go; {nobody} and { stay", "in short")
+	_device.note(_button())
+	check_eq(_device.fill("{%s}" % action, {}, true), "◄", "on the pad")
+	check_eq(_device.fill("{%s}{%s}" % [action, action], {String(action): "x"}), "xx", "a name of the game's own comes first")
+	InputMap.action_erase_events(action)
+	check_eq(_device.fill("{%s}" % action), WimiInputEvents.NONE_LABEL, "one bound to nothing")
+
+
+func test_short_names_for_a_key_cap() -> void:
+	var pad := WimiInputEvents.PadStyle.PLAYSTATION
+	for pair: Array in [[WimiInputEvents.key(KEY_ESCAPE), "Esc"], [WimiInputEvents.key(KEY_E), "E"], [WimiInputEvents.key(KEY_UP), "▲"],
+			[WimiInputEvents.mouse_button(MOUSE_BUTTON_RIGHT), "RMB"], [WimiInputEvents.pad_button(JOY_BUTTON_A), "✕"],
+			[WimiInputEvents.pad_axis(JOY_AXIS_LEFT_Y, -1.0), "LS"], [WimiInputEvents.pad_axis(JOY_AXIS_TRIGGER_RIGHT), "R2"]]:
+		check_eq(WimiInputEvents.short_label(pair[0], pad), pair[1], "on a cap: %s" % pair[1])
+	check_eq(WimiInputEvents.short_label(WimiInputEvents.pad_button(JOY_BUTTON_A)), "A", "a pad of unknown kind has one name there")

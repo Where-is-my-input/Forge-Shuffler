@@ -228,9 +228,12 @@ leaked at exit" in a run is worth tracing (run with `--verbose` for what leaked)
   clock. When the code under test measures real time (`Time.get_ticks_*`),
   wait on the clock instead:
   `await wait_until(func() -> bool: return Time.get_ticks_msec() >= until)`.
-- Send input the way a player does, `Input.parse_input_event(e)` then
+- Send input the way a player does: `WimiTestInput` (`tap_key()`, `tap_pad()`, `stick()`,
+  `click_on(item)`, `touch_on(item)`, `type_text()`, `mouse_move()`; `key()`, `pad_button()` to
+  hold; `send(event)` for any other). It uses `Input.parse_input_event(e)` and
   `Input.flush_buffered_events()`: it reaches `_input`, the focused control
-  and `_unhandled_input`, and updates the action states.
+  and `_unhandled_input`, and updates the action states. What a test leaves held down is let
+  go of after it.
 - A key event to send must come from the keyboard: Godot 4.8 gives keys
   device 16 (what `InputEventKey.new()` starts with), and the default `ui_*`
   key bindings listen to that device only. `WimiInputEvents.key()` builds a
