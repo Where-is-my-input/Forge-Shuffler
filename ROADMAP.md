@@ -67,7 +67,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: the room is built; now the enemies as 3D models, N20b, Samara, first (N20b being built: Claude)
+- N20 (L) - the game in 3D, in the style of the PS1: the room and Samara are built; now the other three enemies, N20c, the Greato Doggo first (N20c being built: Claude)
 
 **Tier D**
 
@@ -179,7 +179,8 @@ quick, and N20 will build on those scenes.
     words, which stay sharp. Six phases, each landing as a playable game:
     1. **N20a, the room (M).** ✅ Built 22 December 2026
        ([notes](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look)). This is where you say yes or no.
-    2. **N20b, Samara as a 3D model (M).** She comes first because she is the hardest to keep recognisable.
+    2. **N20b, Samara as a 3D model (M).** ✅ Built 22 December 2026
+       ([notes](docs/roadmap-built.md#n20b-samara-as-a-3d-model)).
     3. **N20c, the other three enemies (L):** the Greato Doggo, the Orc and the Chupa-Cu, one landing each.
     4. **N20d, the card table with real stacks (M).**
     5. **N20e, the forge and the main menu (M).**

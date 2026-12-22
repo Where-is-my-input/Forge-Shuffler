@@ -923,6 +923,31 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **Shared:** the two shaders are in `wimi_shaders` 1.4.0 (`ps1_model`, `ps1_picture`, with a demo).
     - **Built by** Claude Opus 5.6, high effort.
 
+### N20b. Samara as a 3D model
+
+- <a id="n20b"></a>N20b. **Samara as a 3D model (M).** The second phase of [N20](../ROADMAP.md#n20). You asked for it on
+  22 December 2026, after seeing the room: "It looks perfect, the mobs should also be in 3D with the PS1 look".
+  - ✅ **Built (22 December 2026).** Samara I, II and III are a real 3D figure with the artists' drawing laid over her
+    front, so she is still the drawing when she stands still.
+    - She sways as she waits, raises her blades over her head, brings them round in front of her as the hit lands,
+      flinches at yours, and folds down as she dies, before the dots take her. A big hit holds her as she is.
+    - Every timing is the one from before: the number pops as the blow lands.
+    - An enemy killed in the middle of its own attack went on lunging as it died. It falls where it belongs now,
+      all four kinds.
+    - **The numbers:** 639 triangles on 11 bones, and three 128×128 textures. In the web build, in a browser
+      (RTX 4070), pressing Play on a first visit holds the picture for 0.62 s (0.57 before), a frame of battle costs
+      3.4 ms (3.1 to 3.4 before), and the game's data is 10 MB, as it was.
+    - **Tests:** `tests/enemy_model_test.gd` is new: 14 tests that go over every enemy with a model, so the next three
+      get them too. Each was seen to fail without what it checks. All 21 suites pass. One floor against
+      her was played in the web build.
+    - **Not checked:** a real controller, a weaker PC, a phone, and the fold, Restart and "Go to Main Menu" in the
+      middle of a move by eye (the tests do them).
+    - **Try by hand:** her hit and her miss, killing her with a big hit, and Samara III against the dark arch.
+    - **For you to decide:** her head is a sixth bigger than drawn and her face two fifths, so that the eye and the
+      smile read in the big pixels. Samara III's black is a little lighter than drawn, to stand out from the arch.
+    - **Shared:** `wimi_shaders` 1.5.0 (`lamp_sheen`, light on black cloth; `mip_bias`, sharper small textures).
+    - **Built by** Claude Opus 5.6, high effort.
+
 ## D. New features (last)
 
 ## E. Lower priority for now
