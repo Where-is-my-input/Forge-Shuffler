@@ -32,8 +32,8 @@ const ENEMY_VARIANTS: int = 3
 
 ## An enemy's hit rolls attack + x .. attack + y, by EnemyData.Kind.
 const HIT_OFFSETS: Array[Vector2i] = [Vector2i(-2, 7), Vector2i(-2, 1), Vector2i(-5, 5), Vector2i(-3, 3)]
-## Chupa-Cu, by variant: the share of a heal you keep. It heals the rest.
-const HEAL_KEPT: Array[float] = [0.7, 0.5, 0.2]
+## Chupa-Cu, by variant: the share of a heal you keep, in percent. It heals the rest.
+const HEAL_KEPT: Array[int] = [70, 50, 20]
 ## Greato Doggo, by variant: magic damage is multiplied by this.
 const MAGIC_WEAKNESS: Array[float] = [1.5, 2.0, 2.5]
 ## Samara, by variant: a hit above attack + this makes you bleed.
@@ -164,9 +164,9 @@ static func preview_card(card: CardData, player: PlayerState, enemy: EnemyData) 
 				block_wasted = block - max_block
 				block = max_block
 		CardData.Kind.HEAL:
-			var kept: float = heal_kept(enemy)
-			heal_stolen = floori(card.power * (1.0 - kept))
-			heal = floori(card.power * kept)
+			var kept: int = heal_kept(enemy)
+			heal_stolen = int_div(card.power * (100 - kept), 100)
+			heal = int_div(card.power * kept, 100)
 			enemy_hp = mini(enemy.hp + heal_stolen, enemy.max_hp)
 			hp = mini(player.hp + heal, max_hp)
 	var hits: bool = card.kind == CardData.Kind.ATTACK or card.kind == CardData.Kind.MAGIC
@@ -264,11 +264,11 @@ static func magic_multiplier(enemy: EnemyData) -> float:
 	return 1.0
 
 
-## The share of a heal you keep against this enemy (1.0 but for Chupa-Cu).
-static func heal_kept(enemy: EnemyData) -> float:
+## The share of a heal you keep against this enemy, in percent (100 but for Chupa-Cu).
+static func heal_kept(enemy: EnemyData) -> int:
 	if enemy.kind == EnemyData.Kind.CHUPA_CU:
 		return HEAL_KEPT[enemy.variant]
-	return 1.0
+	return 100
 
 
 ## What the enemy does besides hitting.
@@ -332,7 +332,7 @@ static func enemy_trait(enemy: EnemyData) -> Dictionary:
 		"attack": enemy.attack,
 		"hit_range": hit_range,
 		"trait": trait_of(enemy),
-		"heal_stolen_percent": roundi((1.0 - heal_kept(enemy)) * 100.0),
+		"heal_stolen_percent": 100 - heal_kept(enemy),
 		"magic_multiplier": magic_multiplier(enemy),
 		"has_threshold": has_threshold(enemy),
 		"threshold": threshold,

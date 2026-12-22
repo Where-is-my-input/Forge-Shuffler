@@ -113,6 +113,8 @@ func test_heal_card_and_chupa_cu_theft() -> void:
 		check_eq(odd["heal"], kept5[variant], "Chupa-Cu %d, a heal of 5: your share rounds down" % variant)
 		check_eq(odd["heal_stolen"], stolen5[variant], "Chupa-Cu %d, a heal of 5: its share rounds down" % variant)
 		check_eq(BattleRules.enemy_trait(chupa)["heal_stolen_percent"], percents[variant], "Chupa-Cu %d steals %d%%" % [variant, percents[variant]])
+	var exact: Dictionary = BattleRules.preview_card(_card(CardData.Kind.HEAL, 90), _player(1, 0, 200), _enemy(EnemyData.Kind.CHUPA_CU, 0, 5, 5, 200))
+	check_eq([exact["heal"], exact["heal_stolen"]], [63, 27], "Chupa-Cu 0, a heal of 90: 70% and 30% to the point")
 	var full: EnemyData = _enemy(EnemyData.Kind.CHUPA_CU, 2, 5, 29, 30)
 	var stolen_capped: Dictionary = BattleRules.play_card(_card(CardData.Kind.HEAL, 10), _player(), full)
 	check_eq(full.hp, 30, "a Chupa-Cu's stolen healing stops at its max HP")

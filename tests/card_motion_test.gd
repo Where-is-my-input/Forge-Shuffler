@@ -113,10 +113,10 @@ func _point_at(at: Vector2) -> void:
 	await physics_frames(3)
 
 
-func _click(at: Vector2) -> void:
+func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	for pressed: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = pressed
 		click.position = at
 		click.global_position = at
@@ -235,6 +235,21 @@ func test_the_rhythm_stays() -> void:
 
 
 # --- A play ------------------------------------------------------------------
+
+func test_only_the_left_button_plays_a_card() -> void:
+	var battle: BattleScene = _open_battle(FAST)
+	await _dealt(battle)
+	var card: Card = _card(battle, 1)
+	var at: Vector2 = card.global_position
+	watch_signals(Global)
+	await _point_at(at)
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE] as Array[MouseButton]:
+		await _click(at, button)
+		check_signal_count(Global, &"cardAction", 0, "mouse button %d plays nothing" % button)
+		check_eq(battle.battle.hand.size(), BattleRules.HAND_SIZE, "and the hand is whole")
+	await _click(at)
+	check_signal_count(Global, &"cardAction", 1, "the left one plays it")
+
 
 func test_a_second_click_mid_flight_plays_nothing() -> void:
 	var battle: BattleScene = _open_battle(FAST)

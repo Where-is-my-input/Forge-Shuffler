@@ -164,7 +164,7 @@ func _effect_that_happened(card: CardData, you: PlayerState, before: Dictionary,
 			return "Deal %d" % lost
 		CardData.Kind.HEAL:
 			var gained: int = you.hp - hp_before
-			var given: int = floori(card.power * BattleRules.heal_kept(enemy))
+			var given: int = BattleRules.int_div(card.power * BattleRules.heal_kept(enemy), 100)
 			var waste: String = _wasted(given - gained) if given > gained else ""
 			if enemy.kind == EnemyData.Kind.CHUPA_CU:
 				var percent: int = [30, 50, 80][enemy.variant]

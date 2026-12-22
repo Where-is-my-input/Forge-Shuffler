@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://Player.gd" id="1_6xcae"]
 [ext_resource type="Script" path="res://Scenes/Cards.gd" id="2_8vlg8"]
 [ext_resource type="Script" path="res://Scenes/Deck.gd" id="2_gu1ds"]
-[ext_resource type="Texture2D" uid="uid://b0j2dltaoxf8r" path="res://icon.svg" id="2_inltu"]
 [ext_resource type="Script" path="res://Scenes/DeckDraw.gd" id="2_uycna"]
 [ext_resource type="Texture2D" uid="uid://cta0lh5p13852" path="res://Art/forge.png" id="3_xwtja"]
 [ext_resource type="Texture2D" uid="uid://bpefh8t0ipt40" path="res://Art/deck2.png" id="5_g5r4p"]
@@ -86,7 +85,6 @@ offset_right = 906.0
 offset_bottom = 1762.0
 scale = Vector2(0.108451, 0.108451)
 texture_normal = ExtResource("5_g5r4p")
-texture_disabled = ExtResource("2_inltu")
 script = ExtResource("2_uycna")
 
 [node name="DeckCards" type="Node" parent="Deck"]
@@ -112,7 +110,6 @@ offset_right = 1529.0
 offset_bottom = 1734.0
 scale = Vector2(0.110816, 0.110816)
 texture_normal = ExtResource("9_1xq6y")
-texture_disabled = ExtResource("2_inltu")
 script = ExtResource("7_c7y8f")
 
 [node name="TextEdit" type="Label" parent="Cemetery"]

@@ -133,7 +133,7 @@ func setSprite() -> void:
 
 func _on_area_2d_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click != null && !click.pressed && state > 0:
+	if click != null && click.button_index == MOUSE_BUTTON_LEFT && !click.pressed && state > 0:
 		(get_parent() as HandCards).cardClicked(self)
 
 

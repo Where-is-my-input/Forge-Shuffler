@@ -17,7 +17,7 @@ var max_block: int = START_MAX_BLOCK
 var block: int = 0
 var bleeding: bool = false
 ## Bleed ticks left. Only counts while `bleeding`: −Bleed buffs played while not
-## bleeding push it down (even below 0) to no effect, as in the jam build.
+## bleeding push it down (to 0 at most) to no effect.
 var bleeding_turns: int = START_BLEEDING_TURNS
 
 
