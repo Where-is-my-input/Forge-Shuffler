@@ -106,7 +106,9 @@ func addFocus(page: Control, wired: bool = true) -> WimiFocus:
 
 ## Every event of the window, before any node gets it.
 func noteInput(event: InputEvent) -> void:
-	_held.feed(event)
+	# Held from now on: a slow frame before the press is no part of it.
+	if _held.feed(event) != Vector2i.ZERO:
+		_clock = Time.get_ticks_msec()
 	var key: InputEventKey = event as InputEventKey
 	if key != null:
 		if isMove(key):

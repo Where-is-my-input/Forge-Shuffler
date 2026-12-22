@@ -753,3 +753,23 @@ func test_a_held_direction_repeats() -> void:
 	var stopped: Control = _focused()
 	await tree.create_timer(0.5).timeout
 	check_eq(_focused(), stopped, "let go, it stops")
+
+
+func test_a_press_after_a_slow_frame_is_one_step() -> void:
+	_device = WimiMenuKeys.Kind.PAD
+	var battle: BattleScene = await _open_battle()
+	battle.endFloor(true)
+	Controls.use(WimiMenuKeys.Kind.PAD)
+	Controls.showFocus()
+	var slots: Array[ForgeSlot] = battle.forge.getSlots()
+	slots[0].btn_upgrade.grab_focus()
+	await frames(2)
+	# Longer than a direction is held before it repeats (a screen that loads), and the press
+	# comes in right after it, before the next tick.
+	OS.delay_msec(500)
+	_send("right", true)
+	Input.flush_buffered_events()
+	await frames(2)
+	_send("right", false)
+	await frames(2)
+	check_eq(_focused(), slots[1].btn_upgrade, "one card on, not two")
