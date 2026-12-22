@@ -57,10 +57,13 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	if battle != null and _options.has("card"):
 		_lift_card(battle, _option("card", "0").to_int())
 	if battle != null and _options.has("play"):
+		await _tree.create_timer(_option("play-at", "0").to_float()).timeout
 		var hand: HandCards = battle.get_node("GameScene/Player/Cards") as HandCards
 		hand.cardAction(hand.get_child(_option("play", "0").to_int()) as Card)
 		if _options.has("hit"):
 			_seed_hit(battle, _option("hit", "0").to_int())
+	if battle != null and _options.has("then"):
+		_play_next(battle, _option("then", "0").to_int())
 	if battle != null and _options.has("forge"):
 		_open_forge(battle)
 		if _options.has("forge-do"):
@@ -155,6 +158,14 @@ func _save_roster(battle: BattleScene) -> int:
 	var saved: Error = WimiShot.save_image(WimiShot.grid(images, 3, 640), path)
 	print("shot: %s (%d enemies, %s)" % [ProjectSettings.globalize_path(path), images.size(), error_string(saved)])
 	return 0 if saved == OK else 1
+
+
+## Plays the next hand's card `index`, a second and a half after it is dealt.
+func _play_next(battle: BattleScene, index: int) -> void:
+	while battle.battle.hand.is_empty():
+		await _tree.process_frame
+	await _tree.create_timer(1.5).timeout
+	battle.player.cards.cardAction(battle.player.cards.get_child(index) as Card)
 
 
 ## Holds the enemy in this take, `seconds` in, where its moves have it at that moment.

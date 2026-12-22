@@ -2,11 +2,11 @@
 
     "/i/Blender/blender.exe" -b --factory-startup -P tools/blender/samara.py
 
-writes assets/enemies/samara.glb: a mesh on nine bones and the takes `idle`, `draw_back`,
+writes assets/enemies/samara.glb: a mesh on eleven bones and the takes `idle`, `draw_back`,
 `strike`, `hit` and `fall`. She is modelled over Art/samara.png, in that drawing's units
-(figurelib.py), and textured by tools/paint_enemies.gd, which has the same patches as
-PATCHES here. Her head is a fifth bigger than in the drawing and her face a third: it is
-about ten big pixels across in the game.
+(figurelib.py), and textured by tools/paint_enemies.gd, which has the patches below too:
+moving one means changing both. Her head is a sixth bigger than in the drawing and her face two fifths: what
+the hair leaves of it is about seven big pixels across in the game, and twenty tall.
 
 `strike` meets you STRIKE_LANDS seconds in, as Enemy.LUNGE_SECONDS says; what comes after
 is the way past you and home.
@@ -149,16 +149,16 @@ def head(body):
     rows, uvs = [], []
     for y, edge, middle, v in ((40, 0.130, 0.145, 0.0), (150, 0.150, 0.190, 0.32), (265, 0.150, 0.205, 0.66), (398, 0.115, 0.165, 1.0)):
         wide = 1.0 if y < 390 else 0.84
-        rows.append([(935 - 105 * wide, y, edge), (925, y, middle), (935 + 105 * wide, y, edge)])
+        rows.append([(934 - 112 * wide, y, edge), (925, y, middle), (934 + 112 * wide, y, edge)])
         uvs.append([(0.5 - 0.5 * wide, v), (0.45, v), (0.5 + 0.5 * wide, v)])
     body.grid(rows, FACE, uvs=uvs)
 
     # The hair over the other half of it. Its near edge stands off the face.
     body.skin(hair_bones)
     rows = [[(918, 34, 0.150), (985, 24, 0.140), (1050, 40, 0.090)],
-            [(948, 130, 0.215), (1010, 130, 0.215), (1090, 140, 0.095)],
-            [(972, 260, 0.235), (1035, 260, 0.230), (1112, 270, 0.085)],
-            [(980, 400, 0.225), (1045, 400, 0.220), (1118, 410, 0.090)],
+            [(954, 130, 0.215), (1010, 130, 0.215), (1090, 140, 0.095)],
+            [(986, 260, 0.235), (1035, 260, 0.230), (1112, 270, 0.085)],
+            [(996, 400, 0.225), (1045, 400, 0.220), (1118, 410, 0.090)],
             [(968, 520, 0.215), (1012, 530, 0.225), (1050, 520, 0.195)],
             [(1000, 660, 0.245), (1002, 662, 0.250), (1004, 660, 0.245)]]
     uvs = [[(u, y / 660.0) for u in (0.05, 0.5, 0.95)] for y in (34, 130, 260, 400, 520, 660)]
@@ -259,25 +259,26 @@ def idle():
         def wave(late=0.0, times=1):
             return math.sin(t * times - late)
         keys[seconds * i / steps] = {
-            "body": {"roll": 1.6 * wave(), "yaw": 10.0 * wave(0.3), "pitch": 1.0 * wave(0, 2)},
-            "chest": {"roll": 1.4 * wave(0.4), "yaw": 9.0 * wave(0.7), "pitch": 1.5 + 1.5 * wave(0.8, 2)},
-            "head": {"roll": -3.0 - 7.0 * wave(1.0), "yaw": -15.0 * wave(0.9), "pitch": 2.0 + 3.0 * wave(1.6, 2)},
+            "body": {"roll": 1.6 * wave(), "yaw": 13.0 * wave(0.3), "pitch": 1.0 * wave(0, 2)},
+            "chest": {"roll": 1.4 * wave(0.4), "yaw": 11.0 * wave(0.7), "pitch": 1.5 + 1.5 * wave(0.8, 2)},
+            # Her face stays on you while the rest of her turns under it.
+            "head": {"roll": -3.0 - 7.0 * wave(1.0), "yaw": 6.0 + 5.0 * wave(2.2) - 13.0 * wave(0.3) - 11.0 * wave(0.7), "pitch": 2.0 + 3.0 * wave(1.6, 2)},
             "hem": {"yaw": 3.0 * wave(1.2), "move": (0.012 * wave(1.5), 0, 0)},
             "arm_l": {"roll": 2.5 * wave(0.9) - 1.5, "pitch": 4.0 * wave(1.3)},
             "arm_r": {"roll": 2.5 * wave(1.3) + 1.5, "pitch": 4.0 * wave(2.3)},
             "fore_l": {"yaw": 5.0 * wave(1.6), "roll": 2.0 * wave(1.8)},
             "fore_r": {"yaw": 5.0 * wave(1.9), "roll": 2.0 * wave(2.2)},
-            "blade_l": {"yaw": 8.0 * wave(1.9), "roll": 3.0 * wave(2.0)},
-            "blade_r": {"yaw": 8.0 * wave(2.2), "roll": 3.0 * wave(2.5)}}
+            "blade_l": {"yaw": 14.0 * wave(1.9), "roll": 4.0 * wave(2.0)},
+            "blade_r": {"yaw": 14.0 * wave(2.2), "roll": 4.0 * wave(2.5)}}
     return keys
 
 
 # Drawn up, her arms out and the blades over her head like a mantis.
 RAISED = both({"arm": {"roll": -66, "yaw": -12, "pitch": 8}, "fore": {"roll": -34, "yaw": -6}, "blade": {"roll": 46, "pitch": -8}},
-              body={"pitch": -6, "yaw": -6}, chest={"pitch": -11, "yaw": -8}, head={"pitch": 20, "roll": -10, "yaw": 8}, hem={"yaw": -3})
+              body={"pitch": -6, "yaw": -6}, chest={"pitch": -11, "yaw": -8}, head={"pitch": 20, "roll": -10, "yaw": 22}, hem={"yaw": -3})
 # The blades come round and meet in front of her.
 LANDED = both({"arm": {"pitch": -64, "yaw": 10, "roll": -8}, "fore": {"pitch": -48, "yaw": 6}, "blade": {"pitch": 112, "roll": -38}},
-              body={"pitch": 9, "yaw": 2}, chest={"pitch": 17, "yaw": 4}, head={"pitch": -14, "roll": 8, "yaw": -8}, hem={"yaw": 4})
+              body={"pitch": 9, "yaw": 2}, chest={"pitch": 17, "yaw": 4}, head={"pitch": -14, "roll": 8, "yaw": -1}, hem={"yaw": 4})
 # And on, past each other.
 PAST = both({"arm": {"pitch": -46, "yaw": 22, "roll": 6}, "fore": {"pitch": -30, "yaw": 16}, "blade": {"pitch": 78, "roll": -92}},
             body={"pitch": 11, "yaw": 12}, chest={"pitch": 20, "yaw": 18}, head={"pitch": -12, "roll": 10, "yaw": -14}, hem={"yaw": 7})

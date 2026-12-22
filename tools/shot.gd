@@ -26,6 +26,8 @@ extends SceneTree
 ##   --buff=<b:level>   battle only: ... and this buff on (block, maxhp or bleed)
 ##   --play=<i>         battle only: then play the hand's card i (0-2); --wait
 ##                      then times the capture (the enemy hits back at 1 s)
+##   --play-at=<s>      battle only: ... s seconds after opening (default 0)
+##   --then=<i>         battle only: ... and the next hand's card i, once it is dealt (a film of two turns)
 ##   --hit=<roll>       battle only: ... and make that hit roll this (it must be one it can
 ##                      land)
 ##   --forge=<o/r/b>    battle only: then open the forge with this much ore, regenerate
