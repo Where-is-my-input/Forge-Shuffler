@@ -236,3 +236,170 @@ func test_number_row_arrows_and_read_only_margin() -> void:
 	var rect := number.get_global_rect()
 	await click(Vector2(rect.end.x - 26.0, rect.get_center().y))
 	check_eq(number.value, 13.0, "a click on the moved › steps up")
+
+
+func _decimal_row(low: float, high: float, value: float, step: float) -> WimiNumberRow:
+	var row := put(page(), WimiUiFactory.decimal("Stiffness", low, high, value, step), Rect2(40, 40, 420, 46)) as WimiNumberRow
+	await frames(2)
+	row.grab_focus()
+	return row
+
+
+func _type(text: String) -> void:
+	for character in text:
+		await key(KEY_NONE, character.unicode_at(0))
+
+
+## The wheel one notch over the middle of `row`.
+func _wheel(row: Control, button: MouseButton) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.position = row.get_global_rect().get_center()
+	event.global_position = event.position
+	event.pressed = true
+	send(event)
+	await frames(1)
+
+
+func test_decimal_row_shows_every_place() -> void:
+	var row := await _decimal_row(0.1, 50.0, 4.0, 0.1)
+	var field := row.get_line_edit()
+	check_eq(field.text, "4.0", "4.0 keeps its place")
+	await press(&"ui_left")
+	check_eq(field.text, "3.9", "a step of 0.1 down")
+	var clean := true
+	for i in 45:
+		await press(&"ui_left")
+		clean = clean and field.text.length() == 3
+	check(clean and field.text == "0.1", "no step shows a rounding error, down to the minimum (%s)" % field.text)
+	check_eq(row.shown_decimals(), 1, "one place for 0.1")
+	row.step = 0.01
+	await frames(2)
+	check_eq(field.text, "0.10", "a finer step shows its places at once")
+	row.step = 0.25
+	check_eq(row.shown_decimals(), 2, "two places for 0.25")
+	row.step = 2.5
+	check_eq(row.shown_decimals(), 1, "one for 2.5")
+	row.step = 100.0
+	check_eq(row.shown_decimals(), 0, "none for 100")
+	row.step = 0.1
+	row.decimals = 3
+	check_eq(field.text, "0.100", "decimals set by hand win over the step's")
+	row.suffix = "m"
+	await frames(2)
+	check_eq(field.text, "0.100 m", "a suffix stays")
+
+
+func test_decimal_row_typed() -> void:
+	var row := await _decimal_row(0.0, 50.0, 4.0, 0.1)
+	await _type("12.5")
+	check_near(row.value, 12.5, 0.0001, "a typed decimal replaces the value")
+	await _type("7")
+	check_eq(row.typed_digits, "12.5", "a place the row doesn't show is refused")
+	await _type(".")
+	check_eq(row.typed_digits, "12.5", "and so is a second point")
+	await key(KEY_BACKSPACE)
+	check_near(row.value, 12.0, 0.0001, "Backspace takes the decimal back")
+	await key(KEY_BACKSPACE)
+	await key(KEY_BACKSPACE)
+	check_near(row.value, 1.0, 0.0001, "then the point and a digit")
+	await press(&"ui_right")
+	await _type("3,2")
+	check_near(row.value, 3.2, 0.0001, "a comma is a point too")
+	await press(&"ui_right")
+	await _type("6")
+	await key(KEY_KP_PERIOD)
+	await _type("4")
+	check_near(row.value, 6.4, 0.0001, "and the keypad's key")
+	await press(&"ui_right")
+	await _type("50.1")
+	check_near(row.value, 50.0, 0.0001, "past max_value is refused")
+
+
+func test_shift_moves_a_big_step() -> void:
+	var row := await _decimal_row(0.0, 50.0, 4.0, 0.1)
+	var shift := InputEventKey.new()
+	shift.keycode = KEY_SHIFT
+	shift.physical_keycode = KEY_SHIFT
+	shift.pressed = true
+	send(shift)
+	await press(&"ui_right")
+	check_near(row.value, 4.1, 0.0001, "Shift changes nothing by default")
+	row.big_step_multiplier = 10.0
+	await press(&"ui_right")
+	check_near(row.value, 5.1, 0.0001, "ten steps with a key")
+	var rect := row.get_global_rect()
+	await click(Vector2(rect.end.x - 12.0, rect.get_center().y))
+	check_near(row.value, 6.1, 0.0001, "with a click")
+	row.wheel_steps = true
+	await _wheel(row, MOUSE_BUTTON_WHEEL_DOWN)
+	check_near(row.value, 5.1, 0.0001, "and with the wheel")
+	row.value = 49.5
+	await press(&"ui_right")
+	check_near(row.value, 50.0, 0.0001, "stopping at the maximum")
+	var up := shift.duplicate() as InputEventKey
+	up.pressed = false
+	send(up)
+	await press(&"ui_left")
+	check_near(row.value, 49.9, 0.0001, "one step again once Shift is let go")
+
+
+func test_wheel_steps_only_when_asked() -> void:
+	var row := await _decimal_row(0.0, 50.0, 4.0, 1.0)
+	await _wheel(row, MOUSE_BUTTON_WHEEL_UP)
+	check_eq(row.value, 4.0, "the wheel leaves the row alone by default")
+	row.wheel_steps = true
+	await _wheel(row, MOUSE_BUTTON_WHEEL_UP)
+	check_eq(row.value, 5.0, "with wheel_steps, up steps up")
+	await _wheel(row, MOUSE_BUTTON_WHEEL_DOWN)
+	await _wheel(row, MOUSE_BUTTON_WHEEL_DOWN)
+	check_eq(row.value, 3.0, "and down steps down")
+
+
+func test_whole_row_ignores_the_point() -> void:
+	var row := put(page(), WimiUiFactory.number("Slots", 0, 99, 4), Rect2(40, 40, 420, 46)) as WimiNumberRow
+	await frames(2)
+	row.grab_focus()
+	await _type("1.2")
+	check_eq(row.value, 12.0, "a whole-number row takes no point")
+	check_eq(row.get_line_edit().text, "12", "and shows none")
+
+
+## A left press at `from`, dragged 60 px up and let go.
+func _drag_up(from: Vector2) -> void:
+	var button := InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.button_mask = MOUSE_BUTTON_MASK_LEFT
+	button.position = from
+	button.global_position = from
+	button.pressed = true
+	send(button)
+	await frames(1)
+	for i in 6:
+		var motion := InputEventMouseMotion.new()
+		motion.position = from - Vector2(0, 10 * (i + 1))
+		motion.global_position = motion.position
+		motion.relative = Vector2(0, -10)
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		send(motion)
+		await frames(1)
+	var up := button.duplicate() as InputEventMouseButton
+	up.pressed = false
+	up.button_mask = 0
+	up.position = from - Vector2(0, 60)
+	up.global_position = up.position
+	send(up)
+	await frames(1)
+
+
+func test_drag_steps_off_only_focuses() -> void:
+	var row := put(page(), WimiUiFactory.number("Slots", 0, 99, 12), Rect2(40, 340, 420, 46)) as WimiNumberRow
+	await frames(2)
+	await _drag_up(Vector2(100, 360))
+	check_gt(row.value, 12.0, "a drag up from the title raises the value by default")
+	row.release_focus()
+	row.drag_steps = false
+	row.value = 12
+	await _drag_up(Vector2(100, 360))
+	check_eq(row.value, 12.0, "with drag_steps off it changes nothing")
+	check(row.has_focus(), "and still focuses the row")

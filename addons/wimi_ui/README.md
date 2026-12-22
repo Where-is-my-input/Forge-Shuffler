@@ -34,7 +34,7 @@ button, icons). Both run without autoloads, from the gallery.
 | Class | What it is |
 |---|---|
 | `WimiCycler` (OptionButton) | `title` left, `‹ value ›` right. Left / Right step enabled items in place (`wrap_around`) and emit `item_selected`; Accept or a click on the value opens the list; a click on ‹ › steps. `step(direction) -> bool`. Title then value shrink to fit. |
-| `WimiNumberRow` (SpinBox) | Whole numbers drawn like a cycler. Left / Right step, Up / Down leave the row, typed digits replace (`max_digits`), Backspace corrects, Accept steps up (`accept_steps`; with it off Accept emits `activated`, to open a keypad, say), clicks on ‹ › step. Never wraps. `row_look` uses the Button box. |
+| `WimiNumberRow` (SpinBox) | Numbers drawn like a cycler. Left / Right step, Up / Down leave the row, typed digits replace (`max_digits`), Backspace corrects, Accept steps up (`accept_steps`; with it off Accept emits `activated`, to open a keypad, say), clicks on ‹ › step. Never wraps. A `step` with decimals shows as many places ("4.0"; `decimals` sets them by hand, `shown_decimals()` reads them) and "." or "," types the point. Off by default: `big_step_multiplier` (steps moved with Shift held) and `wheel_steps` (the wheel over the row steps it instead of scrolling the list). `drag_steps` off stops a press off the arrows from scrubbing the value when dragged. `row_look` uses the Button box. |
 | `WimiToggleRow` (CheckButton) | Right on, Left off, Accept flips; the caption shrinks beside the switch. |
 | `WimiFitLabel` (Label) | Shrinks its font (to `min_font_size`) until the translated text fits `fit_size` (x 0 = own width, y 0 = any height). `fitted_size()`. |
 | `WimiFitButton` (Button) | Keeps its whole caption visible; `room()` (less `room_margin`), `fitted_size()`. |
@@ -222,7 +222,7 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `pip_center()`, static `draw_diamond()` for a HUD drawn by hand.
 - `WimiUiFactory` (static): `background()`, `page()` (padded column,
   optional safe top), `label()`, `button()` (a WimiFitButton), `cycler()`,
-  `toggle()`, `number()`, `warning(text)` (a WarningPanel with a warning
+  `toggle()`, `number()` (whole), `decimal()`, `warning(text)` (a WarningPanel with a warning
   triangle), `status_bar(value, high, pips, lit)`, `anchor()`.
 
 ## Menu stack

@@ -109,6 +109,21 @@ static func number(title: String, low: int, high: int, value: int, on_changed: C
 	return made
 
 
+## A WimiNumberRow for decimals: `step` sets the places shown (0.1: "4.0"). With
+## `big_step`, Shift moves that many steps.
+static func decimal(title: String, low: float, high: float, value: float, step: float, on_changed: Callable = Callable(), big_step: float = 1.0) -> WimiNumberRow:
+	var made := WimiNumberRow.new()
+	made.title = title
+	made.min_value = low
+	made.max_value = high
+	made.step = step
+	made.value = value
+	made.big_step_multiplier = big_step
+	if on_changed.is_valid():
+		made.value_changed.connect(on_changed)
+	return made
+
+
 ## A WarningPanel: a warning triangle in the theme's WarningLabel colour, then
 ## `text` (a WarningLabel). The icon is `icon_size` pixels, redrawn when the
 ## theme changes.
