@@ -216,7 +216,7 @@ func _save_look(battle: BattleScene) -> int:
 	if _option("look", "") == "variants":
 		columns = 6
 		# As wide as the widest of them needs: a beast on four legs is wider than it is tall.
-		var cell: Vector2i = Vector2i(maxi(330, _shown(enemy.data).get_width() + 28), 430)
+		var cell: Vector2i = Vector2i(maxi(330, _shown(enemy.data).get_width() + 60), 430)
 		for variant: int in 3:
 			enemy.data.variant = variant
 			enemy.setup(enemy.data)
