@@ -54,7 +54,7 @@ command is run from the project's root, in Git Bash, and Godot with its `--log-f
    `MainMenu.prepareBattle()` draws one cut-out and one model behind the menu: it needs another cut-out
    there if this was the Orc, and none once every kind has a model.
 6. **Look at it.** With a window:
-   `--path . --resolution 1152x648 --script res://tools/shot.gd -- --kind=<enemy> --look=variants`, then
+   `--path . --resolution 1152x648 --script res://tools/shot.gd -- --kind=<chupa, doggo or orc> --look=variants`, then
    `--look=takes`, and `--take=strike:0.14` for one moment of one take.
 7. **The tests.** `tests/enemy_model_test.gd` and `tests/battle_stage_test.gd` go over every kind in
    `MODELS`: nothing to add but what only this one does.

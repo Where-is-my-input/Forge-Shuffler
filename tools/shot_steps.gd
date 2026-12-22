@@ -3,6 +3,9 @@ extends RefCounted
 ## as the options say and saves a PNG. Options are in shot.gd.
 
 const KIND_NAMES: Array[String] = ["chupa", "doggo", "samara", "orc"]
+## Each enemy's drawing in Art/, by kind, then variant.
+const DRAWINGS: Array[Array] = [["chupa_cu", "chupa_cu2", "chupa_cu3"], ["GreatoDoggo", "GreatoDoggo2", "GreatoDoggo3"],
+	["mina_maluca", "samara2", "samara3"], ["orc", "orc2", "orc3"]]
 const CARD_KIND_NAMES: Array[String] = ["attack", "heal", "magic", "block"]
 const BUFF_NAMES: Array[String] = ["block", "maxhp", "bleed"]
 ## How many seeds --kind/--variant look through.
@@ -243,8 +246,7 @@ func _save_look(battle: BattleScene) -> int:
 
 ## The drawing of this enemy as the battle showed it when it was flat, on a plain ground.
 func _drawing(data: EnemyData, cell: Vector2i) -> Image:
-	var names: Array[String] = ["mina_maluca", "samara2", "samara3"]
-	var drawing: Image = Image.load_from_file(ProjectSettings.globalize_path("res://Art/%s.png" % names[data.variant]))
+	var drawing: Image = Image.load_from_file(ProjectSettings.globalize_path("res://Art/%s.png" % DRAWINGS[data.kind][data.variant]))
 	drawing.convert(Image.FORMAT_RGBA8)
 	drawing.fix_alpha_edges()
 	var tall: int = roundi(EnemyFigure.TALL[data.kind])
