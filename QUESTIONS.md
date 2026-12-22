@@ -63,7 +63,7 @@ taken in. So save, then say so.
   forge). Chosen while building it:
   - A held button repeats after 0.09 s, as it always did, so a slow single click on Buff+ can spend
     two of your few buff ores. Wait about 0.3 s before the first repeat? (Suggested; not done yet.)
-    - **Claude's choice (22 December 2026):** Yes, 0.3 s, for all three buttons; then every 0.09 s
+    - **Claude's choice (22 December 2026):** Yes, 0.3 s, for Upgrade and Buff+; then every 0.09 s
       as before. Going in as N21.
   - The price is a number and the ore's icon ("Upgrade · 1" and the green ore), since "1 regenerate
     ore" doesn't fit under a card. Fine?
