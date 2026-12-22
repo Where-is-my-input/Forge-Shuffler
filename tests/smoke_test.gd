@@ -76,5 +76,5 @@ func test_credits() -> void:
 	check(credits.is_visible_in_tree(), "credits screen is visible")
 	var back: Button = credits.get_node_or_null("Page/btnBack") as Button
 	check(back != null and back.is_visible_in_tree(), "credits Back button is visible")
-	var art: Label = credits.get_node_or_null("lblArt") as Label
-	check(art != null and art.is_visible_in_tree() and not art.text.is_empty(), "art credits are displayed")
+	var text: WimiTextScroll = credits.get_node_or_null("Page/Text") as WimiTextScroll
+	check(text != null and text.is_visible_in_tree() and text.label.text.begins_with("Art:"), "art credits are displayed")

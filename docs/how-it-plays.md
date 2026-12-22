@@ -315,3 +315,11 @@ piles have their own sounds only.
 five lines, the four card types and what the forge is for (`Scenes/how_to_play.tscn`:
 its words change with the rules here). Back, Esc, or a pad's B or Start goes back to the menu
 it came from; opened from the pause menu, the battle stays paused.
+
+**The credits**, in the main menu, are one text that scrolls (`Scenes/credits.tscn`). The names
+come first and show without scrolling: art, code, the soundtrack and the sounds, with the address
+and the licence's address of each CC-BY work, as `CREDITS.md` has them. Under "Made with Godot
+Engine" come the engine's licence, who made its parts, and their licences, read from the engine
+itself. The wheel, Up / Down, Page Up / Page Down, Home / End, and a pad's D-pad or sticks scroll
+it. Back stays on screen with the focus on it: Enter or A presses it, Esc or B goes back, from
+anywhere in the text.

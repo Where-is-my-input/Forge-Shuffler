@@ -170,7 +170,7 @@ func showFocus() -> void:
 
 ## The line that says what the buttons do on the device that leads: "A play · Start:
 ## pause"; "" for the mouse. Besides WimiMenuKeys' jobs ("select:play", "back:close")
-## there are "pause" and "continue". `between` goes between two of them.
+## there are "pause", "continue" and "scroll". `between` goes between two of them.
 func prompt(jobs: PackedStringArray, between: String = " · ") -> String:
 	if !keysLead():
 		return ""
@@ -180,6 +180,8 @@ func prompt(jobs: PackedStringArray, between: String = " · ") -> String:
 		match job:
 			"pause":
 				parts.append(tr("Start: pause") if pad else tr("Esc: pause"))
+			"scroll":
+				parts.append(tr("D-pad: scroll") if pad else tr("Up / Down: scroll"))
 			"continue":
 				parts.append(tr("Y: go to Continue") if pad else tr("C: go to Continue"))
 			_:
