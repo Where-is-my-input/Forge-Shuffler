@@ -63,13 +63,11 @@ items wait for that one to land first (they change the same code).
 
 **Tier A**
 
-- N22 (S) - what a release has to carry, and what it should not (written on the branch `n22`; needs a look and a web build)
-
 **Tier B**
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first (N20a being built: Claude)
+- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, is built; N20b, Samara as a 3D model, waits for your yes to the look
 
 **Tier D**
 
@@ -130,22 +128,8 @@ quick, and N20 will build on those scenes.
 - N19. The game on wimi-components. ✅ Built 11 December 2026
   ([notes](docs/roadmap-built.md#n19-the-game-on-wimi-components)).
 
-- <a id="n22"></a>N22. **What a release has to carry, and what it shouldn't (S).** Added 22 December 2026, from a
-  review of the whole game. Before the next web build:
-  - The credits screen says "Made with Godot Engine", with the engine's licence text
-    (`Engine.get_license_text()`), which that licence asks every copy to carry. Today it isn't there.
-  - The music and the forge hammers (CC-BY 3.0) show their links and the licence's address on that screen, not
-    only in `CREDITS.md`, which isn't in the build. `wimi_ui`'s scrolling text page fits all of it.
-  - The web build leaves out the tests and tools it ships today (about 0.8 MB of scripts):
-    `exclude_filter="tests/*,tools/*,addons/wimi_test/*,addons/*/tests/*,addons/*/demo/*"` in
-    `export_presets.cfg`.
-  - Pictures nothing uses stay out of the build too: `Art/background.png` is one (since 22 December 2026).
-  - **Written, on the branch `n22` (22 December 2026), not on `main`:** the credits page and the filter, with
-    their tests; `credits_test`, `smoke_test` and `controller_test` pass. The extras of that day were stopped
-    there because the PC was too loaded. **Left:** look at the page on screen, make one web build after a
-    fresh import and play a floor in it, then rebase, land and raise the version.
-  - **Done when:** the credits page reads and scrolls with the mouse, the keys and a controller, and one web
-    build made after a fresh import plays a floor without them.
+- N22. What a release has to carry. ✅ Built 22 December 2026
+  ([notes](docs/roadmap-built.md#n22-what-a-release-has-to-carry)).
 
 #### B. Small improvements
 - N4. The battle rules in one place, typed and tested. ✅ Built 9 December 2026
@@ -191,8 +175,8 @@ quick, and N20 will build on those scenes.
   - **The study** ([docs/analysis/n20-ps1-look.md](docs/analysis/n20-ps1-look.md), 22 December 2026): the room
     and the enemies are drawn in 3D at 384×216 and blown up into big pixels, behind today's cards, bars and
     words, which stay sharp. Six phases, each landing as a playable game:
-    1. **N20a, the room (M).** The 3D dungeon in the full look, with today's drawings standing in it. This is
-       where you say yes or no.
+    1. **N20a, the room (M).** ✅ Built 22 December 2026
+       ([notes](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look)). This is where you say yes or no.
     2. **N20b, Samara as a 3D model (M).**
     3. **N20c, the other three enemies (L),** or S if they stay drawings.
     4. **N20d, the card table with real stacks (M).**
@@ -208,10 +192,10 @@ quick, and N20 will build on those scenes.
 ### Loose ends
 Bugs and gaps found while building something else, not fixed on the way.
 
-- **The enemies' drawings take far more graphics memory than they need.** All 13 are loaded together,
-  uncompressed, at up to 2598×1861: about 197 MB, for pictures shown a few hundred pixels tall. It matters
-  most in the browser. N20a replaces them with small copies; if N20 is a no, import them smaller
-  (`enemy.tscn`'s scale has to follow, and it needs a look on screen).
+- **Pressing Play holds the picture for about half a second in a browser** (0.58 s in 0.8.2, 0.57 s now, on
+  your PC), with the battle and its shaders loaded already. It is what the battle itself does as it opens; not
+  looked into.
+- **`tools/bake_sounds.gd` could use the library's own `WimiSynth.bake()`** (wimi_audio 1.9.0), which came from it.
 
 The ones fixed on 21 and 22 December 2026 are in
 [docs/roadmap-built.md](docs/roadmap-built.md#loose-ends).
