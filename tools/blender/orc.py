@@ -119,20 +119,24 @@ def inverse(p):
 
 def tube(body, rings, patch, sides, shade=1.0, close=None, fat=1.06, turn=0.0, uv=None, lamps=1.0, even=0.0):
     """A limb. A ring: the two places of the outline it goes between, how far out its middle is
-    and how deep it is to either side of that, the bones that carry it, and how far it is moved
+    and how deep it is to either side of that, the bones that carry it, how far it is moved
     out with the torch (0 to 1). `close`: what its end is shut with, a place on the texture.
     `even`: how much of the light is the same all round it, for a limb that turns over: its light is painted on.
     """
     spots, shown, weights = [], [], {}
     for ring in rings:
         (a, b, z, deep, bones), moved = ring[:5], (ring[5] if len(ring) > 5 else 0.0)
+        # A cut end that shows itself: its front edge is this much further up the limb.
+        slant = ring[6] if len(ring) > 6 else 0.0
         a, b = D.at(*a, z), D.at(*b, z)
         middle, half = (a + b) / 2, (b - a) / 2
+        up = Vector((-half.y, half.x, 0)).normalized()
+        up = -up if up.y < 0.0 else up
         off = Vector((-OUTWARD * moved / D.units[0] * D.wide, 0, 0))
         row, seen = [], []
         for k in range(sides):
             t = math.tau * (k + turn) / sides
-            row.append(middle + half * math.sin(t) * fat + Vector((0, 0, math.cos(t) * deep)) + off)
+            row.append(middle + half * math.sin(t) * fat + Vector((0, 0, math.cos(t) * deep)) + up * (max(math.cos(t), 0.0) * slant) + off)
             seen.append(inverse(middle + half * math.sin(t) * 0.84))
             weights[tuple(round(c, 4) for c in row[-1])] = bones
         spots.append(row)
@@ -190,9 +194,13 @@ def shorts(body):
         for t in turns:
             y.append(middle + (front - middle) * math.cos(math.radians(t)))
         return body.ring(D, turns, y, left, right, deep + 0.03, deep)
-    spots = [hoop(1172, 1112, 540, 920, 0.17), hoop(1214, 1154, 530, 932, 0.175), hoop(1216, 1160, 548, 922, 0.15),
+    spots = [hoop(1172, 1112, 540, 920, 0.17), hoop(1214, 1154, 530, 932, 0.175),
              hoop(1300, 1270, 560, 930, 0.16), hoop(1385, 1370, 640, 880, 0.09)]
     body.shell(spots, SHORTS, uv=lambda p, at: SHORTS.uv(730 + (p[0] - 730) * 0.9, p[1] + (18 if at[0] == 0 else 0)))
+    # Shut a little way down: the body turns in it, and would show it hollow.
+    rim = [D.at(*p) - Vector((0, 0.03, 0)) for p in spots[0]]
+    body.skin("hips", 0.45)
+    body.face(rim, [SHORTS.uv(730, 1400)] * len(rim), (0, 1, 0))
     hip, both = {"hips": 1.0}, {"hips": 0.45, "thigh_r": 0.55}
     tube(body, [((640, 1080), (720, 1370), -0.05, 0.15, hip), ((520, 1078), (590, 1345), 0.03, 0.155, both),
                 ((338, 1032), (408, 1306), 0.13, 0.155, {"thigh_r": 1.0})], SHORTS, 6, 1.0, close=DARK, turn=0.5)
@@ -274,11 +282,11 @@ def arms(body):
     joined(rows, lambda k, i: (x + 4, y + 1 + (h - 2) * shares[i]), 6)
 
     bare = {"stump": 1.0}
-    tube(body, [((800, 700), (800, 900), 0.0, 0.10, chest), ((890, 736), (852, 905), 0.01, 0.105, {"stump": 0.65, "chest": 0.35}), ((950, 812), (868, 930), 0.02, 0.085, bare),
-                ((1030, 940), (928, 996), 0.03, 0.072, bare)], STUMP, 6, close=FLESH, even=0.6)
+    tube(body, [((800, 700), (800, 900), 0.0, 0.10, chest), ((890, 736), (852, 905), 0.01, 0.105, {"stump": 0.65, "chest": 0.35}), ((952, 806), (862, 936), 0.02, 0.088, bare),
+                ((1040, 938), (918, 1004), 0.03, 0.080, bare, 0.0, 0.062)], STUMP, 6, close=FLESH, even=0.6)
     # Its bone, half as big again as drawn.
     body.skin("stump", 1.9, 0.5)
-    root, end = D.at(968, 948, 0.04), D.at(1030, 1052, 0.05)
+    root, end = D.at(962, 940, 0.05), D.at(1034, 1060, 0.07)
     way = (end - root).normalized()
     side = Vector((0, 0, 1)).cross(way).normalized()
     shaft = [[p + side * math.sin(math.tau * k / 4) * 0.026 + Vector((0, 0, 1)) * math.cos(math.tau * k / 4) * 0.026 for k in range(4)] for p in (root, end)]
@@ -373,18 +381,18 @@ def head(body):
     for i in range(5):
         a, b, m = 0.06 + 0.176 * i, 0.06 + 0.176 * (i + 1), 0.06 + 0.176 * (i + 0.5)
         body.skin("head", 2.2, 0.3)
-        tip = lips(LIP, m).lerp(lips(LOW, m), 0.56)
-        put([p + Vector((0, 0.004, 0.010)) for p in (lips(LIP, a + 0.012), lips(LIP, b - 0.012), tip)], [TOOTH] * 3, (0, 0, 1))
+        tip = lips(LIP, m).lerp(lips(LOW, m), 0.68)
+        put([p + Vector((0, 0.004, 0.010)) for p in (lips(LIP, a), lips(LIP, b), tip)], [TOOTH] * 3, (0, 0, 1))
     for i in range(4):
         a, b, m = 0.15 + 0.176 * i, 0.15 + 0.176 * (i + 1), 0.15 + 0.176 * (i + 0.5)
         body.skin("jaw", 1.9, 0.3)
-        tip = lips(LOW, m).lerp(lips(LIP, m), 0.36)
-        put([p + Vector((0, -0.004, 0.004)) for p in (lips(LOW, a + 0.02), lips(LOW, b - 0.02), tip)], [TOOTH] * 3, (0, 0, 1))
+        tip = lips(LOW, m).lerp(lips(LIP, m), 0.46)
+        put([p + Vector((0, -0.004, 0.004)) for p in (lips(LOW, a + 0.008), lips(LOW, b - 0.008), tip)], [TOOTH] * 3, (0, 0, 1))
 
     # Its eyes, in dark sockets under a frown.
     for s in (-1, 1):
         def over(points, out):
-            return [Vector((s * (0.070 + x), 0.187 + y, on_face(s * (0.070 + x), 0.187 + y) + out)) for x, y in points]
+            return [Vector((s * (0.070 + x), 0.197 + y, on_face(s * (0.070 + x), 0.197 + y) + out)) for x, y in points]
         shape = [(0.030, 0.046), (-0.030, 0.016), (-0.024, -0.034), (0.003, -0.050), (0.028, -0.028)]
         body.skin("head", 1.0, 0.0)
         put(over([(x * 1.42, y * 1.36 + 0.002) for x, y in shape], 0.007), [LINE] * 5, (0, 0, 1))
@@ -400,19 +408,19 @@ def head(body):
 
     # Its nose: a thorn, its tip turned up.
     body.skin("head", 1.12, 0.7)
-    base = [Vector((0, 0.222, 0.168)), Vector((0.050, 0.112, 0.168)), Vector((-0.050, 0.112, 0.168))]
-    neck = [Vector((0, 0.168, 0.400)), Vector((0.026, 0.118, 0.400)), Vector((-0.026, 0.118, 0.400))]
-    tip = Vector((0, 0.188, 0.640))
-    middle = Vector((0, 0.145, 0.28))
+    base = [Vector((0, 0.196, 0.168)), Vector((0.046, 0.098, 0.168)), Vector((-0.046, 0.098, 0.168))]
+    neck = [Vector((0, 0.146, 0.400)), Vector((0.025, 0.098, 0.400)), Vector((-0.025, 0.098, 0.400))]
+    tip = Vector((0, 0.160, 0.640))
+    middle = Vector((0, 0.125, 0.28))
     show = [face_uv(0.09, 0.27, 0.15), face_uv(0.10, 0.10, 0.13), face_uv(0.10, 0.06, 0.13)]
     for i in range(3):
         # Light along the top and dark under it, or it is lost against the face.
-        body.skin("head", 0.42 if i == 1 else 1.5, 0.7)
+        body.skin("head", 0.60 if i == 1 else 1.5, 0.7)
         k = (i + 1) % 3
         four = [base[i], base[k], neck[k], neck[i]]
         put(four, [show[i], show[k], show[k], show[i]], sum(four, Vector()) / 4 - middle)
         three = [neck[i], neck[k], tip]
-        put(three, [show[i], show[k], show[i]], sum(three, Vector()) / 3 - Vector((0, 0.140, 0.45)))
+        put(three, [show[i], show[k], show[i]], sum(three, Vector()) / 3 - Vector((0, 0.120, 0.45)))
 
     # The iron band its skull was cut along, and what glows inside it.
     x, y, w, h = BAND
@@ -562,7 +570,7 @@ def idle():
             "hips": {"move": (0, 0.055 * (1.0 - math.cos(2 * math.tau * at)) + 0.010 * swing(0.6, 2), 0), "yaw": 7.0 * twist},
             "chest": {"yaw": -10.0 * twist, "roll": 1.6 * swing(0.4, 2), "pitch": 2.0 * swing(0.2, 2)},
             "head": {"roll": 2.6 * swing(0.8, 2), "yaw": 2.0 * swing(0.3), "pitch": 2.4 * swing(1.2, 2)},
-            "jaw": {"pitch": 2.0 + 2.0 * wave(0.5, 2)},
+            "jaw": {"pitch": 1.0 + 1.5 * wave(0.5, 2)},
             "stump": {"pitch": -13.0 * twist, "roll": 5.0 * swing(0.5, 2)},
             "fire_a": {"size": 1.0 + 0.035 * wave(0.3, 7), "roll": 2.0 * wave(0, 4)},
             "fire_b": {"size": 1.0 + 0.05 * wave(1.8, 6), "roll": 4.5 * wave(0.6, 4) - 2.0 * wave(0.2, 2), "yaw": 9.0 * wave(0.4, 3)},
@@ -587,10 +595,10 @@ OVER = dict(arm((-0.30, 0.92, 0.22), (0.02, 0.92, 0.38), (0.10, 0.86, 0.50)), **
     "fire_b": {"pitch": -14}, "fire_c": {"pitch": -22}, "glow_a": {"size": 1.15, "pitch": -24, "roll": 12}, "glow_b": {"pitch": -28, "roll": 14},
     "leg_r": {"foot": (0.08, -0.06, 0.24), "roll": 25}, "leg_l": {"foot": (-0.14, -0.12, 0.0), "roll": -60}})
 # Down on you, across the picture, its weight on the foot it stamps with.
-SLAMMED = dict(arm((0.20, -0.02, 0.97), (0.44, -0.30, 0.85), (0.48, -0.20, 0.86)), **{
+SLAMMED = dict(arm((0.12, -0.16, 0.97), (0.26, -0.26, 0.93), (0.80, -0.42, 0.52)), **{
     "hips": {"move": (-0.05, -0.18, 0.26), "yaw": 16, "pitch": 6}, "chest": {"yaw": 20, "pitch": 20, "roll": -8},
-    "head": {"yaw": 20, "pitch": 0, "roll": 14}, "jaw": {"pitch": 24}, "stump": {"pitch": 40, "roll": 30},
-    "fire_b": {"pitch": -24, "roll": 10}, "fire_c": {"pitch": -34, "roll": 14}, "glow_a": {"size": 1.45, "pitch": -10, "roll": 26}, "glow_b": {"size": 1.1, "pitch": -10, "roll": 24},
+    "head": {"yaw": 20, "pitch": -10, "roll": 14, "move": (0, 0.05, 0.02)}, "jaw": {"pitch": 26}, "stump": {"pitch": 40, "roll": 30},
+    "fire_b": {"pitch": -24, "roll": 10}, "fire_c": {"pitch": -34, "roll": 14}, "glow_a": {"size": 1.75, "pitch": -6, "roll": -6}, "glow_b": {"size": 1.1, "roll": 10},
     "leg_r": {"foot": (0.12, -0.31, 0.44), "roll": 43}, "leg_l": {"foot": (-0.10, -0.10, 0.0), "roll": -35}})
 # And on by.
 SWEPT = dict(arm((0.50, -0.50, 0.70), (0.82, -0.50, 0.30), (0.88, -0.42, 0.20)), **{
