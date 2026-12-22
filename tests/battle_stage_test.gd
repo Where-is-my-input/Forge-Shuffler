@@ -217,6 +217,25 @@ func test_a_hit_shows_while_it_holds_the_game_still() -> void:
 	check_gt(stage.picturesAsked - before, 2, "and the drawing goes on by the real clock")
 
 
+# --- Made ready behind the main menu ------------------------------------------------
+
+func test_the_menu_makes_the_battle_ready_once() -> void:
+	Global.battleScene = null
+	for time: int in 2:
+		var menu: Node = add_node((load("res://Scenes/main_menu.tscn") as PackedScene).instantiate())
+		var stages: Array[Node] = menu.find_children("*", "BattleStage", true, false)
+		check_eq(stages.size(), 1 if time == 0 else 0, "menu %d: the room is there to be drawn, the first time only" % time)
+		for stage: Node in stages:
+			check_gt((stage as BattleStage).picturesAsked, 0, "and it is drawn")
+			check_lt((stage as BattleStage).z_index, (menu.get_node("sprBackground") as Node2D).z_index, "behind the menu's picture")
+		check(Global.battleScene != null, "the battle is loaded")
+		for i: int in 5:
+			await tree.process_frame
+		check(menu.find_children("*", "BattleStage", true, false).is_empty(), "and the room is gone again")
+		menu.queue_free()
+		await tree.process_frame
+
+
 # --- The drawings ------------------------------------------------------------------
 
 func test_a_battle_loads_the_small_drawings_only() -> void:

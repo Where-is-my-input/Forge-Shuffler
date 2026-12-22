@@ -2,6 +2,8 @@ class_name MainMenu
 extends Control
 
 const GAME_SCENE: String = "res://Scenes/main.tscn"
+const STAGE: PackedScene = preload("res://Scenes/battle_stage.tscn")
+const FIGURE: PackedScene = preload("res://Scenes/enemy_figure.tscn")
 const CREDITS_SCENE: String = "res://Scenes/credits.tscn"
 
 ## The credits were opened from here: coming back, the focus is on their button again.
@@ -19,6 +21,24 @@ func _ready() -> void:
 	if fromCredits:
 		focus.preferred = btn_credits
 	fromCredits = false
+	prepareBattle()
+
+
+## Loads the battle and draws its room once, unseen behind this menu, the first time it
+## opens. In a browser that takes up to a second, for the 3D shaders most of all: here it
+## is the end of the loading, on pressing Play it would be a freeze.
+func prepareBattle() -> void:
+	if Global.battleScene != null:
+		return
+	Global.battleScene = load(GAME_SCENE) as PackedScene
+	var stage: BattleStage = STAGE.instantiate() as BattleStage
+	stage.z_index = RenderingServer.CANVAS_ITEM_Z_MIN
+	add_child(stage)
+	stage.stand(FIGURE.instantiate() as EnemyFigure)
+	var tree: SceneTree = get_tree()
+	for frame: int in 3:
+		await tree.process_frame
+	stage.queue_free()
 
 
 func _on_credits_pressed() -> void:
@@ -27,7 +47,7 @@ func _on_credits_pressed() -> void:
 
 func LoadGameScene() -> void:
 	Global.newGame()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_packed(Global.battleScene)
 
 
 func LoadCreditsScene() -> void:

@@ -28,6 +28,9 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var stock: OreStock = OreStock.new()
 ## The player's Deck node, kept across Restart.
 var deck: Deck
+## The battle's scene, once the main menu has loaded it (MainMenu.prepareBattle): Play opens
+## it from here.
+var battleScene: PackedScene
 
 ## stock.ores, under its jam-build name.
 var ores: int:
