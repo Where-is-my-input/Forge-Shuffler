@@ -1,11 +1,11 @@
-[gd_scene load_steps=20 format=3 uid="uid://bplb33joqk0ts"]
+[gd_scene load_steps=19 format=3 uid="uid://bplb33joqk0ts"]
 
 [ext_resource type="PackedScene" uid="uid://djb4gdcyp0a3y" path="res://Scenes/player.tscn" id="1_s2jqc"]
 [ext_resource type="Script" path="res://Scenes/main.gd" id="1_v77yw"]
 [ext_resource type="PackedScene" uid="uid://d0w85578udiun" path="res://Scenes/game_over_menu.tscn" id="2_h4oo5"]
 [ext_resource type="Script" path="res://Scenes/Enemies.gd" id="3_5evra"]
 [ext_resource type="PackedScene" uid="uid://behqxayiqyyhj" path="res://Scenes/forge.tscn" id="5_2w2lg"]
-[ext_resource type="Texture2D" uid="uid://dmmsgc34nqftq" path="res://Art/cenario.png" id="6_l8dgn"]
+[ext_resource type="PackedScene" path="res://Scenes/battle_stage.tscn" id="6_stage"]
 [ext_resource type="AudioStream" uid="uid://cm4r2lwhlswt5" path="res://sfx/forging_flames.wav" id="8_nmrae"]
 [ext_resource type="Script" path="res://Scenes/battle_camera.gd" id="9_camera"]
 [ext_resource type="Script" path="res://addons/wimi_camera/wimi_camera_shake.gd" id="10_shake"]
@@ -22,17 +22,6 @@
 [sub_resource type="ShaderMaterial" id="Material_edge"]
 resource_local_to_scene = true
 shader = ExtResource("15_edge")
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_il11b"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("6_l8dgn")
-}],
-"loop": true,
-"name": &"default",
-"speed": 5.0
-}]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_v77yw")
@@ -178,11 +167,8 @@ offset_bottom = 688.0
 mouse_filter = 2
 color = Color(0.03, 0.028, 0.03, 1)
 
-[node name="background" type="AnimatedSprite2D" parent="GameScene"]
+[node name="Stage" parent="GameScene" instance=ExtResource("6_stage")]
 z_index = -15
-position = Vector2(580, 232)
-scale = Vector2(-1.01405, 1.32098)
-sprite_frames = SubResource("SpriteFrames_il11b")
 
 [node name="Forge" parent="." instance=ExtResource("5_2w2lg")]
 visible = false

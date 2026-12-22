@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scenes/enemy_figure.gd" id="1"]
+[ext_resource type="Shader" path="res://addons/wimi_shaders/ps1_model.gdshader" id="2"]
+[ext_resource type="Shader" path="res://Scenes/blob_shadow.gdshader" id="3"]
+
+[sub_resource type="PlaneMesh" id="Mesh_cutout"]
+resource_local_to_scene = true
+size = Vector2(1, 1)
+subdivide_width = 3
+subdivide_depth = 5
+orientation = 2
+
+[sub_resource type="ShaderMaterial" id="Material_cutout"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/affine = 1.0
+shader_parameter/soft_alpha = 1.0
+shader_parameter/lamp_rim = 0.22
+shader_parameter/rim_texels = 2.0
+shader_parameter/light_color = Vector3(0.95, 0.95, 0.95)
+shader_parameter/fog_color = Color(0.055, 0.05, 0.068, 1)
+shader_parameter/fog_near = 5.0
+shader_parameter/fog_far = 12.5
+
+[sub_resource type="PlaneMesh" id="Mesh_shadow"]
+resource_local_to_scene = true
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="Material_shadow"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[node name="EnemyFigure" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Cutout" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_cutout")
+cast_shadow = 0
+mesh = SubResource("Mesh_cutout")
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.05)
+material_override = SubResource("Material_shadow")
+cast_shadow = 0
+mesh = SubResource("Mesh_shadow")

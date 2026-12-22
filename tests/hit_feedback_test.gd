@@ -121,9 +121,10 @@ func _check_apart_until_gone(battle: BattleScene, label: String) -> void:
 	check_eq([touched, outside], [0, 0], "%s: the pops never touch, nor leave the view" % label)
 
 
+## How white its figure is drawn. Null is a material nobody has set yet: the shader's 0.
 func _flash(enemy: Enemy) -> float:
-	var value: float = (enemy.sprite_2d.material as ShaderMaterial).get_shader_parameter(&"flash")
-	return value
+	var value: Variant = (enemy.figure.cutout.material_override as ShaderMaterial).get_shader_parameter(&"flash")
+	return 0.0 if value == null else value
 
 
 func _check_view_at_rest(battle: BattleScene, label: String) -> void:
@@ -152,8 +153,8 @@ func test_a_card_shows_its_hit_when_it_lands() -> void:
 		check_eq(_texts(battle), ["×2!", "−%d" % damage] as Array[String], "%s: the weakness and the damage pop" % label)
 		check_eq(enemy.hp_label.text, "%d/100" % battle.battle.enemy.hp, "%s: its HP follows" % label)
 		check_gt(_flash(enemy), 0.9, "%s: it is white" % label)
-		check_lt(enemy.sprite_2d.position.y, enemy.restPosition.y - 4.0, "%s: and knocked back" % label)
-		check_eq(enemy.sprite_2d.modulate.a, 1.0, "%s: not blinked out" % label)
+		check_lt(battle.stage.screenOf(enemy.figure.position).y, Enemy.REST_FEET.y - 4.0, "%s: and knocked back" % label)
+		check_eq(enemy.figure.gone, 0.0, "%s: not blinked out" % label)
 		check_eq(WimiHitStop.is_active(), big, "%s: the game holds still for a big hit only" % label)
 		check_eq(Engine.time_scale < 1.0, big, "%s: by its clock" % label)
 		check_eq(battle.camera.shake.trauma > 0.0, big, "%s: which shakes a little too" % label)
@@ -164,7 +165,7 @@ func test_a_card_shows_its_hit_when_it_lands() -> void:
 
 		await _check_apart_until_gone(battle, label)
 		check_eq(Engine.time_scale, 1.0, "%s: the clock is back" % label)
-		check_eq([_flash(enemy), enemy.sprite_2d.position], [0.0, enemy.restPosition], "%s: and so is the enemy" % label)
+		check_eq([_flash(enemy), enemy.atRest()], [0.0, true], "%s: and so is the enemy" % label)
 		_check_view_at_rest(battle, label + ", after")
 		battle.queue_free()
 		await tree.process_frame
@@ -196,8 +197,8 @@ func test_a_killing_hit_ends_the_floor_at_the_click_and_fades() -> void:
 	var alphas: Array[float] = []
 	for i: int in 45:
 		await tree.process_frame
-		alphas.append(enemy.sprite_2d.modulate.a)
-	check(await wait_until(func() -> bool: return enemy.sprite_2d.modulate.a < 0.8), "it fades out")
+		alphas.append(1.0 - enemy.figure.gone)
+	check(await wait_until(func() -> bool: return enemy.figure.gone > 0.2), "it fades out")
 	var sorted: Array[float] = alphas.duplicate()
 	sorted.sort()
 	sorted.reverse()

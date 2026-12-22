@@ -1,0 +1,122 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://Scenes/battle_stage.gd" id="1"]
+[ext_resource type="Shader" path="res://addons/wimi_shaders/ps1_picture.gdshader" id="2"]
+[ext_resource type="Shader" path="res://addons/wimi_shaders/ps1_model.gdshader" id="3"]
+[ext_resource type="Shader" path="res://addons/wimi_shaders/lamp_halo.gdshader" id="4"]
+[ext_resource type="PackedScene" path="res://assets/stage/room.glb" id="5"]
+[ext_resource type="Texture2D" path="res://assets/stage/flame.png" id="6"]
+
+[sub_resource type="ViewportTexture" id="Texture_view"]
+viewport_path = NodePath("View")
+
+[sub_resource type="ShaderMaterial" id="Material_picture"]
+shader = ExtResource("2")
+shader_parameter/levels = 32.0
+shader_parameter/dither = 1.0
+shader_parameter/strength = 1.0
+
+[sub_resource type="Environment" id="Environment_room"]
+background_mode = 1
+background_color = Color(0.055, 0.05, 0.068, 1)
+
+[sub_resource type="QuadMesh" id="Mesh_flame"]
+size = Vector2(0.44, 0.5)
+
+[sub_resource type="ShaderMaterial" id="Material_flame"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/albedo_texture = ExtResource("6")
+shader_parameter/uv_scale = Vector2(0.5, 0.5)
+shader_parameter/light_strength = 0.0
+shader_parameter/fog_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="Material_flame_b"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/albedo_texture = ExtResource("6")
+shader_parameter/uv_scale = Vector2(0.5, 0.5)
+shader_parameter/light_strength = 0.0
+shader_parameter/fog_strength = 0.0
+
+[sub_resource type="QuadMesh" id="Mesh_halo"]
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="ShaderMaterial" id="Material_halo"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/glow_color = Color(1, 0.42, 0.13, 1)
+shader_parameter/strength = 0.5
+shader_parameter/falloff = 2.4
+
+[sub_resource type="ShaderMaterial" id="Material_halo_b"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/glow_color = Color(1, 0.42, 0.13, 1)
+shader_parameter/strength = 0.5
+shader_parameter/falloff = 2.4
+
+[sub_resource type="QuadMesh" id="Mesh_haze"]
+size = Vector2(6, 5)
+
+[sub_resource type="ShaderMaterial" id="Material_haze"]
+shader = ExtResource("4")
+shader_parameter/glow_color = Color(0.40, 0.50, 0.66, 1)
+shader_parameter/strength = 0.24
+shader_parameter/falloff = 1.4
+
+[node name="BattleStage" type="Node2D"]
+script = ExtResource("1")
+
+[node name="View" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = false
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(400, 232)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="View"]
+transform = Transform3D(1, 0, 0, 0, 0.977422, 0.211296, 0, -0.211296, 0.977422, 0, 1.5, 4.5)
+environment = SubResource("Environment_room")
+current = true
+fov = 53.2
+near = 0.1
+far = 40.0
+
+[node name="Room" parent="View" instance=ExtResource("5")]
+
+[node name="Haze" type="MeshInstance3D" parent="View"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -5.6)
+material_override = SubResource("Material_haze")
+cast_shadow = 0
+mesh = SubResource("Mesh_haze")
+
+[node name="Figures" type="Node3D" parent="View"]
+
+[node name="FlameA" type="MeshInstance3D" parent="View"]
+material_override = SubResource("Material_flame")
+cast_shadow = 0
+mesh = SubResource("Mesh_flame")
+
+[node name="FlameB" type="MeshInstance3D" parent="View"]
+material_override = SubResource("Material_flame_b")
+cast_shadow = 0
+mesh = SubResource("Mesh_flame")
+
+[node name="HaloA" type="MeshInstance3D" parent="View"]
+material_override = SubResource("Material_halo")
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="HaloB" type="MeshInstance3D" parent="View"]
+material_override = SubResource("Material_halo_b")
+cast_shadow = 0
+mesh = SubResource("Mesh_halo")
+
+[node name="Picture" type="Sprite2D" parent="."]
+texture_filter = 1
+material = SubResource("Material_picture")
+position = Vector2(576, 324)
+scale = Vector2(3, 3)
+texture = SubResource("Texture_view")

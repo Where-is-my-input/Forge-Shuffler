@@ -221,9 +221,9 @@ func test_the_battle_stays_behind_at_rest_and_out_of_reach() -> void:
 	battle.effects.bleeding()
 	battle.gameOver()
 	var enemy: Enemy = battle.enemies.current()
-	check(battle.game_scene.is_visible_in_tree() and enemy.sprite_2d.is_visible_in_tree() and player.hp.is_visible_in_tree(), "the battle is still drawn")
+	check(battle.game_scene.is_visible_in_tree() and battle.stage.is_visible_in_tree() and enemy.figure.is_visible_in_tree() and player.hp.is_visible_in_tree(), "the battle is still drawn")
 	check_eq(player.hp_label.text, "0/%d" % battle.battle.player.max_hp, "with you at 0 HP")
-	check_eq([enemy.sprite_2d.position, enemy.sprite_2d.scale], [enemy.restPosition, enemy.restScale], "the enemy in its place")
+	check(enemy.atRest(), "the enemy in its place")
 	check_eq([battle.camera.offset, battle.pops.getPops().size(), battle.effects.slash.visible, battle.effects.edge.visible], [Vector2.ZERO, 0, false, false], "nothing shakes, pops or flashes")
 	check(not player.viewingCards and not player.view_cards.visible, "the deck is put away")
 	for card: Card in player.deck.getCards():

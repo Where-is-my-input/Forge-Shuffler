@@ -66,7 +66,7 @@ card's flight, and the HP bars, numbers, sounds and shields change as the card a
   you took in red, and "Miss", "Blocked" or "Block broken". A covered hit of 10 or more
   shows "Blocked" and the tenth you took; a halved one only its number. The bigger the
   share of the max HP, the bigger the number. Several at once go one under the other.
-- The enemy turns white and is knocked back a few pixels. A card that takes 40% of its
+- The enemy turns white and is knocked back along the floor. A card that takes 40% of its
   max HP or more also holds the game still for 0.07 s of real time and shakes the view a
   little (`BattleScene.BIG_HIT_SHARE`).
 - A hit that takes HP from you shakes the whole view, harder the bigger its share of your
@@ -74,8 +74,9 @@ card's flight, and the HP bars, numbers, sounds and shields change as the card a
   forge and Game Over stop it at once.
 
 **The enemy's attack** (`Enemy.windUp`, `HitEffects`): about half a second after you play,
-it draws back, then lunges at you, and the hit lands as it reaches you. The hit is only
-rolled then, so the wind-up is the same whatever comes. Then, by how it goes:
+it steps back into the room, then lunges at you across the floor, and the hit lands as it
+reaches you. The hit is only rolled then, so the wind-up is the same whatever comes. Then,
+by how it goes:
 
 - It hurts: a red slash across the view, wider the bigger its share of your max HP, and the
   edges of the view turn red, stronger with the damage, gone in under half a second.
@@ -91,12 +92,13 @@ The enemy goes back to its place. Opening the forge, Game Over and Restart end a
 once; pausing holds it.
 
 **A floor cleared** (`Enemy.die`, `FloorClear`): as the killing card lands, the enemy leans
-over, sinks and fades away in just under a second, its HP bar and panel with it. Then, a
-second after you played, a banner says "Floor 3 cleared" (the number the battle showed) with
-what the floor gave under it, each ore with its icon: "+4 ore", "+1 regenerate ore", "+1 buff
-ore". Up to six ores fly from where the enemy fell to your ore counter, which jumps and counts
-up as they land, each with a soft tick. With no ore, the banner is alone. The banner fades
-just before the forge opens. Pausing holds all of it, out of sight under the menu.
+over, sinks into the floor and breaks up into dots in just under a second; its HP bar and
+panel fade with it. Then, a second after you played, a banner says "Floor 3 cleared" (the
+number the battle showed) with what the floor gave under it, each ore with its icon: "+4
+ore", "+1 regenerate ore", "+1 buff ore". Up to six ores fly from where the enemy fell to
+your ore counter, which jumps and counts up as they land, each with a soft tick. With no
+ore, the banner is alone. The banner fades just before the forge opens. Pausing holds all of
+it, out of sight under the menu.
 
 **Game over** (`GameOverMenu`): the panel fades in over the battle, which stays in view behind
 it, darkened and at rest. It says the floor you reached, "New record!" if this run beat it,
@@ -108,6 +110,15 @@ and Esc, B and Start do nothing.
 **The HP bars** go to their new value at once. What a hit, a card or a bleed tick took stays
 beside it in a lighter colour for a moment, then drains (`BarLag`); what a card you point at
 would do shows next to it as usual. Heals fill the bar without a delay.
+
+**The room** (`BattleStage`, `EnemyFigure`): behind the cards is a dungeon in 3D, drawn at
+384×216 and shown three times as big, in few colours, the way a PlayStation 1 did. The cards,
+bars, numbers and text are flat and sharp, over it. The enemies are the team's drawings,
+standing in the room as flat figures, with a shadow at their feet and the torches lighting
+their edges. The two torches flicker and the view drifts a little. The room is drawn at most
+30 times a second, goes on being drawn while a big hit holds the game still, and isn't drawn
+while the forge covers it. `BattleStage.pixelSize` is how big its pixels are: 3, or 2 for
+576×324.
 
 ## Cards
 

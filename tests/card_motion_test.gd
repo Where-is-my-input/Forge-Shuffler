@@ -291,7 +291,7 @@ func test_a_played_card_flies_to_its_target() -> void:
 		var card: Card = _card(battle, 2)
 		var others: Array[Card] = [_card(battle, 0), _card(battle, 1)]
 		card.data.kind = kind as CardData.Kind
-		var target: Vector2 = battle.enemies.current().sprite_2d.global_position
+		var target: Vector2 = battle.enemies.middle()
 		match kind:
 			CardData.Kind.HEAL:
 				target = (battle.get_node("GameScene/Player/HP") as Control).get_global_rect().get_center()

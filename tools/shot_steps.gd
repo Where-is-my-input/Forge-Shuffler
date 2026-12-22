@@ -38,6 +38,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	await _tree.process_frame
 	await _tree.process_frame
 	var battle: BattleScene = opened as BattleScene
+	if battle != null and _options.has("pixel"):
+		battle.stage.pixelSize = _option("pixel", "3").to_int()
 	if battle != null and _options.has("attack"):
 		battle.battle.enemy.attack = _option("attack", "1").to_int()
 		battle.enemies.current().setup(battle.battle.enemy)
@@ -65,9 +67,14 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		Engine.time_scale = 0.0
 		battle.player.pause_menu.visible = true
 	if _options.has("press"):
-		(opened.get_node(_option("press", "")) as BaseButton).pressed.emit()
+		var button: BaseButton = opened.get_node(_option("press", "")) as BaseButton
+		if button.has_method(&"_pressed"):
+			button.call(&"_pressed")  # A pile: it has no signal connected.
+		button.pressed.emit()
 	for step: String in _option("steps", "").split(",", false):
 		await _press(step)
+	if battle != null and _options.has("roster"):
+		return await _save_roster(battle)
 	if _options.has("frames"):
 		return await _save_sheet(seed_value)
 	# In real seconds: a paused battle has a time scale of 0.
@@ -116,12 +123,31 @@ func _save_sheet(seed_value: int) -> int:
 	if crop.size() == 4:
 		part = Rect2i(crop[0].to_int(), crop[1].to_int(), crop[2].to_int(), crop[3].to_int())
 	var path: String = WimiShot.out_dir("build/shots").path_join(_option("name", "shot.png"))
-	var saved: Error = await WimiShot.save_sheet(_tree.root, path, count, every, _option("from", "0").to_float(), part)
+	# One frame alone is saved as big as it is.
+	var columns: int = 1 if count == 1 else 3
+	var cell_width: int = 0 if count == 1 else 640
+	var saved: Error = await WimiShot.save_sheet(_tree.root, path, count, every, _option("from", "0").to_float(), part, columns, cell_width)
 	if saved != OK:
 		printerr("shot: nothing saved for %s (%s)" % [path, error_string(saved)])
 		return 1
 	print("shot: %s (seed %d, %d frames, %.2f s apart)" % [ProjectSettings.globalize_path(path), seed_value, count, every])
 	return 0
+
+
+## Saves every enemy at rest in one picture, a kind to a row and a variant to a column.
+func _save_roster(battle: BattleScene) -> int:
+	var images: Array[Image] = []
+	await _tree.create_timer(_option("wait", "0.5").to_float()).timeout
+	for kind: int in KIND_NAMES.size():
+		for variant: int in 3:
+			battle.battle.enemy.kind = kind as EnemyData.Kind
+			battle.battle.enemy.variant = variant
+			battle.enemies.current().setup(battle.battle.enemy)
+			images.append_array(await WimiShot.capture(_tree.root, 1, 0.0, 0.1))
+	var path: String = WimiShot.out_dir("build/shots").path_join(_option("name", "shot.png"))
+	var saved: Error = WimiShot.save_image(WimiShot.grid(images, 3, 640), path)
+	print("shot: %s (%d enemies, %s)" % [ProjectSettings.globalize_path(path), images.size(), error_string(saved)])
+	return 0 if saved == OK else 1
 
 
 ## Sets the HP, block and bleeding the options give, and shows them.

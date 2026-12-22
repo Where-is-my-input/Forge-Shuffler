@@ -1,7 +1,8 @@
 class_name Enemy
 extends Node2D
-## The enemy's node: shows its EnemyData (art, HP, and under the HP bar what
-## EnemyIntent says about it) and plays back what the cards do to it.
+## The enemy's node: shows its EnemyData (a figure in the battle's room, HP, and under the
+## HP bar what EnemyIntent says about it) and plays back what the cards do to it. What
+## moves it is in the screen's pixels, and place() finds where in the room that is.
 
 ## Hit: this far away from you and back, and white for this long, then fading.
 const RECOIL: Vector2 = Vector2(0, -12)
@@ -32,6 +33,9 @@ const FALL_LEAN: float = 0.22
 const FALL_SECONDS: float = 0.9
 ## The weakness pops this far over the damage.
 const WEAKNESS_POP: Vector2 = Vector2(0, -78)
+## Where on the screen its feet are when nothing moves it.
+const REST_FEET: Vector2 = Vector2(572, 400)
+const FIGURE: PackedScene = preload("res://Scenes/enemy_figure.tscn")
 
 @onready var hp: ProgressBar = $HP
 @onready var enemies: Enemies = $".."
@@ -40,15 +44,13 @@ const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 @onready var sword: TextureRect = $Intent/Lines/Hit/Sword
 @onready var lbl_hit: Label = $Intent/Lines/Hit/lblHit
 @onready var lbl_trait: Label = $Intent/Lines/lblTrait
-@onready var sprite_2d: AnimatedSprite2D = $Sprite2D
 @onready var hp_label: Label = $HP/hpLabel
 @onready var hp_chunk: BarChunk = $HP/Chunk
 @onready var hp_lag: BarLag = $HP/Lag
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
-## Where its picture is when nothing moves it.
-@onready var restPosition: Vector2 = sprite_2d.position
-@onready var restScale: Vector2 = sprite_2d.scale
+## Its figure, in the battle's room (BattleStage).
+@onready var figure: EnemyFigure = FIGURE.instantiate() as EnemyFigure
 
 ## The enemy this node shows (BattleModel.enemy, from setup()).
 var data: EnemyData = EnemyData.new()
@@ -87,6 +89,7 @@ var _fall: Tween
 
 
 func _ready() -> void:
+	stage().stand(figure)
 	#hp.max_value = maxHP
 	damaged.visible = false
 	updateHud()
@@ -119,18 +122,25 @@ func flash() -> void:
 		_reaction.kill()
 	setFlash(1.0)
 	recoil = RECOIL
+	stage().redrawNow()
 	_reaction = create_tween()
 	_reaction.tween_property(self, "recoil", Vector2.ZERO, RECOIL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_reaction.parallel().tween_method(setFlash, 1.0, 0.0, FLASH_SECONDS).set_delay(FLASH_HOLD)
 
 
-## Puts its picture where the recoil, the attack and the fall have it now. As it
-## falls its HP bar and what it could do fade with it.
+## Puts its figure where the recoil, the attack and the fall have it now. The attack's
+## numbers say where on the screen its middle is and how big it looks, which is one place
+## on the floor: further down is nearer to you. A hit knocks it back along the floor. As
+## it falls its HP bar and what it could do fade with it.
 func place() -> void:
-	sprite_2d.position = restPosition + recoil + lunge + SINK * fall
-	sprite_2d.scale = restScale * lungeSize
-	sprite_2d.rotation = lean + FALL_LEAN * fall
-	for shown: CanvasItem in [sprite_2d, hp, intent_panel] as Array[CanvasItem]:
+	var room: BattleStage = stage()
+	var half: float = EnemyFigure.TALL[data.kind] * 0.5
+	var feet: Vector2 = REST_FEET + lunge + Vector2(0.0, half * (lungeSize - 1.0))
+	var rest_depth: float = room.depthOf(restFeet())
+	var scaled: float = lungeSize * room.depthOf(room.feetToFloor(feet)) / rest_depth
+	figure.place(room.feetToFloor(feet + recoil), scaled, lean + FALL_LEAN * fall, sinksBy() * fall)
+	figure.setGone(fall)
+	for shown: CanvasItem in [hp, intent_panel] as Array[CanvasItem]:
 		shown.modulate.a = 1.0 - fall
 		shown.visible = fall < 1.0
 
@@ -175,6 +185,7 @@ func reach() -> void:
 	lunge = REACH
 	lungeSize = REACH_SIZE
 	lean = REACH_LEAN
+	stage().redrawNow()
 	_attack = create_tween()
 
 
@@ -205,16 +216,36 @@ func rest() -> void:
 
 ## How white its picture is, 0 to 1. Not how see-through: that's the fall's.
 func setFlash(amount: float) -> void:
-	(sprite_2d.material as ShaderMaterial).set_shader_parameter(&"flash", amount)
+	figure.setFlash(amount)
 
 
 func pops() -> HitPops:
 	return enemies.main.pops
 
 
-## The middle of its picture, on screen, when nothing moves it.
+## The room it stands in.
+func stage() -> BattleStage:
+	return enemies.main.stage
+
+
+## Where in the room its feet are when nothing moves it.
+func restFeet() -> Vector3:
+	return stage().feetToFloor(REST_FEET)
+
+
+## Whether it stands where it belongs, as big and as upright as it is.
+func atRest() -> bool:
+	return figure.position == restFeet() and [figure.scaled, figure.leaning, figure.sunk] == [1.0, 0.0, 0.0]
+
+
+## How far into the floor its fall takes it, in metres.
+func sinksBy() -> float:
+	return SINK.y * stage().depthOf(restFeet()) / BattleStage.FOCAL
+
+
+## The middle of its figure, on screen, when nothing moves it.
 func middle() -> Vector2:
-	return to_global(restPosition)
+	return stage().screenOf(restFeet() + Vector3(0.0, figure.size.y * 0.5, 0.0))
 
 
 func updateHud() -> void:
@@ -259,7 +290,7 @@ func die() -> void:
 
 ## Where it falls to, on screen.
 func fallenAt() -> Vector2:
-	return to_global(restPosition + SINK)
+	return stage().screenOf(restFeet() + Vector3(0.0, figure.size.y * 0.5 - sinksBy(), 0.0))
 
 
 func playTurn() -> void:
@@ -270,44 +301,9 @@ func playTurn() -> void:
 ## Shows `enemy` (rolled by BattleModel.new_enemy): its art, HP, hits and trait.
 func setup(enemy: EnemyData) -> void:
 	data = enemy
-	match data.kind:
-		EnemyData.Kind.CHUPA_CU:
-			selectChupaCuAnimation(data.variant)
-		EnemyData.Kind.GREATO_DOGGO:
-			selectGreatoDoggoAnimation(data.variant)
-		EnemyData.Kind.SAMARA:
-			selectSamaraAnimation(data.variant)
-		EnemyData.Kind.ORC:
-			selectOrcAnimation(data.variant)
+	figure.setup(data, stage().heightSeen(restFeet(), EnemyFigure.TALL[data.kind]))
+	place()
 	updateHud()
-
-
-func selectChupaCuAnimation(v: int) -> void:
-	match v:
-		0: sprite_2d.animation = "ChupaCu"
-		1: sprite_2d.animation = "ChupaCu2"
-		2: sprite_2d.animation = "ChupaCu3"
-
-
-func selectGreatoDoggoAnimation(v: int) -> void:
-	match v:
-		0: sprite_2d.animation = "GreatoDoggo"
-		1: sprite_2d.animation = "GreatoDoggo2"
-		2: sprite_2d.animation = "GreatoDoggo3"
-
-
-func selectSamaraAnimation(v: int) -> void:
-	match v:
-		0: sprite_2d.animation = "Samara"
-		1: sprite_2d.animation = "Samara2"
-		2: sprite_2d.animation = "Samara3"
-
-
-func selectOrcAnimation(v: int) -> void:
-	match v:
-		0: sprite_2d.animation = "Orc0"
-		1: sprite_2d.animation = "Orc2"
-		2: sprite_2d.animation = "Orc3"
 
 
 ## A Heal card fed it (BattleRules.preview_card's keys): the HP it gained.
@@ -323,3 +319,9 @@ func showHeal(played: Dictionary) -> void:
 func _on_animation_player_animation_finished(_anim_name: Variant) -> void:
 	animation_player.play("none")
 	damaged.visible = false
+
+
+## Its figure leaves the room with it.
+func _exit_tree() -> void:
+	if is_instance_valid(figure):
+		figure.queue_free()

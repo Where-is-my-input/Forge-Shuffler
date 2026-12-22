@@ -132,8 +132,8 @@ func _check_clean(battle: BattleScene, label: String) -> void:
 
 func _check_whole(battle: BattleScene, label: String) -> void:
 	var enemy: Enemy = battle.enemies.current()
-	check_eq([enemy.fall, enemy.sprite_2d.position, enemy.sprite_2d.rotation], [0.0, enemy.restPosition, 0.0], "%s: the enemy stands in its place" % label)
-	for shown: CanvasItem in [enemy.sprite_2d, enemy.hp, enemy.intent_panel] as Array[CanvasItem]:
+	check_eq([enemy.fall, enemy.atRest(), enemy.figure.gone, enemy.figure.is_visible_in_tree()], [0.0, true, 0.0, true], "%s: the enemy stands in its place" % label)
+	for shown: CanvasItem in [enemy.hp, enemy.intent_panel] as Array[CanvasItem]:
 		check(shown.is_visible_in_tree() and shown.modulate.a == 1.0, "%s: %s is all there" % [label, shown.name])
 
 
@@ -150,16 +150,16 @@ func test_the_enemy_falls_when_the_card_lands() -> void:
 	battle.player.cards.cardAction(card)
 	await wait_until(func() -> bool: return card.motion == Card.Motion.NONE or enemy.fall > 0.0)
 	check_eq(card.motion, Card.Motion.NONE, "not before the card lands")
-	var last: Vector3 = Vector3(enemy.sprite_2d.modulate.a, 0.0, 0.0)
+	var last: Vector3 = Vector3(1.0 - enemy.figure.gone, 0.0, 0.0)
 	var backwards: int = 0
-	while enemy.fall < 1.0 and enemy.sprite_2d.modulate.a >= 0.0:
+	while enemy.fall < 1.0:
 		await tree.process_frame
-		if enemy.sprite_2d.modulate.a > last.x or enemy.fall < last.y:
+		if 1.0 - enemy.figure.gone > last.x or enemy.fall < last.y:
 			backwards += 1
-		last = Vector3(enemy.sprite_2d.modulate.a, enemy.fall, 0.0)
+		last = Vector3(1.0 - enemy.figure.gone, enemy.fall, 0.0)
 	check_eq(backwards, 0, "it only ever sinks and fades")
-	check_eq([enemy.sprite_2d.modulate.a, enemy.sprite_2d.visible, enemy.hp.visible, enemy.intent_panel.visible], [0.0, false, false, false], "and is gone, no further than that")
-	check_eq(enemy.sprite_2d.position, enemy.restPosition + Enemy.SINK, "all the way down")
+	check_eq([enemy.figure.gone, enemy.figure.visible, enemy.hp.visible, enemy.intent_panel.visible], [1.0, false, false, false], "and is gone, no further than that")
+	check_near(enemy.figure.sunk, enemy.sinksBy(), 0.0001, "all the way down")
 
 
 func test_the_banner_the_reward_and_the_counter_before_the_forge() -> void:
@@ -362,7 +362,7 @@ func test_a_killed_enemy_does_not_come_back_at_game_over() -> void:
 	battle.player.cards.cardAction(battle.player.cards.get_child(0) as Card)
 	await wait_until(func() -> bool: return enemy.fall > 0.0)
 	battle.gameOver()
-	check_eq([enemy.fall, enemy.sprite_2d.visible], [1.0, false], "gone at once, not back on its feet")
+	check_eq([enemy.fall, enemy.figure.visible], [1.0, false], "gone at once, not back on its feet")
 
 
 func test_a_pause_holds_it() -> void:

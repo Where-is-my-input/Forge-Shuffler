@@ -50,13 +50,15 @@ extends SceneTree
 ##                      and wait for its tooltip
 ##   --shuffle=1        battle only: open on the turn whose hand needs a reshuffle,
 ##                      just dealt
+##   --roster=1         battle only: every enemy at rest, all 12 in one picture
+##   --pixel=<n>        battle only: the view's pixels to one of the 3D picture (3: 384x216, 2: 576x324)
 ##   --frames=<n>       save n frames side by side in one picture (a contact sheet), of
 ##                      the opening deal, or of what --play, --shuffle or --forge-do starts
 ##   --crop=<x/y/w/h>   ... only this part of the view
 ##   --every=<seconds>  ... this far apart (default 0.08); run Godot with --fixed-fps 60
 ##                      so that slow frames don't skip any of it
 ##   --from=<seconds>   ... the first one this long after it started (default 0; the enemy hits
-##                      back 1 s after --play)
+##                      back 1 s after --play); one frame alone is saved at its own size
 ##   --wait=<seconds>   wait this long after opening, before the capture (default 0.5)
 ##
 ## Without --frames the hand is already dealt when the options act on it.

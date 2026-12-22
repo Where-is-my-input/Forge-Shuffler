@@ -114,8 +114,8 @@ func _left(battle: BattleScene) -> Array[String]:
 	var player: Player = battle.player
 	if battle.enemies.get_child_count() > 0:
 		var enemy: Enemy = battle.enemies.current()
-		if enemy.sprite_2d.position != enemy.restPosition or enemy.sprite_2d.scale != enemy.restScale or enemy.sprite_2d.rotation != 0.0:
-			left.append("the enemy at %s, %s" % [enemy.sprite_2d.position, enemy.sprite_2d.scale])
+		if not enemy.atRest():
+			left.append("the enemy at %s, %s" % [enemy.figure.position, enemy.figure.scaled])
 		if enemy.hp_lag.visible:
 			left.append("the enemy's lost HP")
 	if effects.edge.visible or effects.edge.strength != 0.0:
@@ -209,7 +209,8 @@ func test_a_knock_back_and_a_lunge_share_the_picture() -> void:
 	var enemy: Enemy = battle.enemies.current()
 	enemy.lungeHome(false)
 	enemy.flash()
-	check_eq(enemy.sprite_2d.position, enemy.restPosition + Enemy.REACH + Enemy.RECOIL, "both move it at once")
+	var feet: Vector2 = Enemy.REST_FEET + Enemy.REACH + Enemy.RECOIL + Vector2(0.0, EnemyFigure.TALL[enemy.data.kind] * 0.5 * (Enemy.REACH_SIZE - 1.0))
+	check_lt(battle.stage.screenOf(enemy.figure.position).distance_to(feet), 0.1, "both move it at once")
 	await _until_clean(battle, "both over")
 
 

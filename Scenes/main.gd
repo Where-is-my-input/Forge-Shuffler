@@ -23,6 +23,7 @@ const GAME_OVER_SECONDS: float = 3.0
 @onready var game_over_menu: GameOverMenu = $GameOverMenu
 @onready var lbl_floor_record: Label = $GameScene/lblRecord/lblFloorRecord
 @onready var game_scene: Node2D = $GameScene
+@onready var stage: BattleStage = $GameScene/Stage
 @onready var forge: Forge = $Forge
 @onready var background_song: AudioStreamPlayer2D = $BackgroundSong
 @onready var timer_floor_end: Timer = $timerFloorEnd
