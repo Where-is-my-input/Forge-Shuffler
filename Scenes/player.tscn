@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" uid="uid://bpefh8t0ipt40" path="res://Art/deck2.png" id="5_g5r4p"]
 [ext_resource type="Script" path="res://Scenes/Cemetery.gd" id="6_phkqu"]
 [ext_resource type="Script" path="res://Scenes/CemeteryDraw.gd" id="7_c7y8f"]
-[ext_resource type="Texture2D" uid="uid://cj2ifnxcl4vwu" path="res://Art/background.png" id="7_nl431"]
 [ext_resource type="Texture2D" uid="uid://dpo7ysinid5o0" path="res://Art/graveyard.png" id="9_1xq6y"]
 [ext_resource type="Texture2D" uid="uid://jd1n1oe6r57y" path="res://Art/heart.png" id="9_53wge"]
 [ext_resource type="PackedScene" uid="uid://uuhcnfn5b08i" path="res://Scenes/ore_sprite.tscn" id="12_p46pu"]
@@ -48,16 +47,6 @@ script = ExtResource("1_6xcae")
 [node name="ViewCards" type="Node2D" parent="."]
 visible = false
 z_index = 6
-
-[node name="TextureRect" type="TextureRect" parent="ViewCards"]
-visible = false
-offset_left = 29.0
-offset_top = 36.0
-offset_right = 6285.0
-offset_bottom = 3544.0
-scale = Vector2(0.17367, 0.121851)
-texture = ExtResource("7_nl431")
-stretch_mode = 3
 
 [node name="Button" type="Button" parent="ViewCards"]
 offset_left = 956.0
