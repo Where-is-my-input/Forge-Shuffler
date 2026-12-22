@@ -14,10 +14,20 @@ extends ScrollContainer
 ##   screen.add_child(text)          # above the screen's Back button
 ##   screen.hint_jobs = ["select", "back", "scroll"]   # "Right stick: scroll"
 ##
+## A very long text (every licence of WimiLicences, 90,000 letters) goes in as
+## sections instead: a title and its paragraphs each, laid out over a few frames
+## in many labels, so the menu never stops for it.
+##
+##   text.show_sections([WimiLicences.section("My Game", tr("CREDITS")),
+##       WimiLicences.engine(), WimiLicences.components()] + WimiLicences.licences())
+##
 ## It never takes the focus and is no row of a WimiMenuScreen. The keys count
 ## while the focus is under `scope`, not while text is typed, nor in a
 ## question over it (WimiMenuConfirm). A press it can't use (the text is at
 ## its end, or fits) goes on as if it weren't there.
+
+## The last of show_sections() is laid out.
+signal filled
 
 ## Pixels a press of Up or Down scrolls.
 const DEFAULT_STEP := 72.0
@@ -46,6 +56,13 @@ const HOLD_DELAY := 0.3
 ## parent, when null.
 @export var scope: Node = null
 
+## The look of a section's title.
+@export var title_variation: StringName = &"HeadingLabel"
+## Letters of the sections laid out in a frame, about: whole labels, so some go over.
+@export var letters_a_frame: int = 2500
+## Letters in a label, about: whole paragraphs, so some go over.
+@export var letters_a_label: int = 600
+
 ## The label holding the text.
 var label: Label = null
 ## Its right stick.
@@ -53,6 +70,9 @@ var stick: WimiStickScroll = null
 var _held: StringName = &""
 var _held_for: float = 0.0
 var _fraction: float = 0.0
+## The labels of show_sections(), and what is still to come: [text, look].
+var _pieces: VBoxContainer = null
+var _to_come: Array[Array] = []
 
 
 func _init() -> void:
@@ -85,6 +105,71 @@ func _ready() -> void:
 	set_process(false)
 
 
+## Shows `sections`, each {"title", "paragraphs"} as WimiLicences makes them (and
+## "variation", its own look), in place of `text`: the first ones at once, the rest
+## over the next frames. The words stay as they are written, in whatever language
+## the game is: translate the game's own first.
+func show_sections(sections: Array[Dictionary]) -> void:
+	clear_sections()
+	if _pieces == null:
+		_pieces = VBoxContainer.new()
+		_pieces.name = "Sections"
+		_pieces.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_pieces.mouse_filter = Control.MOUSE_FILTER_PASS
+		_pieces.add_theme_constant_override(&"separation", 12)
+		label.get_parent().add_child(_pieces)
+	label.visible = false
+	_pieces.visible = true
+	scroll_vertical = 0
+	for section in sections:
+		var title := String(section.get("title", ""))
+		if not title.is_empty():
+			_to_come.append([title, title_variation])
+		var look := StringName(section.get("variation", variation))
+		var held := PackedStringArray()
+		var letters := 0
+		for paragraph: String in section.get("paragraphs", PackedStringArray()):
+			if letters > 0 and letters + paragraph.length() > letters_a_label:
+				_to_come.append(["\n\n".join(held), look])
+				held.clear()
+				letters = 0
+			held.append(paragraph)
+			letters += paragraph.length()
+		if not held.is_empty():
+			_to_come.append(["\n\n".join(held), look])
+	_to_come.reverse()
+	_lay_out()
+
+
+## Takes the sections away and shows `text` again. For a screen that is left:
+## showing hundreds of labels again takes longer than making the first ones anew.
+func clear_sections() -> void:
+	_to_come.clear()
+	_listen(false)
+	label.visible = true
+	if _pieces == null:
+		return
+	_pieces.visible = false
+	for piece in _pieces.get_children():
+		_pieces.remove_child(piece)
+		piece.queue_free()
+
+
+## Whether all of show_sections() is laid out (true with none).
+func is_filled() -> bool:
+	return _to_come.is_empty()
+
+
+## The words on it so far: the sections', or `text`.
+func shown_text() -> String:
+	if label.visible:
+		return text
+	var out := PackedStringArray()
+	for piece: Label in _pieces.get_children():
+		out.append(piece.text)
+	return "\n\n".join(out)
+
+
 ## Whether the text is longer than its room.
 func overflows() -> bool:
 	return stick.overflows()
@@ -99,6 +184,10 @@ func can_scroll(direction: int) -> bool:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENTER_TREE and not _to_come.is_empty():
+		_listen(true)
+	elif what == NOTIFICATION_EXIT_TREE:
+		_listen(false)
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		_stop()
 		if top_when_shown and is_visible_in_tree():
@@ -154,6 +243,36 @@ func _process(delta: float) -> void:
 func _stop() -> void:
 	_held = &""
 	set_process(false)
+
+
+## The next labels, letters_a_frame of them.
+func _lay_out() -> void:
+	var letters := 0
+	while not _to_come.is_empty() and letters < letters_a_frame:
+		var next: Array = _to_come.pop_back()
+		var piece := Label.new()
+		piece.text = next[0]
+		piece.theme_type_variation = next[1]
+		piece.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		piece.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		piece.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_pieces.add_child(piece)
+		letters += piece.text.length()
+	var more := not _to_come.is_empty()
+	_listen(more)
+	if not more:
+		filled.emit()
+
+
+## Lays out more each frame, while in the tree.
+func _listen(on: bool) -> void:
+	var tree := get_tree() if is_inside_tree() else null
+	if tree == null:
+		return
+	if on and not tree.process_frame.is_connected(_lay_out):
+		tree.process_frame.connect(_lay_out)
+	elif not on and tree.process_frame.is_connected(_lay_out):
+		tree.process_frame.disconnect(_lay_out)
 
 
 ## Where a page or an end key scrolls to; -1 for any other event.

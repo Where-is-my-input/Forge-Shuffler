@@ -10,6 +10,7 @@ const SHADERS: Dictionary = {
 	"grid_surface": [Shader.MODE_SPATIAL, {"cell_size": "2.0", "line_width": "0.06", "emission_strength": "2.2", "stripe_mix": "0.0"}, ["line_color", "stripe_color"]],
 	"star_field": [Shader.MODE_SKY, {"grid_cols": "48.0", "grid_rows": "24.0", "star_probability": "0.27", "supernova_period": "0.0"}, ["clock", "tint_a"]],
 	"underwater": [Shader.MODE_CANVAS_ITEM, {"strength": "1.0", "wobble": "0.006", "murk": "0.55"}, ["tint", "absorption"]],
+	"hurt_edge": [Shader.MODE_CANVAS_ITEM, {"strength": "0.0", "inner": "0.55", "outer": "1.15"}, ["tint"]],
 	"scope_vignette": [Shader.MODE_CANVAS_ITEM, {"inner_radius": "0.38", "outer_radius": "0.78", "aspect": "1.0"}, ["vignette_color"]],
 	"sun_surface": [Shader.MODE_SPATIAL, {"emission_energy": "6.0", "turbulence_scale": "3.0", "blowout_near": "4800.0", "blowout_far": "22400.0"}, ["core_color"]],
 	"sun_glare": [Shader.MODE_SPATIAL, {"disc_radius": "0.2", "intensity": "8.0", "near_presence": "0.12"}, ["glare_color"]],
@@ -203,6 +204,63 @@ func test_fading_overlay_eases_in_and_out() -> void:
 	check(not overlay.visible, "and hides itself")
 	overlay.snap_to(0.7)
 	check_near(material.get_shader_parameter(&"strength"), 0.7, 0.0001, "snap_to jumps")
+
+
+func test_a_flash_goes_up_once_and_fades() -> void:
+	var overlay := WimiFadingOverlay.new()
+	overlay.shader = load(DIR + "hurt_edge.gdshader") as Shader
+	add_node(overlay)
+	overlay.flash(0.5)
+	check(await wait_until(func() -> bool: return overlay.strength >= 0.45, 1.0), "it comes up")
+	check(overlay.visible and overlay.is_flashing(), "and is on screen")
+	# A weaker one on top: no dip, no second flash.
+	overlay.flash(0.1)
+	var values: Array[float] = []
+	while overlay.is_flashing() and values.size() < 2000:
+		await tree.process_frame
+		values.append(overlay.strength)
+	var falling := values.duplicate()
+	falling.sort()
+	falling.reverse()
+	check_eq(values, falling, "it only fades from there")
+	check_eq(overlay.strength, 0.0, "to nothing")
+	check(not overlay.visible, "and hides itself")
+	# A stronger one on top goes up from where the first is.
+	overlay.flash(0.2)
+	await wait_until(func() -> bool: return overlay.strength >= 0.18, 1.0)
+	overlay.flash(0.8)
+	check(await wait_until(func() -> bool: return overlay.strength >= 0.75, 1.0), "a stronger one takes it further up")
+	overlay.snap_to(0.0)
+	await frames(3)
+	check(not overlay.visible and not overlay.is_flashing(), "snap_to(0) ends it")
+	# Over an effect that is on: back to that.
+	overlay.active = true
+	overlay.flash(1.0, 0.02, 0.02)
+	check(await wait_until(func() -> bool: return not overlay.is_flashing(), 1.0), "over")
+	await frames(2)
+	check_near(overlay.strength, 1.0, 0.0001, "an active effect stays")
+
+
+## Drawn (with a display): the edges take the colour, the middle none of it.
+func test_the_hurt_edge_leaves_the_middle_clear() -> void:
+	if WimiShot.is_headless():
+		return
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(128, 72)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.transparent_bg = false
+	add_node(viewport)
+	var overlay := WimiFadingOverlay.new()
+	overlay.shader = load(DIR + "hurt_edge.gdshader") as Shader
+	viewport.add_child(overlay)
+	overlay.active = true
+	overlay.snap_to(1.0)
+	await frames(4)
+	var image := viewport.get_texture().get_image()
+	var clear := image.get_pixel(64, 36)
+	check(image.get_pixel(1, 1).r > clear.r + 0.3, "a corner is red: %s" % image.get_pixel(1, 1))
+	check(image.get_pixel(1, 36).r > clear.r + 0.15, "a side too: %s" % image.get_pixel(1, 36))
+	check_near(image.get_pixel(50, 30).r, clear.r, 0.01, "nothing round the middle")
 
 
 func test_hit_burst_scales_with_strength() -> void:

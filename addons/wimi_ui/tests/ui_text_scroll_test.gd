@@ -148,3 +148,84 @@ func test_a_short_text_is_left_alone_and_a_shown_one_starts_at_the_top() -> void
 	stack.push(screen)
 	await frames(2)
 	check_eq(text.scroll_vertical, 0, "opened again, it starts at the top")
+
+
+func _sections(count: int, paragraphs: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in count:
+		var words := PackedStringArray()
+		for k in paragraphs:
+			words.append("Section %d, paragraph %d. %s" % [i, k, "Words of a licence. ".repeat(10)])
+		out.append({"title": "Licence %d" % i, "paragraphs": words})
+	return out
+
+
+func test_sections_come_a_few_letters_a_frame() -> void:
+	var text := await _screen_with(3)
+	await frames(2)
+	var heard: Array[int] = [0]
+	text.filled.connect(func() -> void: heard[0] += 1)
+	var sections := _sections(12, 8)
+	sections[1]["variation"] = &"MutedLabel"
+	text.show_sections(sections)
+	check(not text.is_filled() and heard[0] == 0, "not all at once")
+	check(text.shown_text().begins_with("Licence 0\n\nSection 0, paragraph 0."), "the first ones are there at once")
+	var before := text.shown_text().length()
+	var most := 0
+	var turns := 0
+	while not text.is_filled() and turns < 200:
+		await tree.process_frame
+		var now := text.shown_text().length()
+		most = maxi(most, now - before)
+		before = now
+		turns += 1
+	check(turns > 3, "over some frames (%d)" % turns)
+	check(most < text.letters_a_frame + text.letters_a_label * 2, "never many letters in one (%d)" % most)
+	await frames(3)
+	check_eq(heard[0], 1, "it says when it is done")
+	var wanted := PackedStringArray()
+	for section in sections:
+		wanted.append(section["title"])
+		wanted.append("\n\n".join(section["paragraphs"] as PackedStringArray))
+	check(text.shown_text() == "\n\n".join(wanted), "every word, in order")
+	var looks := {}
+	for label: Label in text.find_child("Sections", true, false).get_children():
+		looks[label.theme_type_variation] = true
+	check(looks.has(&"HeadingLabel") and looks.has(&"MutedLabel"), "titles, and a section with a look of its own: %s" % [looks.keys()])
+	check(not text.label.visible, "in place of the one label")
+	check(text.overflows(), "and it scrolls")
+	await key(KEY_END)
+	await frames(2)
+	check_eq(text.scroll_vertical, _bottom(text), "to the last line")
+
+
+func test_sections_taken_away_or_shown_again_while_they_come() -> void:
+	var text := await _screen_with(3)
+	await frames(2)
+	text.show_sections(_sections(12, 8))
+	await frames(2)
+	text.show_sections(_sections(1, 1))
+	check(text.is_filled(), "a short one instead, whole at once")
+	await frames(3)
+	check(text.shown_text().begins_with("Licence 0") and not text.shown_text().contains("Licence 1"), "nothing of the first still comes")
+	text.show_sections(_sections(12, 8))
+	text.get_parent().remove_child(text)
+	await frames(3)
+	check(not text.is_filled(), "out of the tree it waits")
+	add_node(text)
+	check(await wait_until(text.is_filled), "and goes on when it is back")
+	text.clear_sections()
+	check(text.label.visible and text.shown_text() == text.text, "taken away: its own text again")
+	check_eq(text.find_child("Sections", true, false).get_child_count(), 0, "with no labels left behind")
+
+
+func test_every_licence_of_the_engine_fits_in() -> void:
+	var text := await _screen_with(3)
+	await frames(2)
+	var all: Array[Dictionary] = [WimiLicences.engine(), WimiLicences.components()]
+	all.append_array(WimiLicences.licences())
+	text.show_sections(all)
+	check(await wait_until(text.is_filled, 20.0), "all of it comes")
+	check(text.shown_text().length() > 50000, "%d letters" % text.shown_text().length())
+	for section in all:
+		check(text.shown_text().contains(section["title"]), String(section["title"]))

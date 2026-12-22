@@ -153,6 +153,10 @@ Helpers:
   check (`... at player_test.gd:42`).
 - **Timing:** `frames(n)`, `physics_frames(n)`, `settle()`, `wait_until(cond, s)`,
   `wait_signal(sig, s)`.
+- **Redraws:** `await who_draws(root, n)` names every control under `root` that draws
+  again within `n` frames, for a HUD where nothing changes:
+  `check_eq(await who_draws(hud), PackedStringArray())`. `WimiHudPaint` (wimi_ui) is
+  the usual cure.
 - **Scratch files:** `temp_dir()` returns a per-run folder under `user://`,
   deleted at the end of the run.
 - **A longer time limit:** a suite whose tests need more than the runner's

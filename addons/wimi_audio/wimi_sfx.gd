@@ -45,6 +45,8 @@ const _NEVER := 9223372036854775807
 
 ## The WimiSfx last added to the tree (null when none is).
 static var instance: WimiSfx
+## Every one in the tree, the latest last: when one leaves, the one before it is back.
+static var _in_tree: Array[WimiSfx] = []
 
 ## Off: play() and its kind do nothing (a dedicated server, a muted test).
 @export var enabled: bool = true
@@ -164,6 +166,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _enter_tree() -> void:
+	_in_tree.append(self)
 	instance = self
 
 
@@ -192,8 +195,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_in_tree.erase(self)
 	if instance == self:
-		instance = null
+		instance = null if _in_tree.is_empty() else _in_tree.back() as WimiSfx
 	var tree := get_tree()
 	if tree != null and tree.root.gui_focus_changed.is_connected(_on_focus_changed):
 		tree.root.gui_focus_changed.disconnect(_on_focus_changed)

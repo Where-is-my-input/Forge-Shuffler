@@ -264,6 +264,16 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `pip_gap`): a slanted fill that keeps its slant as it empties, then `pips`
   diamonds (`pips_lit` lit). `track_rect()`, `fill_rect()`, `ratio()`,
   `pip_center()`, static `draw_diamond()` for a HUD drawn by hand.
+- `WimiBarChunk` (Control): a piece of an HP bar between two values, a child of a
+  ProgressBar or a WimiStatusBar (leaning ends included): `show_range(from, to)` for what
+  a move would take (`loss_color`) or give (`gain_color`), `clear()`. `WimiBarLag`: what
+  the last hit took, `fall_from(old_value)` once the bar is at its new value; it stays
+  `hold_seconds`, drains in `drain_seconds`, two hits show as one, a heal covers it;
+  `reset()`.
+- `WimiPops` (Node2D): hit numbers. `pop(words, at, color, font_size, from_left)` jumps in,
+  rises, fades and frees itself; one that starts where another is still up goes under it
+  and they stay apart. `size_for(amount, whole)`, `pops()`, `clear()`. Each is a
+  `WimiPopText` (Label), usable alone: `say()`, `start`, `go()`, `say_again()`.
 - `WimiUiFactory` (static): `background()`, `page()` (padded column,
   optional safe top), `label()`, `button()` (a WimiFitButton), `cycler()`,
   `toggle()`, `number()` (whole), `decimal()`, `warning(text)` (a WarningPanel with a warning
@@ -310,6 +320,10 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   End, and Up / Down (a step, on while held) where the focus has nowhere to go
   that way. `step`, `speed`, `variation`, `top_when_shown`, `scope`;
   `overflows()`, `can_scroll(direction)`.
+  Very long texts go in as sections: `show_sections([WimiLicences.engine(), …])`
+  lays them out over a few frames in many labels, titles in `title_variation`, so
+  the menu never stops for 90,000 letters; `clear_sections()` as the screen is left;
+  `is_filled()`, `filled`, `shown_text()`, `letters_a_frame`, `letters_a_label`.
 - `WimiLicences` (static): the notices a released game must show, as data:
   sections `{title, paragraphs}` for a screen to lay out. `engine(title)` is
   Godot's licence, `components(title)` what Godot is made with, `licences()` the
@@ -327,6 +341,18 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `WimiMenuScreen` needs nothing. `hold()` starts it again. It works paused and in
   real seconds. Set which buttons are disabled before showing the panel or after
   `released`, not in between; a panel that closes on Back asks `is_holding()` first.
+- `WimiRefusedPress` (Node, under any button): says when the button is pressed while
+  disabled (`refused`, once per press, by mouse, key or pad), which Godot keeps quiet,
+  and when it is let go of (`let_go`, disabled or not). Not for a menu whose focus
+  skips disabled buttons, but for the mouse there.
+- `WimiShake` (static): `play(control, tint)` shakes a Control from side to side and
+  turns `tint` (a number, say) red for a moment: "you can't pay for that". It only
+  moves how it is drawn, so its container lays nothing out again. `stop(control)`,
+  `is_playing(control)`; reach, swings, seconds and colour are arguments.
+- `WimiHudPaint` (static): `color(control, c)`, `font_size(control, n)` and
+  `border(style, c, w)` for a HUD written every frame: set only when they change, for
+  an override set again redraws its panel each time. `with_name(line, who, font, size,
+  room)` cuts a name too long for its line, not the line.
 - `WimiIconFactory` (static): `icon(key, color, size, stroke)` cached,
   `register(key, svg_drawing)`, `from_svg()`, `has_icon()`; built-ins close,
   check, plus, minus, info, reset, play, back, next, lock, heart, bolt, move,

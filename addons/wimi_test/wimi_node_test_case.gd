@@ -203,6 +203,11 @@ func wait_until(condition: Callable, timeout: float = 5.0) -> bool:
 	return await _wimi_case.wait_until(condition, timeout)
 
 
+## Names every CanvasItem in `root` that draws again within `count` frames.
+func who_draws(root: Node, count: int = 20) -> PackedStringArray:
+	return await _wimi_case.who_draws(root, count)
+
+
 ## Waits for `sig` to fire, up to `timeout` seconds. Returns whether it fired.
 func wait_signal(sig: Signal, timeout: float = 5.0) -> bool:
 	return await _wimi_case.wait_signal(sig, timeout)

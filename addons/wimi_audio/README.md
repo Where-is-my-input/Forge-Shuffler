@@ -14,6 +14,8 @@ recording later by editing one bank entry.
 | `WimiMusicLayers` | Music that grows with the action: loops of one length as one track, the later ones fading in and out with an `intensity`. |
 | `WimiAudioGate` | Node: mutes or fades a set of buses and puts them back exactly as the player had them. |
 | `WimiAudioBus` | Static helpers: create missing buses (with limiter/reverb), slider volume get/set. |
+| `WimiSoundMeter` | Static: a set of sounds measured (loudness, clicks, seams) and whether one is heard over another, for a test. |
+| `WimiSoundRecorder` | Node: records what a running game sounds like into a WAV, with its loudest moments. |
 
 No dependencies. Everything works headless (the tests check sample data, voice
 logic and bus setup, not audible output).
@@ -29,6 +31,7 @@ Register the nodes as autoloads (Project Settings > Autoload):
 
 If the game already has a `class_name Sfx` or `Music`, pick another name; code
 that must not name an autoload can use `WimiSfx.instance` / `WimiMusic.instance`.
+It is the one last added; when that leaves, the one before it is back.
 
 Buses (names are exports; defaults shown). Missing ones are created at
 startup, so a project without a bus layout works; a bus the layout defines is
@@ -344,6 +347,32 @@ the player had muted stays muted). Silencing again mid-fade goes quiet from
 there; leaving the tree always restores. If the player moves a volume slider
 while the gate holds, pass the new value through `set_saved_volume_db()`.
 
+## WimiSoundMeter
+
+A set of sounds measured for whoever can't hear them, in a test or a table (static):
+
+- `measure(stream)`: length, peak and loudness (`WimiSynth.analyze`), `clear_db` (1 to 4 kHz,
+  where the ear is sharpest), `small_db` (over 200 Hz, what a laptop gives back), `centroid`,
+  `dc`, `start` and `end` (a click?), `seam` (a loop's jump). `measure_all(streams)` on every
+  core, `table(measured)` to print.
+- `over(call["clear"], other["clear"], other_db, at, bed)`: by how many dB a call to the player
+  speaks over what plays along with it, at a known moment or at the worst one, an ambience
+  under both. 4 dB is clearly over it.
+- `apart([[name, seconds, levels], …])`: how far each part of a cue stands over the others.
+
+```gdscript
+var heard := WimiSoundMeter.measure_all({"bell": bell, "crash": crash})
+check(heard["bell"]["clipped"] == 0 and heard["bell"]["end"] < 0.001)
+check(WimiSoundMeter.over(heard["bell"]["clear"], heard["crash"]["clear"]) >= 4.0)
+```
+
+## WimiSoundRecorder
+
+A node that records what a running game sounds like, `--headless` too, in real time:
+`start(bus)`, `stop()`, `note(event)` as sounds begin, then `save_wav(path)`,
+`level(from, to)` (`rms_db`, `peak_db`) and `loudest(count)`: the loudest moments and what
+had just begun there. `seconds()`, `lost_frames()`, `samples`. A minute takes 21 MB of memory.
+
 ## Demo
 
 `demo/audio_demo.tscn` (in the gallery): a button per example sound (wired
@@ -361,4 +390,4 @@ example recipes (no clipping, on their loudness targets, seamless loop), SFX
 pools (caps, stealing, voices reused in turn, a start partway in, important cues, cooldowns, frame cap, missing files, quitting mid-sound,
 buttons, voices that follow a moving node in 2D and 3D, per-event distance, unit size and distance filter),
 music layers (order, easing, heard together in the mixer), moving the focus, music (fallbacks, equal-power crossfade, stings, paused tree, track gains, no-repeat random picks, ducking, a silent mode) and
-the gate (exact restore, fades, kept buses), plus the delay a hard limiter adds (measured in the mixer) and the demo's controls.
+the gate (exact restore, fades, kept buses), the meter (each number on a sound made to have it), the recorder (levels, moments, the file), plus the delay a hard limiter adds (measured in the mixer) and the demo's controls.

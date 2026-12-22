@@ -21,17 +21,24 @@ glass, hit bursts), `demo/ps1_look.tscn` (a room as a 1990s console drew it).
 | `black_hole.gdshader` | The disc for the lens: core, rim, accretion disc, spiral arms | `age` or `use_time`, `active`, colours, radii |
 | `rain_lens.gdshader` | Rain drops beading on the camera lens, streaking with speed | `rain_amount`, `now` (seconds), `flow_dir`, `speed`, `drop_size`, `distortion_min/max` |
 | `scope_vignette.gdshader` | Round eyepiece darkening (samples nothing) | `inner_radius`, `outer_radius`, `vignette_color`, `aspect` (rect width/height) |
+| `hurt_edge.gdshader` | The view's edges turning red, soft, the middle clear (samples nothing) | `strength`, `tint`, `inner`, `outer` |
 
 `WimiFadingOverlay` (ColorRect): full-rect, mouse-ignoring overlay for any of
 these. Set `shader`, then `active = true/false`; it eases the uniform named
 `strength_parameter` (`strength`) at `fade_speed` (4/s) and hides itself at 0.
-`snap_to(value)` jumps.
+`snap_to(value)` jumps. `flash(peak, rise, fade)` goes up once and back: a hit, stronger
+the more it took; one on top of another only goes up from where it is. `is_flashing()`.
 
 ```gdscript
 var water := WimiFadingOverlay.new()
 water.shader = preload("res://addons/wimi_shaders/underwater.gdshader")
 hud.add_child(water)
 water.active = camera.global_position.y < sea_level
+
+var hurt := WimiFadingOverlay.new()
+hurt.shader = preload("res://addons/wimi_shaders/hurt_edge.gdshader")
+hud.add_child(hurt)
+hurt.flash(lerpf(0.25, 0.65, float(damage) / max_hp))
 ```
 
 ## Sky and space (spatial / sky)

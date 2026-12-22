@@ -338,6 +338,28 @@ func wait_until(condition: Callable, timeout: float = 5.0) -> bool:
 	return true
 
 
+## Watches `root` and every CanvasItem under it for `count` frames and names who
+## draws again (paths from `root`, "." for itself), for a screen where nothing
+## changes: `check_eq(await who_draws(hud), PackedStringArray())`. A control
+## that isn't visible never draws.
+func who_draws(root: Node, count: int = 20) -> PackedStringArray:
+	var drew := {}
+	var heard: Array = []
+	for node: Node in [root] + root.find_children("*", "CanvasItem", true, false):
+		var item := node as CanvasItem
+		if item == null:
+			continue
+		var path := str(root.get_path_to(item))
+		var hear := func() -> void: drew[path] = true
+		item.draw.connect(hear)
+		heard.append([item, hear])
+	await frames(count)
+	for pair: Array in heard:
+		if is_instance_valid(pair[0]):
+			(pair[0] as CanvasItem).draw.disconnect(pair[1])
+	return PackedStringArray(drew.keys())
+
+
 ## Waits for `sig` to fire, up to `timeout` seconds. Returns whether it fired.
 func wait_signal(sig: Signal, timeout: float = 5.0) -> bool:
 	var state := {"fired": false}

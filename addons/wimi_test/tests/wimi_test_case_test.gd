@@ -173,3 +173,23 @@ func test_a_failed_check_names_its_line() -> void:
 ## The line this is called from.
 func _line_here() -> int:
 	return Engine.capture_script_backtraces()[0].get_frame_line(1)
+
+
+func test_who_draws_names_what_draws_again() -> void:
+	var root := Control.new()
+	var still := ColorRect.new()
+	still.name = "Still"
+	still.size = Vector2(10, 10)
+	var busy := ColorRect.new()
+	busy.name = "Busy"
+	busy.size = Vector2(10, 10)
+	root.add_child(still)
+	root.add_child(busy)
+	add_node(root)
+	await frames(3)
+	check_eq(await who_draws(root, 5), PackedStringArray(), "nothing changes, nobody draws")
+	tree.process_frame.connect(busy.queue_redraw)
+	var drew := await who_draws(root, 5)
+	tree.process_frame.disconnect(busy.queue_redraw)
+	check_eq(drew, PackedStringArray(["Busy"]), "one draws every frame, and only it is named")
+	check_eq(busy.draw.get_connections().size(), 0, "and nothing goes on listening")

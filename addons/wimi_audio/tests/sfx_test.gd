@@ -522,22 +522,24 @@ func test_a_free_voice_is_the_one_that_rested_longest() -> void:
 
 
 func test_delay_of_the_limiters_on_a_bus() -> void:
+	# A game may have a limiter on its Master already.
+	var master := WimiAudioBus.delay_s(&"Master")
 	WimiAudioBus.ensure(BUS)
-	check_eq(WimiAudioBus.delay_s(BUS), 0.0, "a bus with no limiter adds nothing")
+	check_eq(WimiAudioBus.delay_s(BUS), master, "a bus with no limiter adds nothing")
 	WimiAudioBus.ensure_sfx_bus(OTHER_BUS, -1.0, 0.1)
-	check_near(WimiAudioBus.delay_s(OTHER_BUS), WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "a hard limiter, its look-ahead")
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), master + WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "a hard limiter, its look-ahead")
 	var index := AudioServer.get_bus_index(OTHER_BUS)
 	AudioServer.set_bus_effect_enabled(index, 1, false)
-	check_eq(WimiAudioBus.delay_s(OTHER_BUS), 0.0, "none while it is off")
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), master, 0.000001, "none while it is off")
 	AudioServer.set_bus_effect_enabled(index, 1, true)
 	AudioServer.set_bus_bypass_effects(index, true)
-	check_eq(WimiAudioBus.delay_s(OTHER_BUS), 0.0, "nor while the bus skips its effects")
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), master, 0.000001, "nor while the bus skips its effects")
 	WimiAudioBus.remove(OTHER_BUS)
 	# A bus that sends to another goes through both limiters.
 	WimiAudioBus.remove(BUS)
 	WimiAudioBus.ensure_sfx_bus(BUS)
 	WimiAudioBus.ensure_sfx_bus(OTHER_BUS, -1.0, 0.0, BUS)
-	check_near(WimiAudioBus.delay_s(OTHER_BUS), 2.0 * WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "the limiters add up on the way to Master")
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), master + 2.0 * WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "the limiters add up on the way to Master")
 	check_eq(WimiAudioBus.delay_s(&"NoSuchBus"), 0.0, "a missing bus adds nothing")
 
 
@@ -614,3 +616,23 @@ func test_baked_loops_in_the_bank() -> void:
 	var held := AudioStreamWAV.load_from_file(dir.path_join("wind.wav"))
 	check_eq(held.loop_mode, AudioStreamWAV.LOOP_DISABLED, "a WAV says nothing of looping")
 	check_eq(WimiSynth.loop_baked(held).loop_end, roundi(2.0 * held.mix_rate), "it goes round its two seconds")
+
+
+func test_the_one_before_is_back_when_the_latest_leaves() -> void:
+	# A test, or a screen with sounds of its own, puts a second one beside the game's.
+	var had_sfx := WimiSfx.instance
+	var had_music := WimiMusic.instance
+	var first := _make()
+	var second := _make()
+	var tune := WimiMusic.new()
+	add_node(tune)
+	check(WimiSfx.instance == second and WimiMusic.instance == tune, "the latest is the one")
+	first.get_parent().remove_child(first)
+	check(WimiSfx.instance == second, "whoever else leaves")
+	first.free()
+	second.get_parent().remove_child(second)
+	check(WimiSfx.instance == had_sfx, "and the game's is back after it")
+	second.free()
+	tune.get_parent().remove_child(tune)
+	check(WimiMusic.instance == had_music, "the music's too")
+	tune.free()
