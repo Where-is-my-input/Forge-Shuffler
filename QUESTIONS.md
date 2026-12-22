@@ -162,14 +162,19 @@ taken in. So save, then say so.
   - Esc on an open pile now closes the pile instead of pausing over it. Fine?
     - **Claude's choice (22 December 2026):** Fine: Esc leaves what is in front, as in the menus.
 
-- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). From its
-  [study](docs/analysis/n20-ps1-look.md), before phase 1:
+- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). Its first phase, the
+  [room](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look), is in the game since 0.9.0:
+  [a turn of battle](build/questions/n20a/battle.mp4), [the 12 enemies](build/questions/n20a/enemies.png).
+  - Is this the look you want? A yes starts the next phase, Samara as a 3D model; a no takes the room back out.
+  - The movement was only checked in pictures: does the slow drift of the view, the wobble of the corners or the
+    flicker of the torches tire the eyes? Each has its own strength and can be halved.
   - The cards, bars and words stay sharp in front of the chunky 3D picture. Is that the look you want, or
     should they be chunky too, and harder to read?
     - **Claude's choice (22 December 2026):** Sharp. The words on the cards can't be read at the 3D
       picture's size.
-  - How chunky: 384×216 (big pixels, closest to a PS1) or 576×324 (finer, faces survive better)?
-    - **Claude's choice (22 December 2026):** 384×216. Phase 1 brings a picture of each, and it is one
+  - How chunky: 384×216 (A: big pixels, closest to a PS1) or 576×324 (B: finer, faces survive better)?
+    [Both](build/questions/n20a/size-a-b.png).
+    - **Claude's choice (22 December 2026):** 384×216 (A). It is in the game now, and it is one
       number to change.
   - Should the enemies become 3D models made from the drawings, or stay as cardboard drawings?
     - **Claude's choice (22 December 2026):** Models, but only Samara first (phase 2). Choose the rest
