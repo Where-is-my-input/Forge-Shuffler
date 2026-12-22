@@ -37,7 +37,7 @@ const TALL: Dictionary[EnemyData.Kind, float] = {
 	EnemyData.Kind.CHUPA_CU: 398.0,
 	EnemyData.Kind.GREATO_DOGGO: 383.0,
 	EnemyData.Kind.SAMARA: 398.0,
-	EnemyData.Kind.ORC: 368.0,
+	EnemyData.Kind.ORC: 384.0,
 }
 
 ## A model's takes. IDLE goes round; after STRIKE and HIT it goes back to it by itself;

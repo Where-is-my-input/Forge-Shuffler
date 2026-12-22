@@ -31,6 +31,10 @@ class Patch:
 	## Its shape, for what is cut out of the picture, a flame: outside it the texture is see-through
 	## (empty: it fills its place).
 	var cut: PackedVector2Array
+	## Where a flame is hottest, a place of the drawing, and how far from there it is still hot: from
+	## pale yellow there to deep orange at its edges, over the drawing's own strokes.
+	var heart: Vector2
+	var reach: float = 0.0
 	## It belongs to the head, which some drawings have lower.
 	var head: bool
 
@@ -232,13 +236,16 @@ func _orc_patches() -> Array[Patch]:
 		Vector2(800, 165), Vector2(900, 160), Vector2(935, 210), Vector2(960, 260), Vector2(1050, 290), Vector2(960, 410), Vector2(890, 468), Vector2(760, 440)])
 	fire.cut = [Vector2(618, 400), Vector2(608, 300), Vector2(646, 178), Vector2(676, 252), Vector2(738, 104), Vector2(776, 196), Vector2(888, 88),
 		Vector2(884, 186), Vector2(1062, 92), Vector2(990, 228), Vector2(1092, 238), Vector2(1016, 330), Vector2(958, 416), Vector2(896, 500), Vector2(760, 476)]
+	fire.heart = Vector2(770, 440)
+	fire.reach = 380.0
 	var glow: Patch = Patch.new(Rect2i(88, 0, 32, 28), _rect(490, -5, 795, 250), [Vector2(512, 170), Vector2(520, 64), Vector2(570, 30), Vector2(650, 12),
 		Vector2(720, 20), Vector2(752, 66), Vector2(730, 130), Vector2(690, 186), Vector2(604, 228), Vector2(576, 176), Vector2(540, 164)])
 	glow.cut = [Vector2(540, 236), Vector2(496, 168), Vector2(500, 52), Vector2(546, 96), Vector2(588, 4), Vector2(632, 58), Vector2(716, -4),
 		Vector2(708, 70), Vector2(790, 48), Vector2(744, 132), Vector2(772, 168), Vector2(690, 206), Vector2(616, 248)]
+	glow.heart = Vector2(620, 170)
+	glow.reach = 210.0
 	return [
 		face, fire, glow,
-		Patch.new(Rect2i(120, 0, 8, 28), [Vector2(532, 175), Vector2(566, 197), Vector2(521, 267), Vector2(487, 245)]),
 		Patch.new(Rect2i(0, 48, 40, 48), _rect(515, 680, 915, 1180), [Vector2(606, 696), Vector2(764, 696), Vector2(870, 745), Vector2(845, 840),
 			Vector2(852, 920), Vector2(832, 1000), Vector2(828, 1050), Vector2(872, 1122), Vector2(800, 1150), Vector2(640, 1158), Vector2(576, 1108),
 			Vector2(584, 1060), Vector2(568, 920), Vector2(538, 860), Vector2(536, 770)]),
@@ -264,10 +271,11 @@ func _orc_patches() -> Array[Patch]:
 		Patch.new(Rect2i(120, 64, 8, 24), _rect(740, 830, 800, 890))]
 
 
-## The iron band, its mouth, a tooth and the bone, what glows in its skull; what each variant has
+## The torch's wood, the iron band, its mouth, a tooth and the bone, what glows in its skull; what each variant has
 ## of its own goes over these.
 func _orc_blocks() -> Dictionary[Rect2i, Color]:
 	return {
+		Rect2i(120, 0, 8, 28): Color8(112, 72, 36),
 		Rect2i(88, 28, 8, 8): Color8(142, 144, 150),
 		Rect2i(96, 28, 24, 8): Color8(20, 6, 6),
 		Rect2i(96, 36, 8, 8): Color8(20, 6, 8),
@@ -285,9 +293,10 @@ func _orc_strokes(eye: Color, line: Color, raw: Color) -> Array[Stroke]:
 		Stroke.new([Vector2(88, 28.5), Vector2(96, 28.5)], 1.0, Color8(206, 208, 214)),
 		Stroke.new([Vector2(88, 35.5), Vector2(96, 35.5)], 1.6, Color8(52, 52, 58)),
 		Stroke.new([Vector2(92, 32), Vector2(92, 32.4)], 3.0, Color8(44, 44, 50)),
-		Stroke.new([Vector2(120, 69.5), Vector2(128, 69.5)], 1.8, line),
-		Stroke.new([Vector2(120, 75.5), Vector2(128, 75.5)], 1.8, line),
-		Stroke.new([Vector2(120, 81.5), Vector2(128, 81.5)], 1.8, line)]
+		Stroke.new([Vector2(121.5, 0), Vector2(122.5, 28)], 1.2, Color8(58, 34, 16)),
+		Stroke.new([Vector2(126.5, 0), Vector2(125.5, 28)], 1.2, Color8(70, 42, 20)),
+		Stroke.new([Vector2(120, 71.5), Vector2(128, 71.5)], 2.2, line),
+		Stroke.new([Vector2(120, 80.5), Vector2(128, 80.5)], 2.2, line)]
 
 
 func _rect(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
@@ -345,7 +354,25 @@ func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop
 			var part: Vector2 = (Vector2(at) + Vector2(0.5, 0.5)) / Vector2(size)
 			var spot: Vector2 = patch.corners[0].lerp(patch.corners[1], part.x).lerp(patch.corners[3].lerp(patch.corners[2], part.x), part.y)
 			painted.a = 1.0 if Geometry2D.is_point_in_polygon(spot, patch.cut) else 0.0
+			if patch.reach > 0.0:
+				painted = _burning(painted, clampf((1.0 - spot.distance_to(patch.heart) / patch.reach) * 0.85 + _to_edge(spot, patch.cut) / patch.reach * 0.9 - 0.1, 0.0, 1.0))
 		picture.set_pixelv(patch.place.position + at, painted)
+
+
+## How far inside a shape this place is.
+func _to_edge(spot: Vector2, shape: PackedVector2Array) -> float:
+	var nearest: float = INF
+	for i: int in shape.size():
+		nearest = minf(nearest, spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, shape[i], shape[(i + 1) % shape.size()])))
+	return nearest if Geometry2D.is_point_in_polygon(spot, shape) else 0.0
+
+
+## A flame's colour where it is this hot, 0 to 1: the drawing's strokes, lighter and darker, on a fire's scale.
+func _burning(drawn: Color, heat: float) -> Color:
+	var stroke: float = (drawn.get_luminance() - 0.62) * 1.1
+	var at: float = clampf(heat + stroke, 0.0, 1.0)
+	var burnt: Color = Color8(206, 58, 14).lerp(Color8(248, 138, 38), minf(at * 2.2, 1.0)).lerp(Color8(255, 236, 150), clampf(at * 1.9 - 0.85, 0.0, 1.0))
+	return Color(drawn.lerp(burnt, 0.85), drawn.a)
 
 
 ## The average of the pixels round this one: what was filled in is plain cloth, without
