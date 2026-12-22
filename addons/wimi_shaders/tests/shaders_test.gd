@@ -29,7 +29,7 @@ const SHADERS: Dictionary = {
 	"inflatable": [Shader.MODE_SPATIAL, {"arena_half_size": "vec2(8.0,12.0)", "wall_reach": "1.0", "max_dent": "0.36", "chamber_spacing": "2.0"}, ["loads", "tint", "wall"]],
 	"inflatable_overlay": [Shader.MODE_SPATIAL, {"surface_offset": "0.01", "rest_height": "0.025"}, ["loads", "disk"]],
 	"sprite_outline": [Shader.MODE_SPATIAL, {"outline_width": "6.0", "outline_min_pixels": "0.0", "outline_pad": "8.0", "outline_pixel_size": "0.01", "outline_threshold": "0.5", "outline_smoothing": "1.5", "mip_bias": "0.0"}, ["outline_color", "albedo_texture", "billboard"]],
-	"ps1_model": [Shader.MODE_SPATIAL, {"wobble": "1.0", "wobble_pixels": "1.0", "affine": "1.0", "light_strength": "1.0", "fog_near": "5.0", "fog_far": "20.0", "alpha_cut": "0.5", "soft_alpha": "0.0", "lamp_rim": "0.0", "rim_texels": "2.0", "flash": "0.0", "vanish": "0.0"}, ["albedo_texture", "light_color", "lamp_a", "lamp_b", "fog_color"]],
+	"ps1_model": [Shader.MODE_SPATIAL, {"wobble": "1.0", "wobble_pixels": "1.0", "affine": "1.0", "light_strength": "1.0", "fog_near": "5.0", "fog_far": "20.0", "alpha_cut": "0.5", "soft_alpha": "0.0", "lamp_rim": "0.0", "rim_texels": "2.0", "flash": "0.0", "vanish": "0.0", "lamp_sheen": "0.0", "mip_bias": "0.0"}, ["albedo_texture", "light_color", "lamp_a", "lamp_b", "fog_color"]],
 	"ps1_picture": [Shader.MODE_CANVAS_ITEM, {"levels": "32.0", "dither": "1.0", "strength": "1.0"}, []],
 }
 
@@ -364,16 +364,8 @@ func test_ps1_model_pixels() -> void:
 	check_eq(material.get_shader_parameter(&"lamp_a"), Vector3(1.0, 0.0, 0.0), "a lamp takes its colour")
 	if WimiShot.is_headless():
 		return
-	# A quad 4 x 4 with no still light, the first lamp on its left corners only.
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for corner: Vector2 in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)]:
-		tool.set_color(Color.BLACK)
-		tool.set_uv(Vector2(corner.x, 1.0 - corner.y))
-		tool.set_uv2(Vector2(1.0 - corner.x, 0.0))
-		tool.add_vertex(Vector3(corner.x * 4.0 - 2.0, corner.y * 4.0 - 2.0, 0.0))
 	var quad := MeshInstance3D.new()
-	quad.mesh = tool.commit()
+	quad.mesh = _lamp_quad()
 	quad.material_override = material
 	var viewport := _ps1_view(quad)
 	var shot := await _render(viewport)
@@ -418,6 +410,64 @@ func test_ps1_model_pixels() -> void:
 	check(_is_black(shot.get_pixel(32, 16)), "nor the middle (%s)" % shot.get_pixel(32, 16))
 	check(_is_black(shot.get_pixel(17, 48)), "and pale parts get no rim (%s)" % shot.get_pixel(17, 48))
 	check(_is_black(shot.get_pixel(8, 16)), "what is see-through is cut (%s)" % shot.get_pixel(8, 16))
+
+
+## lamp_sheen on black cloth: the lamp shows on it, where it reaches and in its colour, and
+## not at all without it.
+func test_ps1_model_lamp_sheen() -> void:
+	var material := ShaderMaterial.new()
+	material.shader = load(DIR + "ps1_model.gdshader") as Shader
+	material.set_shader_parameter(&"fog_strength", 0.0)
+	material.set_shader_parameter(&"albedo_color", Color.BLACK)
+	material.set_shader_parameter(&"lamp_a", Vector3(2.0, 0.0, 0.0))
+	material.set_shader_parameter(&"lamp_sheen", 0.0)
+	check_near(material.get_shader_parameter(&"lamp_sheen"), 0.0, 0.0001, "it takes its sheen")
+	if WimiShot.is_headless():
+		return
+	var quad := MeshInstance3D.new()
+	quad.mesh = _lamp_quad()
+	quad.material_override = material
+	var viewport := _ps1_view(quad)
+	var shot := await _render(viewport)
+	check(_is_black(shot.get_pixel(2, 32)), "without it black stays black beside the lamp (%s)" % shot.get_pixel(2, 32))
+	material.set_shader_parameter(&"lamp_sheen", 0.5)
+	shot = await _render(viewport)
+	check(_is_red(shot.get_pixel(2, 32)), "with it the lamp shows on it (%s)" % shot.get_pixel(2, 32))
+	check_lt(shot.get_pixel(32, 32).r, shot.get_pixel(2, 32).r, "less, further away")
+	check_lt(shot.get_pixel(61, 32).r, 0.4, "and hardly where the lamp doesn't reach (%s)" % shot.get_pixel(61, 32))
+	material.set_shader_parameter(&"light_strength", 0.0)
+	shot = await _render(viewport)
+	check(_is_black(shot.get_pixel(2, 32)), "light_strength 0 takes it away too (%s)" % shot.get_pixel(2, 32))
+
+
+## mip_bias on a texture whose smaller copies are red: which copy is drawn.
+func test_ps1_model_mip_bias() -> void:
+	var material := ShaderMaterial.new()
+	material.shader = load(DIR + "ps1_model.gdshader") as Shader
+	material.set_shader_parameter(&"fog_strength", 0.0)
+	material.set_shader_parameter(&"mip_bias", 0.0)
+	check_near(material.get_shader_parameter(&"mip_bias"), 0.0, 0.0001, "it takes its bias")
+	if WimiShot.is_headless():
+		return
+	var quad := MeshInstance3D.new()
+	quad.mesh = _unlit_quad()
+	quad.material_override = material
+	var viewport := _ps1_view(quad)
+	# 64 x 64 on 64 x 64 pixels: the full size is the one that fits.
+	material.set_shader_parameter(&"albedo_texture", _white_with_red_copies(64))
+	var shot := await _render(viewport)
+	check(_is_white(shot.get_pixel(32, 32)), "0 draws the size that fits (%s)" % shot.get_pixel(32, 32))
+	material.set_shader_parameter(&"mip_bias", 2.0)
+	shot = await _render(viewport)
+	check(_is_red(shot.get_pixel(32, 32)), "over 0, a smaller copy (%s)" % shot.get_pixel(32, 32))
+	# 256 x 256 on the same: a copy a quarter of its size fits.
+	material.set_shader_parameter(&"albedo_texture", _white_with_red_copies(256))
+	material.set_shader_parameter(&"mip_bias", 0.0)
+	shot = await _render(viewport)
+	check(_is_red(shot.get_pixel(32, 32)), "a big texture is drawn by a smaller copy (%s)" % shot.get_pixel(32, 32))
+	material.set_shader_parameter(&"mip_bias", -3.0)
+	shot = await _render(viewport)
+	check(_is_white(shot.get_pixel(32, 32)), "under 0, by a sharper one (%s)" % shot.get_pixel(32, 32))
 
 
 ## ps1_picture over a grey ramp: few levels, and dots between them.
@@ -484,6 +534,32 @@ func _unlit_quad() -> QuadMesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(4.0, 4.0)
 	return quad
+
+
+## 4 x 4 world units with no still light, the first lamp on its left corners only.
+func _lamp_quad() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)]:
+		tool.set_color(Color.BLACK)
+		tool.set_uv(Vector2(corner.x, 1.0 - corner.y))
+		tool.set_uv2(Vector2(1.0 - corner.x, 0.0))
+		tool.add_vertex(Vector3(corner.x * 4.0 - 2.0, corner.y * 4.0 - 2.0, 0.0))
+	return tool.commit()
+
+
+## A white texture whose smaller copies are all red.
+func _white_with_red_copies(size: int) -> ImageTexture:
+	var picture := Image.create_empty(size, size, true, Image.FORMAT_RGBA8)
+	var bytes := picture.get_data()
+	var full := size * size * 4
+	for i in range(0, bytes.size(), 4):
+		var pale := 255 if i < full else 0
+		bytes[i] = 255
+		bytes[i + 1] = pale
+		bytes[i + 2] = pale
+		bytes[i + 3] = 255
+	return ImageTexture.create_from_image(Image.create_from_data(size, size, true, Image.FORMAT_RGBA8, bytes))
 
 
 func _greys(image: Image) -> Dictionary:

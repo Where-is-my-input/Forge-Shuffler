@@ -133,11 +133,17 @@ these two make the look. Whatever is drawn over it in 2D stays sharp.
   lamps reaches the corner (x times `lamp_a`, y times `lamp_b`), so a script
   makes torches flicker by changing two colours. A mesh with neither is fully
   lit; `light_strength` 0 ignores it all.
+  `lamp_sheen` is how much of the lamps a surface shows whatever its colour:
+  black cloth and hair have nothing to multiply, and a little of it (0.02)
+  shows their folds beside a fire. 0, as it comes, is none.
   For a figure cut out of a picture: `alpha_cut`, `soft_alpha` (half
   see-through becomes dots), `lamp_rim` + `rim_texels` (the lamps light its
   left and right edges, except where the picture is pale), `flash_color` +
   `flash` (a hit) and `vanish` (0..1, it goes away in dots).
   `albedo_texture` (give it mipmaps), `albedo_color`, `uv_scale`, `uv_offset`.
+  `mip_bias` chooses between the texture's smaller copies: under 0 a sharper one
+  than its size on the picture asks for (-0.8 keeps a small face readable; too
+  far down it sparkles as it moves), over 0 a softer one.
 - `ps1_picture.gdshader` (canvas_item): on the Sprite2D or TextureRect that
   shows the SubViewport. `levels` of each colour (32 = 15-bit colour), with a
   4x4 pattern of dots between them (`dither`), as big as the picture's own
