@@ -7,7 +7,7 @@ writes assets/enemies/orc.glb: a mesh on 20 bones and the takes `idle`, `draw_ba
 textured by tools/paint_enemies.gd, which has the patches below too: moving one means changing
 both.
 
-It rests in the drawing's own pose, in the middle of a stride, and runs on the spot from there.
+It rests in the drawing's own pose, in the middle of a stride, and bounds on the spot from there: its legs never cross.
 Its head is HEAD times as big as drawn, with eyes and teeth bigger still, and the torch is held
 a little further out, or the two fires would be one. A limb is a row of rings, each said by the
 two places of the drawing's outline it goes between: so the drawing falls on it by itself.

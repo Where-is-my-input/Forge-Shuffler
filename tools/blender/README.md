@@ -17,6 +17,7 @@ turn them into Blender's only when the mesh is made, so their numbers are the sc
 | `figurelib.py` | the enemies' helpers: a drawing and its patches, a body of faces on bones, the rig and its takes, feet that stay planted (`Stance`), the light painted on it | | the enemies |
 | `samara.py` | `assets/enemies/samara.glb`: a mesh on 11 bones, with the takes `idle`, `draw_back`, `strike`, `hit` and `fall` | 639 | `Scenes/enemy_figure.gd` |
 | `greatodoggo.py` | `assets/enemies/greatodoggo.glb`: a mesh on 24 bones, with the same five takes | 782 | `Scenes/enemy_figure.gd` |
+| `orc.py` | `assets/enemies/orc.glb`: a mesh on 20 bones, with the same five takes | 787 | `Scenes/enemy_figure.gd` |
 
 **Light is painted into the corners.** The vertex colour is the still light and the second UV how much
 of each torch reaches the corner (x the left one, y the right one), which is what
@@ -52,10 +53,10 @@ command is run from the project's root, in Git Bash, and Godot with its `--log-f
    turn on `mipmaps/generate` and set `detect_3d/compress_to=0` (Samara's show both), and import again.
    An import rewrites files in `Art/`: `git checkout -- Art`.
 5. **The game.** In `Scenes/enemy_figure.gd`: the model in `MODELS`, its three textures in `PICTURES`.
-   `MainMenu.prepareBattle()` draws one cut-out and one model behind the menu: it needs another cut-out
-   there if this was the Orc, and none once every kind has a model.
+   `MainMenu.prepareBattle()` draws one cut-out and one model behind the menu. Once every kind has a model it
+   needs only the model (see "The last one", below).
 6. **Look at it.** With a window:
-   `--path . --resolution 1152x648 --script res://tools/shot.gd -- --kind=<chupa, doggo or orc> --look=variants`, then
+   `--path . --resolution 1152x648 --script res://tools/shot.gd -- --kind=chupa --look=variants`, then
    `--look=takes`, and `--take=strike:0.14` for one moment of one take.
 7. **The tests.** `tests/enemy_model_test.gd` and `tests/battle_stage_test.gd` go over every kind in
    `MODELS`: nothing to add but what only this one does.
@@ -85,5 +86,40 @@ command is run from the project's root, in Git Bash, and Godot with its `--log-f
 - Eyes that glow need a darker face round them: light the skin less than the body. Fur and flames are drawn too
   thin for the big pixels: make them wider at the root. Begin a far leg well up inside the body, or its open
   end shows when the body turns.
+- **Check the proportions beside the drawing** (`--look=variants`) before the takes. A head made bigger so that its
+  face reads turns a tall thin figure into a toy: the Orc's is 1.2 times the drawn one, with the eyes and the teeth
+  alone bigger than that. Its jaw hung below the drawn chin and ate the chest, until the whole head went up.
+- **An idle doesn't need the whole of the motion.** The Orc's full run squatted in the air as its legs passed each
+  other. Now they never do: it comes down on the front foot and springs back into the drawn stride.
+- Two bright things that touch are one: the Orc's torch is held further out than drawn, and leans away as it dips.
 - Look at `--take=strike:0.0667` as well as `:0.14`, at `--turn=-40` and `--turn=40`, and at the takes in motion:
   Godot with `--fixed-fps 60`, and `--frames=12 --every=0.0167`.
+
+**Tools the Orc added:**
+
+- `size` in a pose, how big a bone is of what it is at rest: a flame flickers with it, and goes out at
+  0.01. The bones it carries shrink along. A take that says no `size` for a bone leaves it as the take
+  before did, so once one take shrinks a bone every take has to say its size (`Runner.solve` in `orc.py`
+  does that).
+- `Stance(..., swings=True)`: knees that are hinges and keep their axis through a whole stride. Without it a
+  knee that passes under its hip can snap round to the other side. Legs that stay about where they stand
+  don't need it.
+- See-through patches in `paint_enemies.gd`: `Patch.cut` is the shape, and what is outside it isn't drawn.
+  Two or three flat faces that cross then make a flame, or hair, or a feather. `Patch.heart` and `reach` paint a
+  fire's colours over the drawing's strokes. `skin(bones, shade=4, lamps=0)` makes something as bright as its paint, dark
+  room or not (flames and eyes).
+- `steady` is for flames too: they stay upright on a head that leans.
+
+## The last one: the Chupa-Cu
+
+The steps above, but it leaves no kind without a model. What was there for the flat figures goes then:
+
+- `Scenes/enemy_figure.gd` and `.tscn`: the `Cutout` node with its mesh and material, `cutout`,
+  `_cutoutMaterial()`, and every place that asks whether there is a model (`_wear`'s "or none", the
+  picture and the size given to the cut-out). `PICTURES` holds only textures.
+- `MainMenu.prepareBattle()`: its second figure. One model is enough to draw the shader once.
+- `tools/shrink_enemies.gd`, with its `.uid`, and the Chupa-Cu's three drawings in `assets/enemies/`. The ones in `Art/` stay.
+- The tests that ask about it: `enemy_model_test` (`test_a_figure_changes_between_a_model_and_a_cut_out`, and "a
+  cut-out, while there is one" in the menu's), `battle_stage_test` (where the cut-out's middle is seen) and
+  `hit_feedback_test` (the flash, read from the cut-out's material).
+- In this file, "A kind is a drawing until it has a model", and in `docs/how-it-plays.md` the flat figure.

@@ -14,7 +14,7 @@ extends SceneTree
 
 const OUT: String = "res://assets/enemies/"
 const LONGEST: int = 256
-const NAMES: Array[String] = ["chupa_cu", "chupa_cu2", "chupa_cu3", "orc", "orc2", "orc3"]
+const NAMES: Array[String] = ["chupa_cu", "chupa_cu2", "chupa_cu3"]
 ## The battle shows the drawings this wide and this tall, of what they are.
 const SHAPE: Vector2 = Vector2(0.156835, 0.205845)
 ## Above this it is solid; below that, gone.

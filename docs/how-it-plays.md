@@ -118,8 +118,11 @@ variants: she sways as she stands, draws her blades up over her head before her 
 them round as it lands, flinches at yours, and folds down when she dies, before the dots take
 her. So is the Greato Doggo: it stands side-on with its grin to you, crouches before its hit,
 springs with its mouth wide open and bites as it lands, flinches at yours, and lies down when it
-dies. A big hit and a pause hold them as they are. The Orc and the Chupa-Cu are the team's
-drawings, standing in the room as flat figures. Each has a shadow at its feet, and the torches light it.
+dies. And the Orc: it bounds on the spot in the long stride it was drawn in, its torch up, swings
+the torch back behind it before its hit and brings it down across you as it lands, and when it dies
+it drops to its knees, falls on its side, and its two fires go out. A big hit and a pause hold them
+as they are. The Chupa-Cu is the team's drawing, standing in the room as a flat figure. Each has a
+shadow at its feet, and the torches light it.
 The two torches flicker and the view drifts a little. The room is drawn at most 30 times a
 second, goes on being drawn while a big hit holds the game still, and isn't drawn while the
 forge covers it. `BattleStage.pixelSize` is how big its pixels are: 3, or 2
