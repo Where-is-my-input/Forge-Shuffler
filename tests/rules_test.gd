@@ -156,7 +156,7 @@ func test_buffs_act_before_the_card() -> void:
 	var dry: PlayerState = _player()
 	BattleRules.play_card(_card(CardData.Kind.ATTACK, 1, CardData.Buff.BLEED, 5), dry, _enemy(EnemyData.Kind.ORC))
 	check(not dry.bleeding, "−Bleed without bleeding does nothing you can see")
-	check_eq(dry.bleeding_turns, -2, "it still counts the turns down, as the jam build did")
+	check_eq(dry.bleeding_turns, 0, "and the turns stay at 0, never below")
 	var off: CardData = _card(CardData.Kind.BLOCK, 2, CardData.Buff.BLOCK, 3)
 	off.buff_active = false
 	var plain: PlayerState = _player(10, 0, 10, 3)
@@ -252,7 +252,12 @@ func test_enemy_traits_by_variant() -> void:
 	check_eq(BattleRules.enemy_trait(_enemy(EnemyData.Kind.GREATO_DOGGO, 2))["magic_multiplier"], 2.5, "Greato Doggo 2: ×2.5")
 	# Samara 1, attack 5: hits 0..10, above 5 bleeds: 5 of 11 rolls.
 	check_near(BattleRules.enemy_trait(_enemy(EnemyData.Kind.SAMARA, 1, 5))["trait_chance"], 5.0 / 11.0, 0.0001, "the trait's chance counts the rolls above the threshold")
-	check_near(BattleRules.enemy_trait(_enemy(EnemyData.Kind.ORC, 2, 1))["trait_chance"], 1.0, 0.0001, "Orc 2 at attack 1 breaks block on every roll")
+	# Orc 2, attack 1: rolls -2..4 against a threshold of -4, but 0 or less misses: 4 of 7.
+	check_near(BattleRules.enemy_trait(_enemy(EnemyData.Kind.ORC, 2, 1))["trait_chance"], 4.0 / 7.0, 0.0001, "Orc 2 at attack 1 breaks block on every roll that lands")
+	for roll: int in [-2, 0]:
+		check(not BattleRules.hit_bleeds(_enemy(EnemyData.Kind.SAMARA, 2, 1), roll), "Samara 2 at attack 1: a roll of %d misses, so it doesn't bleed" % roll)
+		check(not BattleRules.hit_breaks_block(_enemy(EnemyData.Kind.ORC, 2, 1), roll), "Orc 2 at attack 1: a roll of %d breaks nothing" % roll)
+	check(BattleRules.hit_bleeds(_enemy(EnemyData.Kind.SAMARA, 2, 1), 1), "a roll of 1 lands, and bleeds")
 
 
 func test_enemy_generation_bounds() -> void:
@@ -342,6 +347,11 @@ func test_miss() -> void:
 		check_eq(hit["damage"], 0, "a miss takes nothing")
 		check_eq(player.block, 2, "a miss keeps your block, even from an Orc")
 		check(not player.bleeding, "a miss doesn't bleed you")
+		var bleeding: PlayerState = _bleeding(_player(10, 2), 3)
+		BattleRules.resolve_enemy_hit(bleeding, _enemy(EnemyData.Kind.SAMARA, 2, 1), roll)
+		check_eq([bleeding.bleeding, bleeding.bleeding_turns], [true, 3], "nor does Samara 2's miss of %d cut a bleeding short" % roll)
+		BattleRules.apply_hit(bleeding, BattleRules.preview_hit(bleeding, roll, false, true))
+		check_eq(bleeding.bleeding_turns, 3, "whatever its traits are said to be")
 
 
 func test_block_break() -> void:
@@ -394,6 +404,7 @@ func test_bleeding_hits_and_ticks() -> void:
 	check_eq(still.bleeding_turns, 0, "jam-build quirk: 0 turns left")
 	BattleRules.apply_bleed(still)
 	check(not still.bleeding, "one more tick, then it stops")
+	check_eq(still.bleeding_turns, 0, "at 0 turns, not below")
 	check_eq(BattleRules.bleed_loss(_player(10, 0, 9)), 0, "10% of max HP 9 rounds down to 0")
 
 

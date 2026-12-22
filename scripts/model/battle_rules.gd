@@ -141,7 +141,7 @@ static func preview_card(card: CardData, player: PlayerState, enemy: EnemyData) 
 				max_hp += card.buff_level
 			CardData.Buff.BLEED:
 				bleed_turns_removed = card.buff_level
-				bleeding_turns -= card.buff_level
+				bleeding_turns = maxi(bleeding_turns - card.buff_level, 0)
 				if bleeding_turns <= 0:
 					bleeding = false
 	var multiplier: float = 1.0
@@ -299,14 +299,14 @@ static func trait_threshold(enemy: EnemyData) -> int:
 	return 0
 
 
-## Whether a hit of `damage` (the roll) from this enemy makes you bleed.
+## Whether a hit of `damage` (the roll) from this enemy makes you bleed. A miss never does.
 static func hit_bleeds(enemy: EnemyData, damage: int) -> bool:
-	return enemy.kind == EnemyData.Kind.SAMARA and damage > trait_threshold(enemy)
+	return enemy.kind == EnemyData.Kind.SAMARA and damage > maxi(trait_threshold(enemy), 0)
 
 
-## Whether a hit of `damage` (the roll) from this enemy breaks your block.
+## Whether a hit of `damage` (the roll) from this enemy breaks your block. A miss never does.
 static func hit_breaks_block(enemy: EnemyData, damage: int) -> bool:
-	return enemy.kind == EnemyData.Kind.ORC and damage > trait_threshold(enemy)
+	return enemy.kind == EnemyData.Kind.ORC and damage > maxi(trait_threshold(enemy), 0)
 
 
 ## The enemy's kind and trait, for the screen. Keys:
@@ -324,7 +324,7 @@ static func enemy_trait(enemy: EnemyData) -> Dictionary:
 	var threshold: int = trait_threshold(enemy)
 	var chance: float = 0.0
 	if has_threshold(enemy):
-		var above: int = clampi(hit_range.y - threshold, 0, hit_range.y - hit_range.x + 1)
+		var above: int = clampi(hit_range.y - maxi(threshold, 0), 0, hit_range.y - hit_range.x + 1)
 		chance = float(above) / float(hit_range.y - hit_range.x + 1)
 	return {
 		"kind": enemy.kind,
@@ -356,7 +356,7 @@ static func enemy_trait(enemy: EnemyData) -> Dictionary:
 ## - "damage": the HP you lose; "hp_after"; "dead": HP at 0 or less.
 ## - "bleeding_after", "bleeding_turns_after": a bleeding hit sets the turns
 ##   to damage / 3 (even to 0, which doesn't stop a bleeding already going),
-##   and starts the bleeding if that's above 0.
+##   and starts the bleeding if that's above 0. A miss leaves it as it was.
 ## - "wounds": the hit did set turns above 0: you bleed from it, whether or not you
 ##   were bleeding already.
 static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = false, bleeds: bool = false) -> Dictionary:
@@ -384,7 +384,7 @@ static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = f
 	var bleeding: bool = player.bleeding
 	var bleeding_turns: int = player.bleeding_turns
 	var wounds: bool = false
-	if bleeds:
+	if bleeds and damage > 0:
 		bleeding_turns = int_div(dealt, BLEED_TURN_DIVISOR)
 		if bleeding_turns > 0:
 			bleeding = true
@@ -455,7 +455,7 @@ static func preview_bleed(player: PlayerState) -> Dictionary:
 			"dead": player.hp <= 0,
 		}
 	var loss: int = bleed_loss(player)
-	var turns: int = player.bleeding_turns - 1
+	var turns: int = maxi(player.bleeding_turns - 1, 0)
 	return {
 		"bled": true,
 		"hp_loss": loss,

@@ -171,7 +171,7 @@ Four kinds, three variants each (the art changes). An enemy on floor `f` rolls
 
 Every hit in the range is as likely. The traits compare the hit as rolled,
 before your block. A hit of 0 or less is a **miss**: no damage and no block
-lost.
+lost, and its trait does nothing (a miss never starts, or shortens, a bleeding).
 
 **On screen**, under the enemy's HP bar: its name, with I, II or III for the
 variant ("Samara II"); the hits it can land ("Hits 3–10", or "Hits 1–6, can
