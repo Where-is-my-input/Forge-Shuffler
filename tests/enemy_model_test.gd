@@ -266,8 +266,10 @@ func test_the_orcs_two_fires_burn_until_it_is_down() -> void:
 		var before: Transform3D
 		for look: int in looks + 1:
 			figure.play(EnemyFigure.IDLE, idle * look / looks)
-			# Next to what it burns on, so that the run itself does not count.
-			var now: Transform3D = skeleton.get_bone_pose(bone)
+			# Its own size, and its turn in the room: the bones hold the flames upright against the head and
+			# the hand, so next to those even a flame that stands still would turn.
+			var now: Transform3D = Transform3D(skeleton.get_bone_global_pose(bone).basis.orthonormalized()
+				* Basis.from_scale(skeleton.get_bone_pose_scale(bone)))
 			if look > 0:
 				least = minf(least, _stirred(before, now))
 			smallest = minf(smallest, now.basis.get_scale().y)
