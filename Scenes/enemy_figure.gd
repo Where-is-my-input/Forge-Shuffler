@@ -9,6 +9,7 @@ extends Node3D
 ## tools/shrink_enemies.gd for a cut-out; and how tall it is.
 
 const MODELS: Dictionary[EnemyData.Kind, PackedScene] = {
+	EnemyData.Kind.GREATO_DOGGO: preload("res://assets/enemies/greatodoggo.glb"),
 	EnemyData.Kind.SAMARA: preload("res://assets/enemies/samara.glb"),
 }
 ## By kind, then variant: a model's texture, or a cut-out's drawing.
@@ -18,9 +19,9 @@ const PICTURES: Dictionary[EnemyData.Kind, Array] = {
 		preload("res://assets/enemies/chupa_cu2.png"),
 		preload("res://assets/enemies/chupa_cu3.png")],
 	EnemyData.Kind.GREATO_DOGGO: [
-		preload("res://assets/enemies/greatodoggo.png"),
-		preload("res://assets/enemies/greatodoggo2.png"),
-		preload("res://assets/enemies/greatodoggo3.png")],
+		preload("res://assets/enemies/greatodoggo_1.png"),
+		preload("res://assets/enemies/greatodoggo_2.png"),
+		preload("res://assets/enemies/greatodoggo_3.png")],
 	EnemyData.Kind.SAMARA: [
 		preload("res://assets/enemies/samara_1.png"),
 		preload("res://assets/enemies/samara_2.png"),

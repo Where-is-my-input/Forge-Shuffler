@@ -26,6 +26,8 @@ class Patch:
 	var corners: PackedVector2Array
 	## Only what is inside this belongs to it (empty: all of it).
 	var inside: PackedVector2Array
+	## What is inside this doesn't (empty: nothing is left out).
+	var outside: PackedVector2Array
 	## It belongs to the head, which some drawings have lower.
 	var head: bool
 
@@ -74,6 +76,10 @@ func _init() -> void:
 		Variant3D.new("mina_maluca", "samara_1", 0.0, _samara_face(Color8(240, 214, 20), Color8(70, 34, 24))),
 		Variant3D.new("samara2", "samara_2", 40.0, _samara_face(Color8(240, 34, 40), Color8(66, 14, 22))),
 		Variant3D.new("samara3", "samara_3", 40.0, _samara_face(Color8(20, 150, 140), Color8(50, 18, 28)), Color8(15, 12, 16))])
+	paint(Vector2(2268, 1624), _doggo_patches(), [
+		Variant3D.new("GreatoDoggo", "greatodoggo_1", 0.0, _doggo_face(Color8(38, 6, 8), Color8(255, 132, 96))),
+		Variant3D.new("GreatoDoggo2", "greatodoggo_2", 0.0, _doggo_face(Color8(20, 26, 6), Color8(255, 255, 190))),
+		Variant3D.new("GreatoDoggo3", "greatodoggo_3", 0.0, _doggo_face(Color8(12, 8, 26), Color8(255, 176, 255)))], _doggo_blocks())
 	quit(1 if _failed else 0)
 
 
@@ -122,20 +128,106 @@ func _samara_face(eye: Color, line: Color) -> Array[Stroke]:
 		Stroke.new([Vector2(6, 45), Vector2(8.5, 48.5), Vector2(13, 50), Vector2(24, 49.5)], 2.4, line)]
 
 
+# --- The Greato Doggo -----------------------------------------------------------------
+
+## A place in the drawing, on the face's patch: 56 by 64 for this much of it.
+const DOGGO_FACE: Rect2 = Rect2(140, 220, 570, 600)
+
+
+func _doggo_patches() -> Array[Patch]:
+	var face: Patch = Patch.new(Rect2i(0, 0, 56, 64), _rect(140, 220, 710, 820), [Vector2(190, 296), Vector2(300, 254),
+		Vector2(430, 238), Vector2(560, 252), Vector2(662, 296), Vector2(674, 292), Vector2(698, 380), Vector2(688, 490),
+		Vector2(620, 584), Vector2(590, 640), Vector2(526, 748), Vector2(490, 780), Vector2(410, 792), Vector2(346, 772),
+		Vector2(306, 730), Vector2(240, 634), Vector2(208, 568), Vector2(158, 500), Vector2(148, 380), Vector2(158, 292)])
+	# The grin: it has real teeth.
+	face.outside = [Vector2(262, 624), Vector2(345, 696), Vector2(430, 702), Vector2(510, 684), Vector2(575, 616),
+		Vector2(534, 736), Vector2(486, 784), Vector2(400, 790), Vector2(326, 756)]
+	return [
+		face,
+		Patch.new(Rect2i(56, 0, 32, 64), _rect(1620, 0, 2268, 945), [Vector2(1632, 478), Vector2(1740, 380), Vector2(1850, 262),
+			Vector2(1870, 366), Vector2(1990, 300), Vector2(2070, 230), Vector2(2100, 130), Vector2(2160, 60), Vector2(2240, 14),
+			Vector2(2214, 100), Vector2(2212, 250), Vector2(2256, 210), Vector2(2230, 330), Vector2(2190, 460), Vector2(2080, 575),
+			Vector2(2215, 578), Vector2(2100, 636), Vector2(1980, 726), Vector2(1890, 846), Vector2(1936, 836), Vector2(1850, 912),
+			Vector2(1780, 930), Vector2(1710, 902), Vector2(1736, 740), Vector2(1700, 620)]),
+		Patch.new(Rect2i(88, 0, 20, 32), _rect(0, 50, 250, 395), [Vector2(6, 66), Vector2(66, 104), Vector2(100, 140), Vector2(170, 206),
+			Vector2(182, 146), Vector2(200, 200), Vector2(240, 262), Vector2(186, 292), Vector2(156, 290), Vector2(146, 382),
+			Vector2(94, 330), Vector2(76, 296), Vector2(108, 304), Vector2(70, 240), Vector2(28, 196), Vector2(70, 210), Vector2(26, 150)]),
+		Patch.new(Rect2i(108, 0, 20, 32), _rect(570, 35, 815, 385), [Vector2(582, 262), Vector2(640, 180), Vector2(722, 126), Vector2(730, 150),
+			Vector2(790, 90), Vector2(808, 50), Vector2(806, 110), Vector2(770, 214), Vector2(798, 200), Vector2(790, 250),
+			Vector2(752, 300), Vector2(790, 308), Vector2(740, 346), Vector2(706, 372), Vector2(690, 300), Vector2(660, 292)]),
+		# Its flank, with the fur along its back, without the head or the near legs.
+		Patch.new(Rect2i(0, 64, 64, 64), _rect(330, 205, 1735, 1120), [Vector2(720, 470), Vector2(764, 356), Vector2(788, 410),
+			Vector2(872, 330), Vector2(888, 366), Vector2(948, 270), Vector2(1020, 336), Vector2(1070, 316), Vector2(1132, 222),
+			Vector2(1180, 290), Vector2(1188, 240), Vector2(1240, 296), Vector2(1290, 244), Vector2(1318, 288), Vector2(1380, 270),
+			Vector2(1404, 220), Vector2(1430, 294), Vector2(1470, 240), Vector2(1488, 366), Vector2(1546, 336), Vector2(1556, 424),
+			Vector2(1625, 480), Vector2(1660, 580), Vector2(1700, 630), Vector2(1726, 730), Vector2(1650, 740), Vector2(1540, 690),
+			Vector2(1456, 830), Vector2(1470, 980), Vector2(1350, 958), Vector2(1240, 976), Vector2(1100, 1040), Vector2(960, 1100),
+			Vector2(850, 1108), Vector2(880, 930), Vector2(810, 776), Vector2(660, 890), Vector2(660, 1086), Vector2(560, 1040),
+			Vector2(450, 1034), Vector2(400, 1004), Vector2(420, 950), Vector2(340, 966), Vector2(384, 890), Vector2(340, 900),
+			Vector2(374, 806), Vector2(500, 794), Vector2(600, 650)]),
+		# The near hind leg and the near front one: the far ones wear them too, in the shade.
+		Patch.new(Rect2i(64, 64, 32, 64), _rect(1450, 690, 1950, 1560), [Vector2(1540, 704), Vector2(1700, 640), Vector2(1724, 740),
+			Vector2(1712, 860), Vector2(1684, 960), Vector2(1780, 1112), Vector2(1884, 1244), Vector2(1884, 1340), Vector2(1926, 1450),
+			Vector2(1926, 1500), Vector2(1896, 1546), Vector2(1750, 1550), Vector2(1756, 1512), Vector2(1818, 1470), Vector2(1794, 1330),
+			Vector2(1610, 1156), Vector2(1522, 1056), Vector2(1482, 980), Vector2(1462, 830)]),
+		Patch.new(Rect2i(96, 64, 16, 64), _rect(655, 880, 930, 1624), [Vector2(676, 890), Vector2(850, 890), Vector2(868, 930), Vector2(822, 1110),
+			Vector2(800, 1240), Vector2(870, 1390), Vector2(890, 1470), Vector2(900, 1530), Vector2(790, 1612), Vector2(706, 1590),
+			Vector2(706, 1540), Vector2(776, 1480), Vector2(726, 1290), Vector2(676, 1100)]),
+		# A tuft at its heel.
+		Patch.new(Rect2i(112, 64, 16, 24), _rect(1885, 1160, 2050, 1430), [Vector2(1894, 1290), Vector2(1942, 1216), Vector2(1950, 1262),
+			Vector2(2010, 1180), Vector2(2044, 1164), Vector2(2010, 1262), Vector2(2040, 1256), Vector2(1964, 1384), Vector2(2000, 1362),
+			Vector2(1990, 1410), Vector2(1934, 1448), Vector2(1894, 1350)])]
+
+
+## A tooth, and the inside of the mouth: dark, red, and the tongue.
+func _doggo_blocks() -> Dictionary[Rect2i, Color]:
+	return {
+		Rect2i(88, 32, 16, 16): Color8(250, 248, 240),
+		Rect2i(88, 48, 16, 4): Color8(22, 4, 8),
+		Rect2i(88, 52, 16, 5): Color8(88, 10, 18),
+		Rect2i(88, 57, 16, 7): Color8(188, 46, 56)}
+
+
+## The hottest of its eyes, and its lines again, thicker: the brows, the lips and the nose; and the sides of a tooth.
+func _doggo_face(line: Color, core: Color) -> Array[Stroke]:
+	return [
+		_on_face([Vector2(196, 440), Vector2(232, 474), Vector2(290, 494)], 2.6, core),
+		_on_face([Vector2(632, 436), Vector2(594, 474), Vector2(530, 494)], 2.6, core),
+		_on_face([Vector2(200, 360), Vector2(254, 408), Vector2(306, 444), Vector2(366, 488)], 1.2, line),
+		_on_face([Vector2(622, 360), Vector2(566, 408), Vector2(514, 444), Vector2(438, 488)], 1.2, line),
+		_on_face([Vector2(364, 640), Vector2(390, 662)], 2.4, line),
+		_on_face([Vector2(444, 636), Vector2(420, 660)], 2.4, line),
+		_on_face([Vector2(214, 566), Vector2(264, 628), Vector2(304, 670), Vector2(356, 694), Vector2(420, 700), Vector2(484, 693),
+			Vector2(533, 665), Vector2(573, 618), Vector2(612, 548)], 1.6, line),
+		_on_face([Vector2(264, 628), Vector2(300, 722), Vector2(346, 774), Vector2(418, 794), Vector2(490, 783), Vector2(537, 719),
+			Vector2(573, 618)], 1.6, line),
+		Stroke.new([Vector2(88.5, 32), Vector2(96, 48), Vector2(103.5, 32)], 2.0, Color8(150, 142, 146))]
+
+
+func _on_face(along: PackedVector2Array, wide: float, painted: Color) -> Stroke:
+	var on: PackedVector2Array = []
+	for point: Vector2 in along:
+		on.append((point - DOGGO_FACE.position) / DOGGO_FACE.size * Vector2(56, 64))
+	return Stroke.new(on, wide, painted)
+
+
 func _rect(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
 	return [Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)]
 
 
 # --- Painting -------------------------------------------------------------------------
 
-## Paints the pictures of one enemy, whose drawings are `units` wide and tall.
-func paint(units: Vector2, patches: Array[Patch], variants: Array[Variant3D]) -> void:
+## Paints the pictures of one enemy, whose drawings are `units` wide and tall. `blocks`: plain
+## colours, for what isn't in the drawing.
+func paint(units: Vector2, patches: Array[Patch], variants: Array[Variant3D], blocks: Dictionary[Rect2i, Color] = {}) -> void:
 	for variant: Variant3D in variants:
 		var drawing: Image = Image.load_from_file(ProjectSettings.globalize_path("res://Art/%s.png" % variant.drawing))
 		drawing.convert(Image.FORMAT_RGBA8)
 		var picture: Image = Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 		for patch: Patch in patches:
 			_lay(picture, drawing, patch, Vector2(drawing.get_size()) / units, variant.head_drop if patch.head else 0.0, Color.BLACK if patch.head else variant.darkest)
+		for place: Rect2i in blocks:
+			picture.fill_rect(place, blocks[place])
 		for stroke: Stroke in variant.strokes:
 			_draw(picture, stroke)
 		var error: Error = picture.save_png(OUT + variant.picture + ".png")
@@ -154,6 +246,8 @@ func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop
 				var part: Vector2 = Vector2((x + (i % SAMPLES + 0.5) / SAMPLES) / size.x, (y + (floori(i / float(SAMPLES)) + 0.5) / SAMPLES) / size.y)
 				var spot: Vector2 = patch.corners[0].lerp(patch.corners[1], part.x).lerp(patch.corners[3].lerp(patch.corners[2], part.x), part.y)
 				if not patch.inside.is_empty() and not Geometry2D.is_point_in_polygon(spot, patch.inside):
+					continue
+				if not patch.outside.is_empty() and Geometry2D.is_point_in_polygon(spot, patch.outside):
 					continue
 				var pixel: Vector2i = Vector2i((spot + Vector2(0.0, drop)) * to_pixels)
 				if bounds.has_point(pixel):

@@ -250,12 +250,17 @@ class Rig:
         self.takes = {}
 
     def pose(self, spec):
-        """Sets the pose: {bone: {"pitch", "yaw", "roll", "move"}}; the others at rest."""
+        """Sets the pose: {bone: {"pitch", "yaw", "roll", "move"}}, or its whole
+        "turn" as Stance works it out; the others at rest."""
         for bone in self.arm.pose.bones:
             s = spec.get(bone.name, {})
             q = (Quaternion((0, 0, 1), math.radians(s.get("yaw", 0.0)))
                  @ Quaternion((1, 0, 0), math.radians(s.get("pitch", 0.0)))
                  @ Quaternion((0, -1, 0), math.radians(s.get("roll", 0.0))))
+            if "turn" in s:
+                # The game's x, y, z are Blender's x, z, -y.
+                t = s["turn"]
+                q = Quaternion((t.w, t.x, -t.z, t.y))
             bone.rotation_quaternion = q
             bone.location = lib.to_blender(s.get("move", (0, 0, 0)))
 
@@ -302,6 +307,121 @@ class Rig:
             export_optimize_animation_size=False, export_morph=False,
             export_cameras=False, export_lights=False, export_extras=False)
         print("exported:", path, os.path.getsize(path), "bytes")
+
+
+
+# --- What stands on its feet -------------------------------------------------------------
+
+def turned(spec):
+    """A bone's turn, in the game's own axes."""
+    return (Quaternion((0, 1, 0), math.radians(spec.get("yaw", 0.0)))
+            @ Quaternion((1, 0, 0), math.radians(spec.get("pitch", 0.0)))
+            @ Quaternion((0, 0, 1), math.radians(spec.get("roll", 0.0))))
+
+
+def mixed(a, b, s):
+    """A pose `s` of the way from one to the other."""
+    pose = {}
+    for name in set(a) | set(b):
+        p, q = a.get(name, {}), b.get(name, {})
+        pose[name] = {}
+        for k in set(p) | set(q):
+            if k in ("move", "foot"):
+                pose[name][k] = Vector(p.get(k, (0, 0, 0))).lerp(Vector(q.get(k, (0, 0, 0))), s)
+            else:
+                pose[name][k] = p.get(k, 0.0) * (1.0 - s) + q.get(k, 0.0) * s
+    return pose
+
+
+EASES = {"line": lambda s: s, "out": lambda s: 1.0 - (1.0 - s) ** 2, "in": lambda s: s * s, "both": lambda s: s * s * (3.0 - 2.0 * s)}
+
+
+class Stance:
+    """Works out a beast's legs, so that its feet stay on the floor whatever its body does.
+
+    `legs`: a leg's name -> its thigh, shin and foot bones. In a pose the leg's name says
+    where its foot is: `foot`, metres from where it stands at rest; `held`, 0 to 1, how much
+    the foot goes with the body instead of staying on the floor; `pitch`, `yaw` and `roll`,
+    how it is turned. The knee keeps bending the way it does at rest.
+    `steady`: bones whose turn is said from the room, not from the bone that carries them."""
+
+    def __init__(self, bones, legs, steady=()):
+        self.bones, self.legs, self.steady = bones, legs, steady
+
+    def rest(self, bone):
+        return Vector(self.bones[bone][1])
+
+    def solve(self, spec):
+        turns, places, out = {}, {}, {}
+        feet = {bone for leg in self.legs.values() for bone in leg}
+        for bone, (parent, at) in self.bones.items():
+            if bone in feet:
+                continue
+            s = spec.get(bone, {})
+            q, move = turned(s), Vector(s.get("move", (0, 0, 0)))
+            if parent is None:
+                turns[bone], places[bone] = q, Vector(at) + move
+            else:
+                carried = turns[parent]
+                if bone in self.steady:
+                    q = carried.inverted() @ q
+                turns[bone] = carried @ q
+                places[bone] = places[parent] + carried @ (Vector(at) - self.rest(parent) + move)
+            out[bone] = {"turn": q, "move": move}
+        for leg, (thigh, shin, foot) in self.legs.items():
+            s, body = spec.get(leg, {}), self.bones[thigh][0]
+            hip, knee, ankle = self.rest(thigh), self.rest(shin), self.rest(foot)
+            carried = turns[body]
+            start = places[body] + carried @ (hip - self.rest(body))
+            held = s.get("held", 0.0)
+            moved = Vector(s.get("foot", (0, 0, 0)))
+            swung = places[body] + carried @ (ankle + moved - self.rest(body))
+            end = (ankle + moved).lerp(swung, held)
+            upper, lower = (knee - hip).length, (ankle - knee).length
+            to = end - start
+            d = min(max(to.length, abs(upper - lower) * 1.05 + 0.02), (upper + lower) * 0.999)
+            to.normalize()
+            was = (ankle - hip).normalized()
+            bends = (knee - hip) - was * (knee - hip).dot(was)
+            bends.normalize()
+            side = carried @ bends
+            side = (side - to * side.dot(to)).normalized()
+            along = (upper ** 2 - lower ** 2 + d * d) / (2.0 * d)
+            joint = start + to * along + side * math.sqrt(max(upper ** 2 - along ** 2, 0.0))
+            end = start + to * d
+
+            def aimed(a, b, pole, a0, b0, pole0):
+                def frame(x, y):
+                    x = x.normalized()
+                    y = (y - x * y.dot(x)).normalized()
+                    return Matrix((x, y, x.cross(y))).transposed()
+                return (frame(b - a, pole) @ frame(b0 - a0, pole0).transposed()).to_quaternion()
+            first = aimed(start, joint, side, hip, knee, bends)
+            second = aimed(joint, end, side, knee, ankle, bends)
+            third = turned(s) if held <= 0.0 else turned(s).slerp(second @ turned(s), held)
+            out[thigh] = {"turn": carried.inverted() @ first}
+            out[shin] = {"turn": first.inverted() @ second}
+            out[foot] = {"turn": second.inverted() @ third}
+        return out
+
+    def play(self, keys):
+        """Every frame of {seconds: pose, or (pose, how it is gone to: EASES)}, worked out."""
+        times = sorted(keys)
+        poses = [keys[t] if isinstance(keys[t], tuple) else (keys[t], "both") for t in times]
+        frames, last = {}, {}
+        for at in sorted({round(i / FPS, 5) for i in range(int(times[-1] * FPS + 0.001) + 1)} | set(times)):
+            k = max(i for i, t in enumerate(times) if t <= at + 1e-6)
+            if k == len(times) - 1:
+                pose = poses[k][0]
+            else:
+                part = (at - times[k]) / (times[k + 1] - times[k])
+                pose = mixed(poses[k][0], poses[k + 1][0], EASES[poses[k + 1][1]](part))
+            frames[at] = self.solve(pose)
+            for bone, s in frames[at].items():
+                if bone in last:
+                    s["turn"].make_compatible(last[bone])
+                last[bone] = s["turn"]
+        return frames
 
 
 # --- The room's light ------------------------------------------------------------------
