@@ -160,20 +160,8 @@ the library first.
 ### Loose ends
 Bugs and gaps found while building something else, not fixed on the way.
 
-- The battle music is a 32 MB WAV imported uncompressed, so it alone makes the web download
-  about 32 MB. Importing it compressed (QOA) or as an OGG would cut that down a lot.
-- Three Godot editor temp files are committed (`Scenes/car7273.tmp`, `Scenes/mai9A62.tmp`,
-  `Scenes/plaA400.tmp`).
-- Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
-  of the labels involved):
-  - A −Bleed buff played while not bleeding counts the turns below 0.
-  - `Player.createCard` is unused.
-- Found while building N5: a Samara III at attack 1 (floors 0–1) counts a roll of 0 as a
-  bleeding hit (0 is above its threshold of −1). It is a miss, but `BattleRules.preview_hit`
-  still sets the bleeding turns to 0 ÷ 3 = 0, so if you are already bleeding that miss cuts your
-  bleed to one more tick.
-- Found while building N6: a run sometimes ends with "2 ObjectDB instances were leaked at exit"
-  (it comes and goes, also without a card lifted). Not traced.
+None open. The ones fixed on 21 December 2026 are in
+[docs/roadmap-built.md](docs/roadmap-built.md#loose-ends).
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

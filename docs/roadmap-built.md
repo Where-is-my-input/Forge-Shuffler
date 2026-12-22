@@ -845,3 +845,25 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
 ## E. Lower priority for now
 
 ## Loose ends
+
+- ✅ **The roadmap's list, fixed (21 December 2026).** You said "Fix them".
+  - **A missed Samara attack no longer touches your bleeding.** A Samara III at attack 1 counted a roll of
+    0, a miss, as a bleeding hit, so if you were bleeding it cut that to one more tick. A miss now sets off
+    no trait at all, for Samara or the Orc.
+  - **Bleeding turns stop at 0.** A −Bleed buff played while not bleeding, and the tick after a very weak
+    bleeding hit, counted them below 0. Nothing on screen showed it.
+  - **The battle music is imported compressed (QOA):** 6.3 MB in a build instead of 31. The file in the
+    repo is the same, whole and in stereo. The difference is 30 to 38 dB below the music while it plays,
+    which should be too quiet to hear.
+  - **`Player.createCard`**, which nothing called, is gone. The three editor `.tmp` files were gone already,
+    since N4.
+  - **"ObjectDB instances were leaked at exit" is not a leak in the game.** Every one was a sound: Godot
+    reports those its audio thread still holds if the program quits within about 0.1 s of their end. None
+    build up while you play. The test runner quit that fast; `wimi_test` 1.10.1 ends the sounds first, so
+    the message now means something.
+  - **Tests:** `tests/rules_test.gd` (four of its tests fail on the old rules) and
+    `tests/battle_sounds_test.gd` (the music's format, size and length).
+  - **Not checked:** the web build itself, and the music by ear.
+  - **For you to decide:** whether a new bleeding hit may still shorten a bleeding, as in the jam build
+    ([QUESTIONS.md](../QUESTIONS.md), under N7).
+  - **Built by** Claude Opus 5.6.

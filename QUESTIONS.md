@@ -37,6 +37,9 @@ taken in. So save, then say so.
 - [N7](docs/roadmap-built.md#n7-hp-block-and-bleeding-you-can-read-at-a-glance) (HP, block and
   bleeding). The shield's art is black and vanished on the wall, so it is tinted steel blue on
   screen (your art file is unchanged). Keep the blue, or another colour?
+  - Bleeding, a rule kept from the jam build: a new bleeding hit replaces the turns you have left,
+    even with fewer (a weak or blocked one leaves a single tick), so it can help you. Keep it, or
+    should a hit never shorten a bleeding?
 - [N8](docs/roadmap-built.md#n8-a-forge-that-shows-its-prices-and-what-each-card-will-become) (the
   forge). Chosen while building it:
   - A held button repeats after 0.09 s, as it always did, so a slow single click on Buff+ can spend
