@@ -168,10 +168,14 @@ taken in. So save, then say so.
   The [Greato Doggo](docs/roadmap-built.md#n20c-the-other-three-enemies-as-3d-models) is one since 0.11.0:
   [in motion](build/questions/n20c/greato-doggo.mp4),
   [beside its drawings](build/questions/n20c/greato-doggo-drawing-and-model.png), [its moves](build/questions/n20c/greato-doggo-moves.png).
-  The Orc and the Chupa-Cu are being made the same way.
+  And [the Orc](docs/roadmap-built.md#n20c-the-other-three-enemies-as-3d-models) since 0.12.0:
+  [in motion](build/questions/n20c/orc.mp4), [beside its drawings](build/questions/n20c/orc-drawing-and-model.png),
+  [its moves](build/questions/n20c/orc-moves.png). The Chupa-Cu is being made the same way.
   - Is she still the Samara you know? Her head is a sixth bigger than drawn and her face two fifths, so that the
     eye and the smile read in the big pixels, and Samara III's black is a little lighter, to stand out from the arch.
   - And the Greato Doggo? Its head is 14% bigger than drawn and its mouth a little wider, so that the grin reads.
+  - And the Orc? Its head and the bone of its arm are a little bigger than drawn, and its fires are hotter, a yellow heart
+    and orange edges, because the drawing's peach looked like straw.
   - Laying @Makaai_'s and @Ikkisoad's drawings over models changes how their art is seen. Do you want to
     show them Samara's pictures before a build with the models goes out?
   - The forge's 15 card panels hide most of a 3D forge. Leave the screen as it is, or rearrange it?
