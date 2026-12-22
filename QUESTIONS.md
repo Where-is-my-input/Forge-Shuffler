@@ -165,4 +165,13 @@ taken in. So save, then say so.
 
 **Tier D**
 
+- [Proposals](ROADMAP.md#proposals-claude-22-december-2026) (what would most improve the game). Nothing is
+  started. A yes puts it in the queue; Claude would go in this order:
+  - The record survives closing the game (S)?
+  - A settings page: music, sounds, fullscreen, faster turns (S)?
+  - A tool that measures how far runs go and what ends them (S)?
+  - You see the enemy's next hit, not only its range (M)?
+  - Every third floor you choose one of three new cards for your deck (M)?
+  - A boss every ten floors (M)?
+
 **Tier E**
