@@ -123,6 +123,15 @@ func test_every_event_loads_its_sounds() -> void:
 	check(not Sfx.auto_click_buttons, "buttons stay quiet, as in the jam build")
 
 
+## The 3-minute music is by far the biggest file of the web download.
+func test_the_battle_music_is_compressed() -> void:
+	var music: AudioStreamWAV = load("res://sfx/forging_flames.wav") as AudioStreamWAV
+	check_eq(music.format, AudioStreamWAV.FORMAT_QOA, "imported as QOA")
+	check(music.data.size() < 8 * 1024 * 1024, "in under 8 MB (%.1f MB)" % (music.data.size() / 1048576.0))
+	check_near(music.get_length(), 184.08, 0.1, "all of it")
+	check(music.stereo and music.mix_rate == 44100, "in stereo, at 44.1 kHz")
+
+
 func test_baked_sounds_match_their_recipes() -> void:
 	var manifest: ConfigFile = ConfigFile.new()
 	check_eq(manifest.load(BattleSounds.MANIFEST), OK, "the bake's manifest reads")
