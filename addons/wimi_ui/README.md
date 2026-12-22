@@ -162,6 +162,18 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `cancel_text`, `paste_text`, `allow_paste`, `focus_controls()`, `type_text()`,
   `backspace()`, `clear()`, `paste(text)`. The hints under the keys use the
   translated verbs "press", "cancel", "delete", "done" and "paste".
+- `WimiHoverTip` (Control): a tooltip that wraps at a readable width on a solid
+  panel (Godot's own is one long line). Attach it to a Label or a TextureRect with
+  a `tooltip_text`, or return the static `panel(for_text, self)` from a control's
+  own `_make_custom_tooltip`. Theme type `WimiTip`: stylebox `panel`,
+  `font_color`, `font_size`, constants `width` (300) and `min_width` (0). A
+  Label's `mouse_filter` must not be IGNORE for the mouse to find it.
+- `WimiFocusTip` (CanvasLayer): shows the focused control's tooltip beside it,
+  for a keyboard or a pad, which have no pointer to hover with. One for the whole
+  game follows the focus: `add_child(WimiFocusTip.new())`. `delay` (0.35 s, real
+  time), `sides` (the first with room), `gap`, `margin`; `is_showing()`,
+  `shown_text()`, `shown_rect()`, `clear()`. A focus that isn't drawn (a click's)
+  shows none.
 
 ## Numbers
 
@@ -313,7 +325,7 @@ $Hud.add_child(WimiUiFactory.warning("Incoming: lightning"))
 player sends it): rows, fitting, focus, screens (safe area, Back, toasts, HUD
 scale, dialog fit, cue), kit (formats, keypad, theme, factory), the 1.7 theme
 options (leaning and chamfered boxes, brackets, status bar, bundled fonts,
-icons), the menu framework and the scrolling text.
+icons), the menu framework, the scrolling text and the hover and focus tips.
 
 Each test temporarily binds its menu pad events to device 3, puts Godot's own
 default keys on the `ui_*` actions (a game may add more, WASD say) and restores the

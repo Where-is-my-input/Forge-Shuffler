@@ -536,6 +536,8 @@ static func _panels(t: Theme, p: WimiUiPalette) -> void:
 	t.set_stylebox(&"panel", &"TooltipPanel", shaped(p, p.field, p.border, 1, p.padding * 0.75))
 	t.set_color(&"font_color", &"TooltipLabel", p.text)
 	t.set_font_size(&"font_size", &"TooltipLabel", p.font_size_small)
+	t.set_stylebox(&"panel", WimiHoverTip.TYPE, box(Color(p.background, 0.96), p.corner_radius, Color(0, 0, 0, 0), 0, Vector2(6, 6)))
+	t.set_color(&"font_color", WimiHoverTip.TYPE, p.text)
 
 
 static func _lists(t: Theme, p: WimiUiPalette) -> void:
