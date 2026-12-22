@@ -71,7 +71,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1 (after N21)
+- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first (after N21)
 
 **Tier D**
 
@@ -141,6 +141,7 @@ quick, and N20 will build on those scenes.
   - The web build leaves out the tests and tools it ships today (about 0.8 MB of scripts):
     `exclude_filter="tests/*,tools/*,addons/wimi_test/*,addons/*/tests/*,addons/*/demo/*"` in
     `export_presets.cfg`.
+  - Pictures nothing uses stay out of the build too: `Art/background.png` is one (since 22 December 2026).
   - **Done when:** the credits page reads and scrolls with the mouse, the keys and a controller, and one web
     build made after a fresh import plays a floor without them.
 
@@ -196,6 +197,16 @@ quick, and N20 will build on those scenes.
     PS1 game: low resolution, few polygons, small textures without smoothing, wobbling corners, dithered
     colours and a dark fog.
   - The rules, the words on screen and the controls stay as they are.
+  - **The study** ([docs/analysis/n20-ps1-look.md](docs/analysis/n20-ps1-look.md), 22 December 2026): the room
+    and the enemies are drawn in 3D at 384×216 and blown up into big pixels, behind today's cards, bars and
+    words, which stay sharp. Six phases, each landing as a playable game:
+    1. **N20a, the room (M).** The 3D dungeon in the full look, with today's drawings standing in it. This is
+       where you say yes or no.
+    2. **N20b, Samara as a 3D model (M).**
+    3. **N20c, the other three enemies (L),** or S if they stay drawings.
+    4. **N20d, the card table with real stacks (M).**
+    5. **N20e, the forge and the main menu (M).**
+    6. **N20f, the web pass (S).**
   - **Done when:** a whole run, from the menu to Game Over, is played in 3D with that look, as fast and as
     readable as today, in the web build too.
 
@@ -206,7 +217,12 @@ quick, and N20 will build on those scenes.
 ### Loose ends
 Bugs and gaps found while building something else, not fixed on the way.
 
-None open. The ones fixed on 21 December 2026 are in
+- **The enemies' drawings take far more graphics memory than they need.** All 13 are loaded together,
+  uncompressed, at up to 2598×1861: about 197 MB, for pictures shown a few hundred pixels tall. It matters
+  most in the browser. N20a replaces them with small copies; if N20 is a no, import them smaller
+  (`enemy.tscn`'s scale has to follow, and it needs a look on screen).
+
+The ones fixed on 21 and 22 December 2026 are in
 [docs/roadmap-built.md](docs/roadmap-built.md#loose-ends).
 
 ## Later
