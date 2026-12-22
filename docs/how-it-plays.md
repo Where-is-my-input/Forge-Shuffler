@@ -113,12 +113,15 @@ would do shows next to it as usual. Heals fill the bar without a delay.
 
 **The room** (`BattleStage`, `EnemyFigure`): behind the cards is a dungeon in 3D, drawn at
 384×216 and shown three times as big, in few colours, the way a PlayStation 1 did. The cards,
-bars, numbers and text are flat and sharp, over it. The enemies are the team's drawings,
-standing in the room as flat figures, with a shadow at their feet and the torches lighting
-their edges. The two torches flicker and the view drifts a little. The room is drawn at most
-30 times a second, goes on being drawn while a big hit holds the game still, and isn't drawn
-while the forge covers it. `BattleStage.pixelSize` is how big its pixels are: 3, or 2 for
-576×324.
+bars, numbers and text are flat and sharp, over it. Samara is a 3D model, in all three of her
+variants: she sways as she stands, draws her blades up over her head before her hit and brings
+them round as it lands, flinches at yours, and folds down when she dies, before the dots take
+her. A big hit and a pause hold her as she is. The other three enemies are the team's drawings,
+standing in the room as flat figures. Each has a shadow at its feet, and the torches light it.
+The two torches flicker and the view drifts a little. The room is drawn at most 30 times a
+second, goes on being drawn while a big hit holds the game still, and isn't drawn while the
+forge covers it. `BattleStage.pixelSize` is how big its pixels are: 3, or 2
+for 576×324.
 
 ## Cards
 

@@ -14,10 +14,49 @@ turn them into Blender's only when the mesh is made, so their numbers are the sc
 |---|---|---|---|
 | `stagelib.py` | the helpers: textured faces, painted light, export (from Babelteca's `bablib.py`) | | the others |
 | `dungeon_room.py` | `assets/stage/room.glb`: meshes `Wall`, `Floor` and `Trim`, one per texture, and the places `FlameA` (left) and `FlameB` (right) | 1330 (394, 228 and 708) | `Scenes/battle_stage.tscn` |
+| `figurelib.py` | the enemies' helpers: a drawing and its patches, a body of faces on bones, the rig and its takes, the light painted on it | | the enemies |
+| `samara.py` | `assets/enemies/samara.glb`: a mesh on 11 bones, with the takes `idle`, `draw_back`, `strike`, `hit` and `fall` | 639 | `Scenes/enemy_figure.gd` |
 
 **Light is painted into the corners.** The vertex colour is the still light and the second UV how much
 of each torch reaches the corner (x the left one, y the right one), which is what
 `addons/wimi_shaders/ps1_model.gdshader` reads: the scene makes a torch flicker by changing one colour.
 
 **The textures** aren't made here: `tools/paint_stage.gd` paints them, and `REGIONS` in
-`dungeon_room.py` says where on `trim.png` each kind of stone is.
+`dungeon_room.py` says where on `trim.png` each kind of stone is. `tools/paint_enemies.gd` paints the enemies',
+from the drawings in `Art/`: one 128×128 picture a variant, all on the same model.
+
+## Adding the next enemy
+
+A kind is a drawing until it has a model, so each of these can be done and committed alone. Every
+command is run from the project's root, in Git Bash, and Godot with its `--log-file` under `build/`.
+
+1. **The patches.** In `tools/paint_enemies.gd`, copy `_samara_patches()` and its `paint(...)` call in
+   `_init()`: which pieces of the drawing go where on the 128×128 texture, and one `Variant3D` for each
+   of the three drawings. The three share the patches: a drawing that has its head lower says how far.
+   Paint: `--headless --path . --script res://tools/paint_enemies.gd`.
+2. **The model.** Copy `samara.py` to `<enemy>.py` and model over the drawing in its own units
+   (`figure.Drawing`), with the same patches under the same names. The front looks towards +Z, the feet
+   are at the origin and it is about 2.7 m tall; the game scales it to `TALL`. Keep it under about 800
+   triangles, one mesh, one skeleton. `figure.light` paints the light. Then run it in Blender.
+3. **The takes**, named exactly `idle`, `draw_back`, `strike`, `hit` and `fall`, with nothing that moves
+   the whole of it across the floor, for `Scenes/enemy.gd` does that:
+   - `idle` ends as it began: it goes round.
+   - `draw_back` takes `Enemy.DRAW_BACK_SECONDS` and ends in the pose `strike` begins with.
+   - `strike` is at its furthest `Enemy.LUNGE_SECONDS` (0.14 s) in, as the hit lands, then holds for a
+     moment, goes on past you and comes home.
+   - `hit` begins in the struck pose, not on the way to it, and ends at rest.
+   - `fall` is `Enemy.FALL_SECONDS` (0.9 s) long and has folded by the middle of it: the dots take over.
+4. **The import.** `--headless --import` once, then in `<enemy>.glb.import` turn off
+   `meshes/ensure_tangents`, `meshes/generate_lods` and `meshes/create_shadow_meshes`, in each texture's
+   turn on `mipmaps/generate` and set `detect_3d/compress_to=0` (Samara's show both), and import again.
+   An import rewrites files in `Art/`: `git checkout -- Art`.
+5. **The game.** In `Scenes/enemy_figure.gd`: the model in `MODELS`, its three textures in `PICTURES`.
+   `MainMenu.prepareBattle()` draws one cut-out and one model behind the menu: it needs another cut-out
+   there if this was the Orc, and none once every kind has a model.
+6. **Look at it.** With a window:
+   `--path . --resolution 1152x648 --script res://tools/shot.gd -- --kind=<enemy> --look=variants`, then
+   `--look=takes`, and `--take=strike:0.14` for one moment of one take.
+7. **The tests.** `tests/enemy_model_test.gd` and `tests/battle_stage_test.gd` go over every kind in
+   `MODELS`: nothing to add but what only this one does.
+8. **Clear up.** Its three drawings in `assets/enemies/` with their `.import`, their names in
+   `tools/shrink_enemies.gd`, its rows in `CREDITS.md`, the table above, and `docs/how-it-plays.md`.

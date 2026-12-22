@@ -1,5 +1,6 @@
 extends SceneTree
-## Makes the small copies of the enemies' drawings that stand in the 3D room:
+## Makes the small copies of the enemies' drawings that stand in the 3D room, for the kinds
+## that have no 3D model yet (their textures are tools/paint_enemies.gd's):
 ## Art/<name>.png → assets/enemies/<name>.png, its longer side LONGEST pixels, in the
 ## shape the battle has always shown it: a third taller than it was drawn.
 ## The drawings in Art/ are only read. Run it from Git Bash, from the project's root,
@@ -14,7 +15,7 @@ extends SceneTree
 const OUT: String = "res://assets/enemies/"
 const LONGEST: int = 256
 const NAMES: Array[String] = ["chupa_cu", "chupa_cu2", "chupa_cu3", "GreatoDoggo", "GreatoDoggo2", "GreatoDoggo3",
-	"mina_maluca", "samara", "samara2", "samara3", "orc", "orc2", "orc3"]
+	"orc", "orc2", "orc3"]
 ## The battle shows the drawings this wide and this tall, of what they are.
 const SHAPE: Vector2 = Vector2(0.156835, 0.205845)
 ## Above this it is solid; below that, gone.
