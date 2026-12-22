@@ -29,6 +29,11 @@ extends RefCounted
 ## A change of the device in use: `on_pad` is true for the pad, false for the
 ## keyboard and mouse. Emitted once per change.
 signal device_changed(on_pad: bool)
+## The mouse was taken up (true), or left for the keys or a pad (false). For
+## a game whose prompts tell the mouse from the keys; one that doesn't can
+## leave it. Emitted once per change, after `pad` and `mouse` are both set, and
+## after device_changed when that changed too.
+signal mouse_changed(on_mouse: bool)
 
 ## What an event says about the device in use.
 enum Kind { NONE, KEYS, PAD }
@@ -53,6 +58,10 @@ var focus_override := -1
 ## Whether the pad is the last device used (read it; change it with
 ## use_pad(), which emits device_changed).
 var pad := false
+## Whether the mouse is the last thing used: moved past the nudge, or clicked
+## (its wheel too), with no key or pad since. Never true together with `pad`
+## (read it; change it with use_mouse(), which emits mouse_changed).
+var mouse := false
 
 ## The last frame whose mouse moves say nothing (set_mouse_mode).
 var _hushed_until := -1
@@ -85,9 +94,10 @@ static func nudge_of(motion: InputEventMouseMotion) -> float:
 	return screen if screen > 0.0 else motion.relative.length()
 
 
-## Notes `event`: returns whether the device in use changed. A pad's events
-## while the window has no focus, and the mouse's moves while hushed, say
-## nothing.
+## Notes `event`: returns whether the device in use changed (from the keyboard
+## and mouse to the pad or back; mouse_changed tells the mouse from the keys).
+## A pad's events while the window has no focus, and the mouse's moves while
+## hushed, say nothing.
 func note(event: InputEvent) -> bool:
 	var kind := kind_of(event)
 	if kind == Kind.NONE:
@@ -96,17 +106,35 @@ func note(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseMotion and Engine.get_process_frames() <= _hushed_until:
 		return false
-	return use_pad(kind == Kind.PAD)
+	return _use(kind == Kind.PAD, event is InputEventMouse)
 
 
 ## Sets the device in use (tests, a tour, a game that knows better): returns
 ## whether it changed.
 func use_pad(on: bool) -> bool:
-	if on == pad:
+	return on != pad and _use(on, false)
+
+
+## Sets whether the mouse is the last thing used (tests, a tour): true leaves
+## the pad for it, false leaves it for the keys. Returns whether it changed.
+func use_mouse(on: bool) -> bool:
+	if on == mouse:
 		return false
-	pad = on
-	device_changed.emit(on)
+	_use(pad and not on, on)
 	return true
+
+
+## Sets both, then says what changed. Returns whether `pad` did.
+func _use(on_pad: bool, on_mouse: bool) -> bool:
+	var pad_changed := on_pad != pad
+	var from_mouse := mouse
+	pad = on_pad
+	mouse = on_mouse
+	if pad_changed:
+		device_changed.emit(on_pad)
+	if on_mouse != from_mouse:
+		mouse_changed.emit(on_mouse)
+	return pad_changed
 
 
 ## Whether the game's window has the focus (focus_override first): a pad's
@@ -145,6 +173,7 @@ func hush_mouse() -> void:
 ## window's own focus, nothing hushed. Emits nothing; the thresholds stay.
 func reset() -> void:
 	pad = false
+	mouse = false
 	focus_override = -1
 	_hushed_until = -1
 	_mode_asked = -1

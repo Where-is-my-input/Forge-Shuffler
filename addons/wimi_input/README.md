@@ -135,6 +135,8 @@ var device := WimiInputDevice.new()
 device.device_changed.connect(func(on_pad: bool) -> void: refresh_prompts(on_pad))
 func _input(event: InputEvent) -> void:
     device.note(event)                   # true when the device changed
+# prompts that tell the mouse from the keys as well:
+device.mouse_changed.connect(func(_on_mouse: bool) -> void: refresh_prompts(device.pad))
 # where the game shows or hides the cursor:
 device.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 ```
@@ -145,7 +147,15 @@ a stick or trigger pushed past `stick_noise` (default 0.35). A release, a key
 repeating, a stick resting a little off centre and the mouse jittering leave
 the device as it was. The nudge is measured in `screen_relative`, because
 `relative` is scaled by the window's stretch (an event that carries only
-`relative` is measured by it). Two more rules:
+`relative` is measured by it).
+
+`mouse` is true while the mouse was the last thing touched, and false on the keys
+or a pad. A game with one prompt for "keyboard and mouse" needs only `pad`.
+Hands on both a mouse and WASD go back and forth many times a minute: a prompt
+that follows `mouse` may want to wait for a key only the keyboard's way of
+playing uses.
+
+Two more rules:
 
 - **The hush.** `set_mouse_mode()` sets the mouse mode and, when it changed,
   lets the mouse's moves go by for `hush_frames` (default 2) frames: showing
@@ -160,9 +170,10 @@ the device as it was. The nudge is measured in `screen_relative`, because
 | `note(event)` | Takes the event into account; whether the device changed |
 | `kind_of(event)` | `Kind.KEYS`, `Kind.PAD` or `Kind.NONE`, without the focus and the hush |
 | `use_pad(on)` | Sets the device (emits `device_changed` when it changed) |
+| `use_mouse(on)` | Sets whether the mouse is the last thing used (emits `mouse_changed` when it changed) |
 | `window_focused()` / `window_has_focus()` | The focus with, and without, `focus_override` |
 | `set_mouse_mode(mode)` / `hush_mouse()` | The cursor, and the hush |
-| `reset()` | Keyboard, own focus, nothing hushed (a test runner, after each test); emits nothing |
+| `reset()` | Keys, own focus, nothing hushed (a test runner, after each test); emits nothing |
 
 ## WimiPadStepper
 
@@ -206,4 +217,4 @@ WimiInputBuffer: buffered action presses (see wimi_input_buffer.gd).
 press, the connected pads and their kind, and the shaped look vector.
 Tests in `tests/` cover plain-data round trips and malformed data, labels,
 pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, a changed GUID, one device one pad), registration precedence, snapshot/restore,
-look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`) and the pad stepper (steps, repeats, trigger edges, the focus).
+look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys) and the pad stepper (steps, repeats, trigger edges, the focus).

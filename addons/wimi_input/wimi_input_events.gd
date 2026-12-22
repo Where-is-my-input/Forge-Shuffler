@@ -217,12 +217,12 @@ static func label(event: InputEvent, style: PadStyle = PadStyle.BOTH) -> String:
 
 ## A key's name on this keyboard's layout. Keypad keys keep their own names:
 ## asked, Windows names them as with NumLock off (keypad 0 "Insert"). A
-## headless run has no layout to ask and uses the physical (US) names.
+## headless run and a browser have no layout to ask and use the physical (US) names.
 static func key_label(event: InputEventKey) -> String:
 	if event.physical_keycode != KEY_NONE:
 		var shown := event.physical_keycode
 		var keypad := shown >= KEY_KP_MULTIPLY and shown <= KEY_KP_9
-		if not keypad and DisplayServer.get_name() != "headless":
+		if not keypad and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 			var local := DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
 			if local != KEY_NONE:
 				shown = local
