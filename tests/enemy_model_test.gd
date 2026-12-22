@@ -11,6 +11,8 @@ const TAKES: Array[StringName] = [EnemyFigure.IDLE, EnemyFigure.DRAW_BACK, Enemy
 const MAIN_MENU: String = "res://Scenes/main_menu.tscn"
 ## A take is looked at this many times from its start to its end.
 const LOOKS: int = 12
+## How far a flame of the Orc moves at the least from one look to the next, in its metres.
+const STIRS: float = 0.001
 ## How long an attack takes here to land, in game seconds.
 const WIND_UP: float = 0.6
 
@@ -232,6 +234,65 @@ func test_the_greato_doggo_grins_at_rest() -> void:
 	check_gt(skeleton.get_bone_pose_position(grin).distance_to(home), 0.3, "in the bite it is out of the way")
 	figure.play(EnemyFigure.STRIKE, figure.takes.get_animation(EnemyFigure.STRIKE).length)
 	check_lt(skeleton.get_bone_pose_position(grin).distance_to(home), 0.01, "and back when it is home")
+
+
+## Its torch goes back behind it, then over and down in front of it, where you are.
+func test_the_orc_swings_its_torch_down_on_you() -> void:
+	var figure: EnemyFigure = _figure(EnemyData.Kind.ORC)
+	var skeleton: Skeleton3D = figure.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	figure.play(EnemyFigure.IDLE, 0.0)
+	var held: Vector3 = _bone_at(skeleton, "glow_a")
+	check_gt(held.y, _bone_at(skeleton, "head").y + 0.3, "at rest it holds its torch over its head")
+	figure.play(EnemyFigure.DRAW_BACK, figure.takes.get_animation(EnemyFigure.DRAW_BACK).length)
+	var behind: float = _bone_at(skeleton, "chest").z - _bone_at(skeleton, "glow_a").z
+	check_gt(behind, 0.3, "drawn back, the torch is behind it (%.2f m)" % behind)
+	figure.play(EnemyFigure.STRIKE, Enemy.LUNGE_SECONDS)
+	var torch: Vector3 = _bone_at(skeleton, "glow_a")
+	var ahead: float = torch.z - _bone_at(skeleton, "chest").z
+	check_gt(ahead, 0.8, "as the hit lands it is out in front (%.2f m)" % ahead)
+	check_gt(held.y - torch.y, 1.0, "and has come down from over its head (%.2f m)" % (held.y - torch.y))
+
+
+## The fire on its head and the torch's never stand still, and they are out once it is down.
+func test_the_orcs_two_fires_burn_until_it_is_down() -> void:
+	var figure: EnemyFigure = _figure(EnemyData.Kind.ORC)
+	var skeleton: Skeleton3D = figure.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var idle: float = figure.takes.get_animation(EnemyFigure.IDLE).length
+	var looks: int = LOOKS * 2
+	for fire: String in ["fire_a", "fire_b", "fire_c", "glow_a", "glow_b"]:
+		var bone: int = skeleton.find_bone(fire)
+		var least: float = INF
+		var smallest: float = INF
+		var before: Transform3D
+		for look: int in looks + 1:
+			figure.play(EnemyFigure.IDLE, idle * look / looks)
+			# Next to what it burns on, so that the run itself does not count.
+			var now: Transform3D = skeleton.get_bone_pose(bone)
+			if look > 0:
+				least = minf(least, _stirred(before, now))
+			smallest = minf(smallest, now.basis.get_scale().y)
+			before = now
+		check_gt(least, STIRS, "%s: it moves all through the idle (%.4f m at the least)" % [fire, least])
+		check_gt(smallest, 0.8, "%s: and never burns low" % fire)
+	for fire: String in ["fire_a", "glow_a"]:
+		figure.play(EnemyFigure.FALL, 0.0)
+		var burning: float = skeleton.get_bone_global_pose(skeleton.find_bone(fire)).basis.get_scale().y
+		check_gt(burning, 0.5, "%s: it still burns as it is hit" % fire)
+		figure.play(EnemyFigure.FALL, figure.takes.get_animation(EnemyFigure.FALL).length)
+		var left: float = skeleton.get_bone_global_pose(skeleton.find_bone(fire)).basis.get_scale().y
+		check_lt(left, 0.1, "%s: and is out by the end of the fall (%.2f of its size)" % [fire, left])
+
+
+func _bone_at(skeleton: Skeleton3D, bone: String) -> Vector3:
+	return skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+
+
+## How far a flame a third of a metre long moves from one pose of its bone to the other: its tip, or its side.
+func _stirred(from: Transform3D, to: Transform3D) -> float:
+	var furthest: float = 0.0
+	for spot: Vector3 in [Vector3(0, 0.33, 0), Vector3(0.12, 0.15, 0), Vector3(0, 0.15, 0.12)] as Array[Vector3]:
+		furthest = maxf(furthest, (from * spot).distance_to(to * spot))
+	return furthest
 
 
 func test_the_idle_goes_round() -> void:
