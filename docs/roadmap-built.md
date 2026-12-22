@@ -948,6 +948,23 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **Shared:** `wimi_shaders` 1.5.0 (`lamp_sheen`, light on black cloth; `mip_bias`, sharper small textures).
     - **Built by** Claude Opus 5.6, high effort.
 
+### N20c. The other three enemies as 3D models
+
+- <a id="n20c"></a>N20c. **The other three enemies (L).** The third phase of [N20](../ROADMAP.md#n20), one landing each,
+  from "the mobs should also be in 3D with the PS1 look" (22 December 2026).
+  - ✅ **The Greato Doggo, built (22 December 2026).** All three colours are a real 3D beast with the drawing laid over
+    it. It breathes, its tail burns, and its face stays on you.
+    - It crouches with its head low, springs with the jaw wide open, and bites shut as the number pops. A miss
+      carries it past you. A hit throws its head aside, and it lies down as it dies.
+    - **The numbers:** 782 triangles on 24 bones, and three 128×128 textures.
+    - **Tests:** `tests/enemy_model_test.gd` goes over it as it does over Samara, and checks that the jaw is open on
+      the way and shut as the hit lands. All 21 suites pass.
+    - **Not checked:** the web build (it is made once all four enemies are in), a real controller, a weaker PC, a phone.
+    - **Try by hand:** its bite and its miss, and a kill with magic (it is weak to it).
+    - **For you to decide:** the head is 14% bigger than drawn and the mouth a little wider, so that the grin reads. As
+      the bite lands, its ears go over the top of the screen.
+    - **Built by** Claude Opus 5.6, high effort.
+
 ## D. New features (last)
 
 ## E. Lower priority for now

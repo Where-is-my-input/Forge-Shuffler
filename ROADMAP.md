@@ -67,7 +67,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: the room and Samara are built; now the other three enemies, N20c, the Greato Doggo first (N20c being built: Claude)
+- N20 (L) - the game in 3D, in the style of the PS1: the room, Samara and the Greato Doggo are built; the Orc and the Chupa-Cu are left of N20c (the Orc being built: Claude)
 
 **Tier D**
 
@@ -181,7 +181,8 @@ quick, and N20 will build on those scenes.
        ([notes](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look)). This is where you say yes or no.
     2. **N20b, Samara as a 3D model (M).** ✅ Built 22 December 2026
        ([notes](docs/roadmap-built.md#n20b-samara-as-a-3d-model)).
-    3. **N20c, the other three enemies (L):** the Greato Doggo, the Orc and the Chupa-Cu, one landing each.
+    3. **N20c, the other three enemies (L),** one landing each: the Greato Doggo ✅ built 22 December 2026
+       ([notes](docs/roadmap-built.md#n20c-the-other-three-enemies-as-3d-models)), then the Orc and the Chupa-Cu.
     4. **N20d, the card table with real stacks (M).**
     5. **N20e, the forge and the main menu (M).**
     6. **N20f, the web pass (S).**
@@ -199,6 +200,8 @@ Bugs and gaps found while building something else, not fixed on the way.
   your PC), with the battle and its shaders loaded already. It is what the battle itself does as it opens; not
   looked into.
 - **`tools/bake_sounds.gd` could use the library's own `WimiSynth.bake()`** (wimi_audio 1.9.0), which came from it.
+- **The credits page could move onto the library's own** (`WimiLicences` and `WimiTextScroll.show_sections()`,
+  wimi_ui 1.22.0), which lays out long licences the same way.
 
 The ones fixed on 21 and 22 December 2026 are in
 [docs/roadmap-built.md](docs/roadmap-built.md#loose-ends).
