@@ -33,6 +33,11 @@ extends RefCounted
 ## corner_detail 1), `focus_brackets` draws focus as WimiBracketFrame. With
 ## them all off the theme is the look before 1.7.
 ##
+## Its depth, button-state and per-kind options (a drop shadow, outlined
+## labels, an accent edge on hover, corners and room of one kind's own, an even
+## focus outline) are off by default too: tests/_default_theme.txt holds what a
+## default palette builds.
+##
 ## Fonts: the palette's bundled `font` and `title_font` if set, else
 ## SystemFonts from font_names. system_font() and cjk_fallbacks() also work on
 ## their own.
@@ -251,6 +256,15 @@ static func shaped(palette: WimiUiPalette, color: Color, border_color: Color = C
 	return style
 
 
+## `style` with the palette's drop shadow, if it has one. Returns `style`.
+static func shadowed(palette: WimiUiPalette, style: StyleBoxFlat) -> StyleBoxFlat:
+	if palette.shadow_size > 0:
+		style.shadow_color = palette.shadow_color
+		style.shadow_size = palette.shadow_size
+		style.shadow_offset = palette.shadow_offset
+	return style
+
+
 ## `style` leaning by the palette's skew (a WimiShapeBox), or `style` itself
 ## when the palette stands upright.
 static func slanted(palette: WimiUiPalette, style: StyleBoxFlat) -> StyleBox:
@@ -260,10 +274,14 @@ static func slanted(palette: WimiUiPalette, style: StyleBoxFlat) -> StyleBox:
 
 
 ## The focus ring drawn over a focused control: an accent outline, a bar down
-## the left twice as thick, and a faint lighter fill.
+## the left twice as thick, and a faint lighter fill (neither of those with the
+## palette's `focus_even`).
 static func focus_ring(palette: WimiUiPalette) -> StyleBoxFlat:
 	var style := box(Color(1, 1, 1, 0.06), palette.corner_radius, palette.focus_color(), palette.focus_width, Vector2.ZERO)
-	style.border_width_left = palette.focus_width * 2
+	if palette.focus_even:
+		style.bg_color = Color(0, 0, 0, 0)
+	else:
+		style.border_width_left = palette.focus_width * 2
 	if palette.chamfer > 0:
 		chamfer(style, palette.chamfer, palette.chamfer_corners)
 	return style
@@ -320,18 +338,32 @@ static func _row_margin(p: WimiUiPalette) -> float:
 	return maxf(p.padding.y, (p.row_height - p.font_size * 1.4) * 0.5)
 
 
-## The row look in one state: `fill`, with the palette's row edge in `edge`.
-static func _row_box(p: WimiUiPalette, fill: Color, edge: Color, margin: Vector2) -> StyleBoxFlat:
-	var width := p.row_border_width if edge.a > 0.0 else 0
-	return shaped(p, fill, edge if width > 0 else Color(0, 0, 0, 0), width, margin)
+## The row look in one state: `fill`, with an edge in `edge`, `width` pixels wide
+## (0: the palette's row edge).
+static func _row_box(p: WimiUiPalette, fill: Color, edge: Color, margin: Vector2, width: int = 0) -> StyleBoxFlat:
+	var edge_width := (width if width > 0 else p.row_border_width) if edge.a > 0.0 else 0
+	return shaped(p, fill, edge if edge_width > 0 else Color(0, 0, 0, 0), edge_width, margin)
+
+
+## `style` with the corner radius of its own kind of control: `radius`, if it is
+## set (not under 0) and the palette doesn't cut corners. Returns `style`.
+static func _rounded(p: WimiUiPalette, style: StyleBoxFlat, radius: int) -> StyleBoxFlat:
+	if radius >= 0 and p.chamfer <= 0:
+		style.set_corner_radius_all(radius)
+	return style
 
 
 static func _rows(t: Theme, p: WimiUiPalette) -> void:
 	var margin := Vector2(p.padding.x, _row_margin(p))
-	var normal := _row_box(p, p.row, p.border, margin)
-	var hover := _row_box(p, p.row_hover, p.accent, margin)
-	var pressed := _row_box(p, p.row.darkened(0.2), p.accent.darkened(0.2), margin)
+	var normal := shadowed(p, _row_box(p, p.row, p.border, margin))
+	var hover := shadowed(p, _row_box(p, p.row_hover, p.accent, margin, p.hover_border))
+	var held := p.row_pressed if p.row_pressed.a > 0.0 else p.row.darkened(0.2)
+	var held_edge := p.row_pressed_border if p.row_pressed_border.a > 0.0 else p.accent.darkened(0.2)
+	var pressed := shadowed(p, _row_box(p, held, held_edge, margin, p.hover_border))
 	var disabled := _row_box(p, Color(p.row, p.row.a * 0.5), Color(p.border, 0.4), margin)
+	if p.row_disabled.a > 0.0:
+		disabled = _row_box(p, p.row_disabled, p.border, margin)
+	shadowed(p, disabled)
 	var focus := focus_frame(p)
 	for type in ROW_TYPES:
 		# Buttons lean with the palette's skew; settings rows stay upright.
@@ -346,6 +378,9 @@ static func _rows(t: Theme, p: WimiUiPalette) -> void:
 			t.set_stylebox(state, type, slanted(p, disabled) if lean else disabled)
 		t.set_stylebox(&"focus", type, focus)
 		_text_colors(t, type, p.text, p.text_disabled)
+		if p.text_hover.a > 0.0:
+			for item: StringName in [&"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+				t.set_color(item, type, p.text_hover)
 		t.set_font_size(&"font_size", type, p.font_size)
 	# WimiNumberRow's box: a settings row, upright.
 	t.set_stylebox(&"row", ROW_TYPE, normal)
@@ -379,7 +414,7 @@ static func _switches(t: Theme, p: WimiUiPalette) -> void:
 ## A PrimaryButton state: the accent box, leaning, striped with `hatch` (its
 ## caption `right` pixels clear of the right edge).
 static func _primary(p: WimiUiPalette, color: Color, margin: Vector2, right: float) -> StyleBox:
-	var flat := shaped(p, color, Color(0, 0, 0, 0), 0, margin)
+	var flat := shadowed(p, shaped(p, color, Color(0, 0, 0, 0), 0, margin))
 	flat.content_margin_right = right
 	if not p.hatch:
 		return slanted(p, flat)
@@ -422,9 +457,9 @@ static func _variations(t: Theme, p: WimiUiPalette, bold: Font) -> void:
 
 	t.add_type(&"TabButton")
 	t.set_type_variation(&"TabButton", &"Button")
-	var tab_on := slanted(p, shaped(p, p.accent, Color(0, 0, 0, 0), 0, margin))
+	var tab_on := slanted(p, shadowed(p, shaped(p, p.accent, Color(0, 0, 0, 0), 0, margin)))
 	t.set_stylebox(&"pressed", &"TabButton", tab_on)
-	t.set_stylebox(&"hover_pressed", &"TabButton", slanted(p, shaped(p, p.accent.lightened(0.1), Color(0, 0, 0, 0), 0, margin)))
+	t.set_stylebox(&"hover_pressed", &"TabButton", slanted(p, shadowed(p, shaped(p, p.accent.lightened(0.1), Color(0, 0, 0, 0), 0, margin))))
 	for item: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
 		t.set_color(item, &"TabButton", p.accent_text)
 	t.set_color(&"font_color", &"TabButton", p.text_muted)
@@ -443,13 +478,18 @@ static func _variations(t: Theme, p: WimiUiPalette, bold: Font) -> void:
 
 
 static func _fields(t: Theme, p: WimiUiPalette) -> void:
-	var margin := Vector2(p.padding.x * 0.75, _row_margin(p))
-	var field := shaped(p, p.field, p.border, 1, margin)
-	var read_only := shaped(p, Color(p.field, p.field.a * 0.6), Color(p.border, 0.5), 1, margin)
+	var margin := p.field_padding if p.field_padding != Vector2.ZERO else Vector2(p.padding.x * 0.75, _row_margin(p))
+	var field := _rounded(p, shaped(p, p.field, p.border, 1, margin), p.field_radius)
+	var read_only := _rounded(p, shaped(p, Color(p.field, p.field.a * 0.6), Color(p.border, 0.5), 1, margin), p.field_radius)
+	var focus := focus_frame(p)
+	if p.field_focus.a > 0.0:
+		focus = _rounded(p, shaped(p, p.field, p.field_focus, p.focus_width, margin), p.field_radius)
+	elif focus is StyleBoxFlat:
+		_rounded(p, focus as StyleBoxFlat, p.field_radius)
 	for type: StringName in [&"LineEdit", &"TextEdit"]:
 		t.set_stylebox(&"normal", type, field)
 		t.set_stylebox(&"read_only", type, read_only)
-		t.set_stylebox(&"focus", type, focus_frame(p))
+		t.set_stylebox(&"focus", type, focus)
 		t.set_color(&"font_color", type, p.text)
 		t.set_color(&"font_placeholder_color", type, p.text_disabled)
 		t.set_color(&"font_uneditable_color", type, p.text_muted)
@@ -460,15 +500,17 @@ static func _fields(t: Theme, p: WimiUiPalette) -> void:
 
 
 static func _ranges(t: Theme, p: WimiUiPalette) -> void:
-	var track := shaped(p, p.field, p.border, 1, Vector2(0, 4))
-	var fill := shaped(p, p.accent, Color(0, 0, 0, 0), 0, Vector2(0, 4))
+	var room := Vector2(0, p.slider_height * 0.5)
+	var track := _rounded(p, shaped(p, p.field, p.border, 0 if p.slider_plain else 1, room), p.slider_radius)
+	var fill := _rounded(p, shaped(p, p.accent, Color(0, 0, 0, 0), 0, room), p.slider_radius)
+	var lit := fill if p.slider_plain else _rounded(p, shaped(p, p.accent.lightened(0.15), Color(0, 0, 0, 0), 0, room), p.slider_radius)
 	for type: StringName in [&"HSlider", &"VSlider"]:
 		t.set_stylebox(&"slider", type, track)
 		t.set_stylebox(&"grabber_area", type, fill)
-		t.set_stylebox(&"grabber_area_highlight", type, shaped(p, p.accent.lightened(0.15), Color(0, 0, 0, 0), 0, Vector2(0, 4)))
+		t.set_stylebox(&"grabber_area_highlight", type, lit)
 		t.set_stylebox(&"focus", type, focus_frame(p))
-	t.set_stylebox(&"background", &"ProgressBar", shaped(p, p.field, p.border, 1, Vector2(4, 2)))
-	t.set_stylebox(&"fill", &"ProgressBar", shaped(p, p.accent, Color(0, 0, 0, 0), 0, Vector2(4, 2)))
+	t.set_stylebox(&"background", &"ProgressBar", _rounded(p, shaped(p, p.field, p.border, 1, Vector2(4, 2)), p.bar_radius))
+	t.set_stylebox(&"fill", &"ProgressBar", _rounded(p, shaped(p, p.accent, Color(0, 0, 0, 0), 0, Vector2(4, 2)), p.bar_radius))
 	t.set_color(&"font_color", &"ProgressBar", p.text)
 	t.set_color(&"font_outline_color", &"ProgressBar", Color(0, 0, 0, 0.8))
 	t.set_constant(&"outline_size", &"ProgressBar", 4)
@@ -504,8 +546,8 @@ static func _status_bar(t: Theme, p: WimiUiPalette) -> void:
 
 
 static func _panels(t: Theme, p: WimiUiPalette) -> void:
-	var pad := Vector2(p.panel_padding, p.panel_padding)
-	var panel := shaped(p, p.panel, p.border, 1, pad, 4)
+	var pad := p.panel_room()
+	var panel := shadowed(p, shaped(p, p.panel, p.border, 1, pad, 4))
 	t.set_stylebox(&"panel", &"Panel", panel)
 	t.set_stylebox(&"panel", &"PanelContainer", panel)
 	t.add_type(&"CardPanel")
@@ -514,13 +556,14 @@ static func _panels(t: Theme, p: WimiUiPalette) -> void:
 	card.shadow_color = Color(0, 0, 0, 0.35)
 	card.shadow_size = 8
 	card.shadow_offset = Vector2(0, 3)
+	shadowed(p, card)
 	t.set_stylebox(&"panel", &"CardPanel", card)
 	t.add_type(&"ToastPanel")
 	t.set_type_variation(&"ToastPanel", &"PanelContainer")
 	t.set_stylebox(&"panel", &"ToastPanel", shaped(p, Color(p.panel.lightened(0.05), 0.94), p.border, 1, Vector2(p.padding.x * 0.75, p.padding.y * 0.75)))
 	t.add_type(&"WarningPanel")
 	t.set_type_variation(&"WarningPanel", &"PanelContainer")
-	var warning := shaped(p, p.panel.lerp(p.warn, 0.14), p.warn, 2, Vector2(p.panel_padding, p.panel_padding * 0.5), 2)
+	var warning := shaped(p, p.panel.lerp(p.warn, 0.14), p.warn, 2, p.panel_room() * Vector2(1.0, 0.5), 2)
 	t.set_stylebox(&"panel", &"WarningPanel", warning)
 	# Dialogs and embedded windows.
 	t.set_stylebox(&"panel", &"AcceptDialog", box(p.panel, 0, Color(0, 0, 0, 0), 0, pad))
@@ -578,12 +621,15 @@ static func _lists(t: Theme, p: WimiUiPalette) -> void:
 		t.set_color(&"font_hovered_color", type, p.text)
 		t.set_color(&"font_disabled_color", type, p.text_disabled)
 		t.set_font_size(&"font_size", type, p.font_size)
-	t.set_stylebox(&"panel", &"TabContainer", shaped(p, p.panel, p.border, 1, Vector2(p.panel_padding, p.panel_padding)))
+	t.set_stylebox(&"panel", &"TabContainer", shaped(p, p.panel, p.border, 1, p.panel_room()))
 
 
 static func _labels(t: Theme, p: WimiUiPalette, bold: Font) -> void:
 	t.set_color(&"font_color", &"Label", p.text)
 	t.set_font_size(&"font_size", &"Label", p.font_size)
+	if p.label_outline > 0:
+		t.set_constant(&"outline_size", &"Label", p.label_outline)
+		t.set_color(&"font_outline_color", &"Label", p.label_outline_color)
 	t.set_color(&"default_color", &"RichTextLabel", p.text)
 	t.set_font(&"bold_font", &"RichTextLabel", bold)
 	for size_name: StringName in [&"normal_font_size", &"bold_font_size", &"italics_font_size", &"bold_italics_font_size", &"mono_font_size"]:

@@ -1,0 +1,317 @@
+AcceptDialog/styles/panel = StyleBoxFlat content_margin_left=16.0 content_margin_top=16.0 content_margin_right=16.0 content_margin_bottom=16.0 bg_color=1e2430ff border_color=00000000
+Button/colors/font_color = eef2f7ff
+Button/colors/font_disabled_color = 5f6b7cff
+Button/colors/font_focus_color = eef2f7ff
+Button/colors/font_hover_color = eef2f7ff
+Button/colors/font_hover_pressed_color = eef2f7ff
+Button/colors/font_pressed_color = eef2f7ff
+Button/colors/icon_normal_color = eef2f7ff
+Button/font_sizes/font_size = 20
+Button/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+Button/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Button/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CardPanel is a PanelContainer
+CardPanel/styles/panel = StyleBoxFlat content_margin_left=24.0 content_margin_top=24.0 content_margin_right=24.0 content_margin_bottom=24.0 bg_color=1e2430ff corner_radius_top_left=14 corner_radius_top_right=14 corner_radius_bottom_right=14 corner_radius_bottom_left=14 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff shadow_color=00000059 shadow_size=8 shadow_offset=(0.0, 3.0)
+CheckBox/colors/font_color = eef2f7ff
+CheckBox/colors/font_disabled_color = 5f6b7cff
+CheckBox/colors/font_focus_color = eef2f7ff
+CheckBox/colors/font_hover_color = eef2f7ff
+CheckBox/colors/font_hover_pressed_color = eef2f7ff
+CheckBox/colors/font_pressed_color = eef2f7ff
+CheckBox/colors/icon_normal_color = eef2f7ff
+CheckBox/constants/h_separation = 16
+CheckBox/font_sizes/font_size = 20
+CheckBox/icons/checked = (55, 26) 4262352564
+CheckBox/icons/checked_disabled = (55, 26) 2776172351
+CheckBox/icons/checked_disabled_mirrored = (55, 26) 2776172351
+CheckBox/icons/checked_mirrored = (55, 26) 4262352564
+CheckBox/icons/radio_checked = (55, 26) 4262352564
+CheckBox/icons/radio_checked_disabled = (55, 26) 2776172351
+CheckBox/icons/radio_unchecked = (55, 26) 1188161329
+CheckBox/icons/radio_unchecked_disabled = (55, 26) 3449050252
+CheckBox/icons/unchecked = (55, 26) 1188161329
+CheckBox/icons/unchecked_disabled = (55, 26) 3449050252
+CheckBox/icons/unchecked_disabled_mirrored = (55, 26) 3449050252
+CheckBox/icons/unchecked_mirrored = (55, 26) 1188161329
+CheckBox/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+CheckBox/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckBox/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/colors/font_color = eef2f7ff
+CheckButton/colors/font_disabled_color = 5f6b7cff
+CheckButton/colors/font_focus_color = eef2f7ff
+CheckButton/colors/font_hover_color = eef2f7ff
+CheckButton/colors/font_hover_pressed_color = eef2f7ff
+CheckButton/colors/font_pressed_color = eef2f7ff
+CheckButton/colors/icon_normal_color = eef2f7ff
+CheckButton/constants/h_separation = 16
+CheckButton/font_sizes/font_size = 20
+CheckButton/icons/checked = (55, 26) 4262352564
+CheckButton/icons/checked_disabled = (55, 26) 2776172351
+CheckButton/icons/checked_disabled_mirrored = (55, 26) 2776172351
+CheckButton/icons/checked_mirrored = (55, 26) 4262352564
+CheckButton/icons/unchecked = (55, 26) 1188161329
+CheckButton/icons/unchecked_disabled = (55, 26) 3449050252
+CheckButton/icons/unchecked_disabled_mirrored = (55, 26) 3449050252
+CheckButton/icons/unchecked_mirrored = (55, 26) 1188161329
+CheckButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+CheckButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+CheckButton/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/colors/font_color = eef2f7ff
+ColorPickerButton/colors/font_disabled_color = 5f6b7cff
+ColorPickerButton/colors/font_focus_color = eef2f7ff
+ColorPickerButton/colors/font_hover_color = eef2f7ff
+ColorPickerButton/colors/font_hover_pressed_color = eef2f7ff
+ColorPickerButton/colors/font_pressed_color = eef2f7ff
+ColorPickerButton/colors/icon_normal_color = eef2f7ff
+ColorPickerButton/font_sizes/font_size = 20
+ColorPickerButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+ColorPickerButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ColorPickerButton/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+DangerButton is a Button
+DangerButton/colors/font_color = ef6f6cff
+DangerButton/colors/font_disabled_color = 8f4341ff
+DangerButton/colors/font_focus_color = ef6f6cff
+DangerButton/colors/font_hover_color = ef6f6cff
+DangerButton/colors/font_hover_pressed_color = ef6f6cff
+DangerButton/colors/font_pressed_color = ef6f6cff
+DangerButton/colors/icon_normal_color = ef6f6cff
+DangerLabel is a Label
+DangerLabel/colors/font_color = ef6f6cff
+DangerLabel/font_sizes/font_size = 20
+FlatButton is a Button
+FlatButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=00000000 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+FlatButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=00000000 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+GoodLabel is a Label
+GoodLabel/colors/font_color = 6fdc8cff
+GoodLabel/font_sizes/font_size = 20
+HSeparator/styles/separator = StyleBoxLine color=3b4658cc
+HSlider/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+HSlider/styles/grabber_area = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=4fd1c5ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+HSlider/styles/grabber_area_highlight = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=69d8ceff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+HSlider/styles/slider = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+HeadingLabel is a Label
+HeadingLabel/colors/font_color = eef2f7ff
+HeadingLabel/font_sizes/font_size = 24
+HeadingLabel/fonts/font = FontVariation embolden=0.69999998807907
+HelpLabel is a Label
+HelpLabel/colors/font_color = 9aa6b8ff
+HelpLabel/font_sizes/font_size = 16
+ItemList/colors/font_color = eef2f7ff
+ItemList/colors/font_hovered_color = eef2f7ff
+ItemList/colors/font_selected_color = eef2f7ff
+ItemList/styles/cursor = StyleBoxEmpty
+ItemList/styles/cursor_unfocused = StyleBoxEmpty
+ItemList/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+ItemList/styles/panel = StyleBoxFlat content_margin_left=6.0 content_margin_top=6.0 content_margin_right=6.0 content_margin_bottom=6.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+ItemList/styles/selected = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=323c4fff corner_radius_top_left=4 corner_radius_top_right=4 corner_radius_bottom_right=4 corner_radius_bottom_left=4 border_color=00000000
+ItemList/styles/selected_focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=323c4fff corner_radius_top_left=4 corner_radius_top_right=4 corner_radius_bottom_right=4 corner_radius_bottom_left=4 border_width_left=6 border_color=4fd1c5ff
+Label/colors/font_color = eef2f7ff
+Label/font_sizes/font_size = 20
+LineEdit/colors/caret_color = 4fd1c5ff
+LineEdit/colors/font_color = eef2f7ff
+LineEdit/colors/font_placeholder_color = 5f6b7cff
+LineEdit/colors/font_uneditable_color = 9aa6b8ff
+LineEdit/colors/selection_color = 4fd1c559
+LineEdit/font_sizes/font_size = 20
+LineEdit/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+LineEdit/styles/normal = StyleBoxFlat content_margin_left=12.0 content_margin_top=8.0 content_margin_right=12.0 content_margin_bottom=8.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+LineEdit/styles/read_only = StyleBoxFlat content_margin_left=12.0 content_margin_top=8.0 content_margin_right=12.0 content_margin_bottom=8.0 bg_color=12161d99 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b465880
+MenuButton/colors/font_color = eef2f7ff
+MenuButton/colors/font_disabled_color = 5f6b7cff
+MenuButton/colors/font_focus_color = eef2f7ff
+MenuButton/colors/font_hover_color = eef2f7ff
+MenuButton/colors/font_hover_pressed_color = eef2f7ff
+MenuButton/colors/font_pressed_color = eef2f7ff
+MenuButton/colors/icon_normal_color = eef2f7ff
+MenuButton/font_sizes/font_size = 20
+MenuButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+MenuButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MenuButton/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+MutedLabel is a Label
+MutedLabel/colors/font_color = 9aa6b8ff
+MutedLabel/font_sizes/font_size = 20
+OptionButton/colors/font_color = eef2f7ff
+OptionButton/colors/font_disabled_color = 5f6b7cff
+OptionButton/colors/font_focus_color = eef2f7ff
+OptionButton/colors/font_hover_color = eef2f7ff
+OptionButton/colors/font_hover_pressed_color = eef2f7ff
+OptionButton/colors/font_pressed_color = eef2f7ff
+OptionButton/colors/icon_normal_color = eef2f7ff
+OptionButton/constants/h_separation = 12
+OptionButton/font_sizes/font_size = 20
+OptionButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/disabled_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+OptionButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/hover_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/hover_pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/normal_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+OptionButton/styles/pressed_mirrored = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=202633ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Panel/styles/panel = StyleBoxFlat content_margin_left=16.0 content_margin_top=16.0 content_margin_right=16.0 content_margin_bottom=16.0 bg_color=1e2430ff corner_radius_top_left=12 corner_radius_top_right=12 corner_radius_bottom_right=12 corner_radius_bottom_left=12 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+PanelContainer/styles/panel = StyleBoxFlat content_margin_left=16.0 content_margin_top=16.0 content_margin_right=16.0 content_margin_bottom=16.0 bg_color=1e2430ff corner_radius_top_left=12 corner_radius_top_right=12 corner_radius_bottom_right=12 corner_radius_bottom_left=12 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+PopupMenu/colors/font_color = eef2f7ff
+PopupMenu/colors/font_disabled_color = 5f6b7cff
+PopupMenu/colors/font_hover_color = eef2f7ff
+PopupMenu/constants/v_separation = 12
+PopupMenu/font_sizes/font_size = 20
+PopupMenu/styles/hover = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=323c4fff corner_radius_top_left=4 corner_radius_top_right=4 corner_radius_bottom_right=4 corner_radius_bottom_left=4 border_width_left=6 border_color=4fd1c5ff
+PopupMenu/styles/panel = StyleBoxFlat content_margin_left=8.0 content_margin_top=8.0 content_margin_right=8.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+PrimaryButton is a Button
+PrimaryButton/colors/font_color = 0b1716ff
+PrimaryButton/colors/font_disabled_color = 0b171699
+PrimaryButton/colors/font_focus_color = 0b1716ff
+PrimaryButton/colors/font_hover_color = 0b1716ff
+PrimaryButton/colors/font_hover_pressed_color = 0b1716ff
+PrimaryButton/colors/font_pressed_color = 0b1716ff
+PrimaryButton/colors/icon_normal_color = 0b1716ff
+PrimaryButton/fonts/font = FontVariation embolden=0.69999998807907
+PrimaryButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=286963ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+PrimaryButton/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=00000000 draw_center=false corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=4 border_width_top=4 border_width_right=4 border_width_bottom=4 border_color=eef2f7ff
+PrimaryButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=69d8ceff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+PrimaryButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=47bcb1ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+PrimaryButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=4fd1c5ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+PrimaryButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=43b2a7ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+ProgressBar/colors/font_color = eef2f7ff
+ProgressBar/colors/font_outline_color = 000000cc
+ProgressBar/constants/outline_size = 4
+ProgressBar/styles/background = StyleBoxFlat content_margin_left=4.0 content_margin_top=2.0 content_margin_right=4.0 content_margin_bottom=2.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+ProgressBar/styles/fill = StyleBoxFlat content_margin_left=4.0 content_margin_top=2.0 content_margin_right=4.0 content_margin_bottom=2.0 bg_color=4fd1c5ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+RichTextLabel/colors/default_color = eef2f7ff
+RichTextLabel/font_sizes/bold_font_size = 20
+RichTextLabel/font_sizes/bold_italics_font_size = 20
+RichTextLabel/font_sizes/italics_font_size = 20
+RichTextLabel/font_sizes/mono_font_size = 20
+RichTextLabel/font_sizes/normal_font_size = 20
+RichTextLabel/fonts/bold_font = FontVariation embolden=0.69999998807907
+SecondaryButton is a Button
+SecondaryButton/colors/font_color = eef2f7ff
+SecondaryButton/colors/font_disabled_color = 5f6b7cff
+SecondaryButton/colors/font_focus_color = eef2f7ff
+SecondaryButton/colors/font_hover_color = eef2f7ff
+SecondaryButton/colors/font_hover_pressed_color = eef2f7ff
+SecondaryButton/colors/font_pressed_color = eef2f7ff
+SecondaryButton/colors/icon_normal_color = eef2f7ff
+SecondaryButton/styles/disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=00000000 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b465899
+SecondaryButton/styles/hover = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=4fd1c529 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=69d8ceff
+SecondaryButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=4fd1c547 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=69d8ceff
+SecondaryButton/styles/normal = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=161a2299 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=4fd1c5ff
+SecondaryButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=4fd1c547 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=4fd1c5ff
+SpinBox/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+StatusBar is a ProgressBar
+StatusBar/colors/pip_color = 4fd1c5ff
+StatusBar/colors/pip_off_color = 9aa6b8cc
+StatusBar/constants/pip_gap = 6
+StatusBar/constants/pip_size = 12
+StatusBar/styles/background = WimiShapeBox content_margin_left=4.0 content_margin_top=4.0 content_margin_right=4.0 content_margin_bottom=4.0 base=(StyleBoxFlat content_margin_left=4.0 content_margin_top=4.0 content_margin_right=4.0 content_margin_bottom=4.0 bg_color=12161de6 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff)
+StatusBar/styles/fill = WimiShapeBox fill_from=6fdc8cff fill_to=4fd1c5ff
+TabBar/colors/font_disabled_color = 5f6b7cff
+TabBar/colors/font_hovered_color = eef2f7ff
+TabBar/colors/font_selected_color = 4fd1c5ff
+TabBar/colors/font_unselected_color = 9aa6b8ff
+TabBar/font_sizes/font_size = 20
+TabBar/styles/tab_disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabBar/styles/tab_focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+TabBar/styles/tab_hovered = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabBar/styles/tab_selected = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabBar/styles/tab_unselected = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabButton is a Button
+TabButton/colors/font_color = 9aa6b8ff
+TabButton/colors/font_focus_color = eef2f7ff
+TabButton/colors/font_hover_color = eef2f7ff
+TabButton/colors/font_hover_pressed_color = 0b1716ff
+TabButton/colors/font_pressed_color = 0b1716ff
+TabButton/styles/hover_pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=61d6cbff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabButton/styles/pressed = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=4fd1c5ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabContainer/colors/font_disabled_color = 5f6b7cff
+TabContainer/colors/font_hovered_color = eef2f7ff
+TabContainer/colors/font_selected_color = 4fd1c5ff
+TabContainer/colors/font_unselected_color = 9aa6b8ff
+TabContainer/font_sizes/font_size = 20
+TabContainer/styles/panel = StyleBoxFlat content_margin_left=16.0 content_margin_top=16.0 content_margin_right=16.0 content_margin_bottom=16.0 bg_color=1e2430ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+TabContainer/styles/tab_disabled = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=28304080 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabContainer/styles/tab_focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+TabContainer/styles/tab_hovered = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabContainer/styles/tab_selected = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=323c4fff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TabContainer/styles/tab_unselected = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+TextEdit/colors/caret_color = 4fd1c5ff
+TextEdit/colors/font_color = eef2f7ff
+TextEdit/colors/font_placeholder_color = 5f6b7cff
+TextEdit/colors/font_uneditable_color = 9aa6b8ff
+TextEdit/colors/selection_color = 4fd1c559
+TextEdit/font_sizes/font_size = 20
+TextEdit/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+TextEdit/styles/normal = StyleBoxFlat content_margin_left=12.0 content_margin_top=8.0 content_margin_right=12.0 content_margin_bottom=8.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+TextEdit/styles/read_only = StyleBoxFlat content_margin_left=12.0 content_margin_top=8.0 content_margin_right=12.0 content_margin_bottom=8.0 bg_color=12161d99 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b465880
+TitleLabel is a Label
+TitleLabel/colors/font_color = eef2f7ff
+TitleLabel/font_sizes/font_size = 32
+TitleLabel/fonts/font = FontVariation embolden=0.69999998807907
+ToastPanel is a PanelContainer
+ToastPanel/styles/panel = StyleBoxFlat content_margin_left=12.0 content_margin_top=6.0 content_margin_right=12.0 content_margin_bottom=6.0 bg_color=292f3af0 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+TooltipLabel/colors/font_color = eef2f7ff
+TooltipLabel/font_sizes/font_size = 16
+TooltipPanel/styles/panel = StyleBoxFlat content_margin_left=12.0 content_margin_top=6.0 content_margin_right=12.0 content_margin_bottom=6.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+VSeparator/styles/separator = StyleBoxLine color=3b4658cc vertical=true
+VSlider/styles/focus = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=ffffff0f corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=6 border_width_top=3 border_width_right=3 border_width_bottom=3 border_color=4fd1c5ff
+VSlider/styles/grabber_area = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=4fd1c5ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+VSlider/styles/grabber_area_highlight = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=69d8ceff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+VSlider/styles/slider = StyleBoxFlat content_margin_left=0.0 content_margin_top=4.0 content_margin_right=0.0 content_margin_bottom=4.0 bg_color=12161dff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff
+WarningLabel is a Label
+WarningLabel/colors/font_color = f2b45cff
+WarningLabel/font_sizes/font_size = 20
+WarningPanel is a PanelContainer
+WarningPanel/styles/panel = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=3c3836ff corner_radius_top_left=10 corner_radius_top_right=10 corner_radius_bottom_right=10 corner_radius_bottom_left=10 border_width_left=2 border_width_top=2 border_width_right=2 border_width_bottom=2 border_color=f2b45cff
+WimiRow/colors/arrow_color = 9aa6b8ff
+WimiRow/colors/arrow_focus_color = 4fd1c5ff
+WimiRow/colors/title_color = 9aa6b8ff
+WimiRow/styles/row = StyleBoxFlat content_margin_left=16.0 content_margin_top=8.0 content_margin_right=16.0 content_margin_bottom=8.0 bg_color=283040ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+WimiTip/colors/font_color = eef2f7ff
+WimiTip/styles/panel = StyleBoxFlat content_margin_left=6.0 content_margin_top=6.0 content_margin_right=6.0 content_margin_bottom=6.0 bg_color=161a22f5 corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_color=00000000
+Window/colors/title_color = eef2f7ff
+Window/styles/embedded_border = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=171b24ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff expand_margin_left=4.0 expand_margin_top=36.0 expand_margin_right=4.0 expand_margin_bottom=4.0
+Window/styles/embedded_unfocused_border = StyleBoxFlat content_margin_left=0.0 content_margin_top=0.0 content_margin_right=0.0 content_margin_bottom=0.0 bg_color=171b24ff corner_radius_top_left=8 corner_radius_top_right=8 corner_radius_bottom_right=8 corner_radius_bottom_left=8 border_width_left=1 border_width_top=1 border_width_right=1 border_width_bottom=1 border_color=3b4658ff expand_margin_left=4.0 expand_margin_top=36.0 expand_margin_right=4.0 expand_margin_bottom=4.0
+default_font = none
+default_font_size = 20

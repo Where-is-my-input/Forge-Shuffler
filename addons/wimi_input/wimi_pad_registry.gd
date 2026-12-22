@@ -31,6 +31,12 @@ extends RefCounted
 ## first one. Swap them and they swap places. A pad that stays plugged in keeps
 ## its identity however the others come and go, until it is unplugged.
 ##
+## A pad that is unplugged leaves the list, and the ones after it move up. With
+## `hold_unplugged` on (a lobby, a match) its place waits for it instead:
+## places() still lists its key, where it was, until the pad is back, the place
+## is given to another pad (give_place) or let go (free_place). While pads of one
+## model wait, the next one plugged in takes the first of their places.
+##
 ## Device numbers are used only for "which pad is plugged in as what now"; the
 ## same number twice, or a negative one, is ignored (one device is one pad).
 ## Nothing here can tell that two different device numbers are one pair of
@@ -44,8 +50,13 @@ const KEY_PREFIX := "pad:"
 ## The pads remembered at most; the oldest unplugged ones are forgotten first.
 const MAX_KNOWN := 32
 
+## While on, a pad unplugged from now on keeps its place, waiting (see places()).
+## Turning it off changes nothing about the places that wait already.
+var hold_unplugged := false
+
 ## The remembered pads in slot order: {"key", "group", "ordinal", "guid",
-## "name", "device"}. `device` is -1 while the pad is not plugged in.
+## "name", "device", "waiting"}. `device` is -1 while the pad is not plugged in;
+## `waiting` then says whether its place is held for it (never saved).
 var _known: Array[Dictionary] = []
 var _signature := ""
 
@@ -67,7 +78,7 @@ func sync(pads: Array) -> Array[String]:
 	var new_keys: Array[String] = []
 	if signature == _signature:
 		return new_keys
-	var before := str(devices()) + str(_known.size())
+	var before := _state()
 	# A pad keeps its identity while its device stays the same pad.
 	var claimed := {}
 	for entry in _known:
@@ -76,7 +87,7 @@ func sync(pads: Array) -> Array[String]:
 			continue
 		var pad := _pad_at(present, device)
 		if pad.is_empty() or str(pad["guid"]) != str(entry["guid"]):
-			entry["device"] = -1
+			_unplug(entry)
 		else:
 			claimed[device] = true
 	# By GUID (the name and then the order settling pads of one model).
@@ -105,7 +116,7 @@ func sync(pads: Array) -> Array[String]:
 		new_keys.append(str(entry["key"]))
 	_forget_oldest()
 	_signature = str(present) + str(_bound_devices())
-	if before != str(devices()) + str(_known.size()):
+	if before != _state():
 		changed.emit()
 	return new_keys
 
@@ -116,7 +127,7 @@ func sync(pads: Array) -> Array[String]:
 func release(device: int) -> void:
 	for entry in _known:
 		if int(entry["device"]) == device:
-			entry["device"] = -1
+			_unplug(entry)
 			_signature = ""
 			changed.emit()
 
@@ -129,6 +140,60 @@ func devices() -> Array[int]:
 		if int(entry["device"]) >= 0:
 			out.append(int(entry["device"]))
 	return out
+
+
+## The keys of every place in slot order: the plugged-in pads' and, between
+## them, those of the pads whose places wait (`hold_unplugged`). With none
+## waiting it is devices(), by key.
+func places() -> Array[String]:
+	var out: Array[String] = []
+	for entry in _known:
+		if int(entry["device"]) >= 0 or bool(entry["waiting"]):
+			out.append(str(entry["key"]))
+	return out
+
+
+## Whether the pad `key` is unplugged and its place waits for it.
+func is_waiting(key: String) -> bool:
+	return bool(_entry(key).get("waiting", false))
+
+
+## The keys of the pads whose places wait, in slot order.
+func waiting() -> Array[String]:
+	var out: Array[String] = []
+	for entry in _known:
+		if bool(entry["waiting"]):
+			out.append(str(entry["key"]))
+	return out
+
+
+## Lets go of the place that waits for the pad `key`: the places after it move
+## up. The pad is still remembered. False when its place wasn't waiting.
+func free_place(key: String) -> bool:
+	var entry := _entry(key)
+	if entry.is_empty() or not bool(entry["waiting"]):
+		return false
+	entry["waiting"] = false
+	changed.emit()
+	return true
+
+
+## Gives the place that waits for the pad `key` to the plugged-in pad
+## `to_key`, whose own place closes. The two change places in the order that is
+## remembered, so the pad that was waited for has the other's when it returns.
+## False when no place waits for `key` or `to_key` isn't plugged in.
+func give_place(key: String, to_key: String) -> bool:
+	var from := _entry(key)
+	var to := _entry(to_key)
+	if from.is_empty() or to.is_empty() or not bool(from["waiting"]) or int(to["device"]) < 0:
+		return false
+	var at := _known.find(from)
+	_known[_known.find(to)] = from
+	_known[at] = to
+	from["waiting"] = false
+	_signature = ""
+	changed.emit()
+	return true
 
 
 ## The place of `device` among the plugged-in pads (0 first), or -1.
@@ -219,7 +284,7 @@ static func _group_of(guid: String, pad_name: String) -> String:
 
 
 static func _new_entry(guid: String, pad_name: String, ordinal: int) -> Dictionary:
-	return {"key": key_for(guid, pad_name, ordinal), "group": _group_of(guid, pad_name), "ordinal": ordinal, "guid": guid, "name": pad_name, "device": -1}
+	return {"key": key_for(guid, pad_name, ordinal), "group": _group_of(guid, pad_name), "ordinal": ordinal, "guid": guid, "name": pad_name, "device": -1, "waiting": false}
 
 
 ## `pads` as {"device", "guid", "name"}, one per device, in device order.
@@ -264,20 +329,29 @@ func _match_guid(pad: Dictionary) -> Dictionary:
 		if not better:
 			var same_name := str(entry["name"]) == str(pad["name"])
 			var best_same := str(best["name"]) == str(pad["name"])
-			better = (same_name and not best_same) or (same_name == best_same and int(entry["ordinal"]) < int(best["ordinal"]))
+			better = same_name if same_name != best_same else _before(entry, best)
 		if better:
 			best = entry
 	return best
 
 
-## The unused remembered pad called `pad`'s name, for a GUID that changed.
+## Of two free pads of one model and name, the one whose place waits is first, then the lowest number.
+static func _before(entry: Dictionary, best: Dictionary) -> bool:
+	if bool(entry["waiting"]) != bool(best["waiting"]):
+		return bool(entry["waiting"])
+	return int(entry["ordinal"]) < int(best["ordinal"])
+
+
+## The unused remembered pad called `pad`'s name, for a GUID that changed (one whose place waits first).
 func _match_name(pad: Dictionary) -> Dictionary:
 	if str(pad["name"]).is_empty() or str(pad["guid"]).is_empty():
 		return {}
+	var found := {}
 	for entry in _known:
 		if int(entry["device"]) < 0 and str(entry["name"]) == str(pad["name"]) and not str(entry["guid"]).is_empty():
-			return entry
-	return {}
+			if found.is_empty() or (bool(entry["waiting"]) and not bool(found["waiting"])):
+				found = entry
+	return found
 
 
 func _remember(pad: Dictionary) -> Dictionary:
@@ -291,16 +365,35 @@ func _remember(pad: Dictionary) -> Dictionary:
 
 static func _bind(entry: Dictionary, pad: Dictionary) -> void:
 	entry["device"] = int(pad["device"])
+	entry["waiting"] = false
 	entry["guid"] = str(pad["guid"])
 	entry["name"] = str(pad["name"])
 	entry["group"] = _group_of(str(pad["guid"]), str(pad["name"]))
 
 
-## Forgets the oldest unplugged pads past MAX_KNOWN.
+## The pad of `entry` is not plugged in any more; its place waits when places are held.
+func _unplug(entry: Dictionary) -> void:
+	entry["device"] = -1
+	entry["waiting"] = hold_unplugged
+
+
+## What `changed` is about: who is plugged in, who is remembered and whose place waits.
+func _state() -> String:
+	return "%s %d %s" % [devices(), _known.size(), waiting()]
+
+
+func _entry(key: String) -> Dictionary:
+	for entry in _known:
+		if str(entry["key"]) == key:
+			return entry
+	return {}
+
+
+## Forgets the oldest unplugged pads past MAX_KNOWN, but none whose place waits.
 func _forget_oldest() -> void:
 	var i := 0
 	while _known.size() > MAX_KNOWN and i < _known.size():
-		if int(_known[i]["device"]) < 0:
+		if int(_known[i]["device"]) < 0 and not bool(_known[i]["waiting"]):
 			_known.remove_at(i)
 		else:
 			i += 1

@@ -7,7 +7,9 @@ extends VBoxContainer
 ##   Hints  - the buttons for the device last used: "A select · B back ·
 ##            Start: launch", or "Enter select · Esc back" on the keyboard.
 ## Each is the child Label of that name when the scene has one, else made
-## here. Their heights are fixed, so nothing moves when a text comes or goes.
+## here. Their heights are fixed, so nothing moves when a text comes or goes;
+## under a screen with `compact_footer` (a long text) Status and Help take room
+## only while they say something, and the screen has the rest.
 ##
 ##   $Footer.follow($Screens, self)      # hints per screen, status cleared
 ##   $Footer.set_status("Could not reach that address.")
@@ -36,6 +38,7 @@ var _scope: Node = null
 var _jobs: PackedStringArray = PackedStringArray(DEFAULT_JOBS)
 var _hold_frame: int = -1
 var _hovered: Control = null
+var _compact: bool = false
 
 
 func _ready() -> void:
@@ -66,18 +69,19 @@ func follow(stack: WimiMenuStack, scope: Node = null) -> void:
 	_scope = scope if scope != null else stack.get_parent()
 	stack.changed.connect(_on_screen_changed)
 	if stack.top() != null:
+		_set_compact(stack.top().compact_footer)
 		set_hint_jobs(stack.top().hint_jobs)
 
 
 ## Shows `text` as the status. With `hold` it survives this frame's screen
 ## changes.
 func set_status(text: String, hold: bool = false) -> void:
-	status_label.text = text
+	_put(status_label, text)
 	_hold_frame = Engine.get_process_frames() if hold else -1
 
 
 func clear_status() -> void:
-	status_label.text = ""
+	_put(status_label, "")
 	_hold_frame = -1
 
 
@@ -127,6 +131,7 @@ func _refresh_hints() -> void:
 func _on_screen_changed(screen: WimiMenuScreen) -> void:
 	if _hold_frame != Engine.get_process_frames():
 		clear_status()
+	_set_compact(screen.compact_footer)
 	set_hint_jobs(screen.hint_jobs)
 	_show_help_of(get_viewport().gui_get_focus_owner())
 
@@ -144,7 +149,7 @@ func _on_hover() -> void:
 	var text := _help_in_scope(over)
 	if not text.is_empty():
 		_hovered = over
-		help_label.text = text
+		_put(help_label, text)
 	elif _hovered != null:
 		_hovered = null
 		_show_help_of(viewport.gui_get_focus_owner())
@@ -152,7 +157,7 @@ func _on_hover() -> void:
 
 func _show_help_of(control: Control) -> void:
 	if help_label != null:
-		help_label.text = _help_in_scope(control)
+		_put(help_label, _help_in_scope(control))
 
 
 func _help_in_scope(control: Control) -> String:
@@ -184,11 +189,29 @@ func _line(label_name: String, type: StringName, lines: int) -> Label:
 	return label
 
 
+func _put(label: Label, text: String) -> void:
+	label.text = text
+	if _compact:
+		label.visible = not text.is_empty()
+
+
+func _set_compact(on: bool) -> void:
+	if on == _compact:
+		return
+	_compact = on
+	for label: Label in [status_label, help_label]:
+		if label != null:
+			label.visible = not on or not label.text.is_empty()
+	_keep_room()
+
+
 ## Each line keeps room for all its lines at its font's real height.
 func _keep_room() -> void:
 	for label: Label in [status_label, help_label, hints_label]:
 		if label == null or not label.is_inside_tree():
 			continue
 		var lines := maxi(label.max_lines_visible, 1)
+		if _compact:
+			lines = 1
 		var height := label.get_theme_font(&"font").get_height(label.get_theme_font_size(&"font_size"))
 		label.custom_minimum_size.y = ceilf(height * lines + label.get_theme_constant(&"line_spacing") * (lines - 1))

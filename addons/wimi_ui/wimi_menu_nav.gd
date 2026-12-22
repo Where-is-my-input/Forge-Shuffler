@@ -198,6 +198,8 @@ static func _frame_only(box: StyleBox) -> StyleBox:
 ##   editing, Back (Esc, B) - stops editing and stays on the screen;
 ##   editing, a pad's Accept - stops editing (Enter submits as usual, and
 ##     Space types a space).
+##   editing, a letter or Backspace that an action of the menu is also on (X to go
+##     back, W and S to move) - types or deletes.
 static func text_row(edit: LineEdit) -> void:
 	if not _wire(edit, "text"):
 		return
@@ -209,7 +211,10 @@ static func text_row(edit: LineEdit) -> void:
 				edit.accept_event()
 				edit.edit()
 			return
-		if event.is_action_pressed(&"ui_cancel"):
+		if _is_typing(event) and (event.is_action(&"ui_cancel") or event.is_action(&"ui_up") or event.is_action(&"ui_down")):
+			edit.accept_event()
+			_type(edit, event as InputEventKey)
+		elif event.is_action_pressed(&"ui_cancel"):
 			edit.accept_event()
 			edit.unedit()
 		elif event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"ui_down", true):
@@ -222,6 +227,28 @@ static func text_row(edit: LineEdit) -> void:
 		elif event.is_action_pressed(&"ui_accept") and not (event is InputEventKey):
 			edit.accept_event()
 			edit.unedit())
+
+
+## A letter, a sign or Backspace: a menu may also go back on X or walk on W and S.
+static func _is_typing(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.is_command_or_control_pressed() and (key.unicode > 32 or KEY_BACKSPACE in [key.keycode, key.physical_keycode])
+
+
+## Done here, since LineEdit too stops editing on ui_cancel.
+static func _type(edit: LineEdit, key: InputEventKey) -> void:
+	var before := edit.text
+	if edit.has_selection():
+		var from := edit.get_selection_from_column()
+		edit.delete_text(from, edit.get_selection_to_column())
+		edit.deselect()
+		edit.caret_column = from
+	elif key.unicode <= 32:
+		edit.delete_char_at_caret()
+	if key.unicode > 32:
+		edit.insert_text_at_caret(String.chr(key.unicode))
+	if edit.text != before:
+		edit.text_changed.emit(edit.text)
 
 
 ## Moves every tooltip under `root` (and its own) into the help meta and

@@ -2,9 +2,16 @@ extends "res://addons/wimi_ui/tests/_ui_case.gd"
 ## The 1.7 theme options: leaning buttons and tabs (WimiShapeBox), chamfered
 ## corners, focus in corner brackets (WimiBracketFrame), the striped primary,
 ## SecondaryButton, TabButton, WarningPanel, the StatusBar and WimiStatusBar,
-## bundled body and title fonts, and the new line icons.
+## bundled body and title fonts, and the new line icons; and the 1.14 ones (a
+## shadow, outlined labels, button states, corners and room per kind, an even
+## focus outline), with a default palette building what it always did.
 
 const NEW_ICONS := ["crosshair", "shield", "crate", "gear", "hanger", "power", "warning", "film"]
+const ThemeText := preload("res://addons/wimi_ui/tests/_theme_text.gd")
+## The default palette's theme, item by item. After changing the default look on purpose,
+## write it again and read its diff:
+##   THEME_TEXT_OUT=res://addons/wimi_ui/tests/_default_theme.txt bash addons/wimi_test/run_tests.sh --test=ui_theme::theme_it_always
+const DEFAULT_THEME := "res://addons/wimi_ui/tests/_default_theme.txt"
 
 
 ## A palette with every 1.7 shape option on.
@@ -210,3 +217,124 @@ func test_number_row_stays_upright() -> void:
 	await frames(1)
 	var box := number.get_line_edit().get_theme_stylebox(&"normal")
 	check(box is StyleBoxFlat and not (box is WimiShapeBox), "a number row uses the upright row box, not the leaning button")
+
+
+## The options are off by default: whatever they are, a palette that sets none of them
+## builds the theme it built before (written with 1.13.0), so no other game changes.
+func test_a_default_palette_builds_the_theme_it_always_did() -> void:
+	var now := ThemeText.lines(WimiThemeBuilder.build())
+	var out := OS.get_environment("THEME_TEXT_OUT")
+	if not out.is_empty():
+		var file := FileAccess.open(out, FileAccess.WRITE)
+		file.store_string("\n".join(now) + "\n")
+		file.close()
+		print("the default theme is written to ", out)
+		return
+	var then := FileAccess.get_file_as_string(DEFAULT_THEME).replace("\r", "").strip_edges().split("\n")
+	for line in now:
+		if not then.has(line):
+			fail("new or changed: %s" % line)
+	for line in then:
+		if not now.has(line):
+			fail("gone or changed: %s" % line)
+	check_eq(now.size(), then.size(), "as many items")
+
+
+func test_depth_options() -> void:
+	var p := WimiUiPalette.new()
+	p.shadow_size = 6
+	p.shadow_color = Color(0, 0, 0, 0.5)
+	p.shadow_offset = Vector2(1, 4)
+	p.label_outline = 2
+	p.label_outline_color = Color.NAVY_BLUE
+	var theme := WimiThemeBuilder.build(p)
+	for case: Array in [[&"normal", &"Button"], [&"hover", &"OptionButton"], [&"pressed", &"Button"], [&"disabled", &"CheckButton"],
+			[&"normal", &"PrimaryButton"], [&"panel", &"Panel"], [&"panel", &"PanelContainer"], [&"panel", &"CardPanel"]]:
+		var box := theme.get_stylebox(case[0] as StringName, case[1] as StringName) as StyleBoxFlat
+		check_eq([box.shadow_size, box.shadow_color, box.shadow_offset], [6, p.shadow_color, p.shadow_offset], "%s %s has the shadow" % [case[1], case[0]])
+	for case: Array in [[&"focus", &"Button"], [&"normal", &"LineEdit"], [&"slider", &"HSlider"], [&"panel", &"PopupMenu"], [&"normal", &"FlatButton"]]:
+		check_eq((theme.get_stylebox(case[0] as StringName, case[1] as StringName) as StyleBoxFlat).shadow_size, 0, "%s %s has none" % [case[1], case[0]])
+	check_eq(theme.get_constant(&"outline_size", &"Label"), 2, "labels are outlined")
+	check_eq(theme.get_color(&"font_outline_color", &"Label"), Color.NAVY_BLUE, "in the palette's colour")
+	var root := page()
+	root.theme = theme
+	var title := WimiUiFactory.label("Title", &"TitleLabel")
+	put(root, title, Rect2(0, 0, 200, 40))
+	check_eq(title.get_theme_constant(&"outline_size"), 2, "a title too: it is a Label")
+
+
+func test_button_state_options() -> void:
+	var p := WimiUiPalette.new()
+	p.row_border_width = 1
+	p.hover_border = 2
+	p.text_hover = Color.WHITE
+	p.row_pressed = Color.DARK_ORANGE
+	p.row_pressed_border = Color.GOLD
+	p.row_disabled = Color.DIM_GRAY
+	var theme := WimiThemeBuilder.build(p)
+	for type: StringName in [&"Button", &"OptionButton"]:
+		var normal := theme.get_stylebox(&"normal", type) as StyleBoxFlat
+		var hover := theme.get_stylebox(&"hover", type) as StyleBoxFlat
+		var pressed := theme.get_stylebox(&"pressed", type) as StyleBoxFlat
+		var disabled := theme.get_stylebox(&"disabled", type) as StyleBoxFlat
+		check_eq([normal.border_width_top, normal.border_color], [1, p.border], "%s: the row's thin edge" % type)
+		check_eq([hover.border_width_top, hover.border_color], [2, p.accent], "%s: a wider one in the accent when hovered" % type)
+		check_eq([pressed.border_width_top, pressed.border_color, pressed.bg_color], [2, Color.GOLD, Color.DARK_ORANGE], "%s: its own fill and edge when pressed" % type)
+		check_eq([disabled.border_width_top, disabled.border_color, disabled.bg_color], [1, p.border, Color.DIM_GRAY], "%s: and when disabled" % type)
+		check_eq(hover.get_margin(SIDE_LEFT), normal.get_margin(SIDE_LEFT), "%s: the caption stays where it is" % type)
+		check_eq([theme.get_color(&"font_color", type), theme.get_color(&"font_hover_color", type), theme.get_color(&"font_pressed_color", type)], [p.text, Color.WHITE, Color.WHITE], "%s: a brighter caption" % type)
+	check_eq(theme.get_stylebox(&"pressed", &"CheckButton"), theme.get_stylebox(&"normal", &"CheckButton"), "a switch that is on is no pressed button")
+	check_eq(theme.get_color(&"font_hover_color", &"DangerButton"), p.danger, "a DangerButton stays red")
+	p.row_border_width = 0
+	theme = WimiThemeBuilder.build(p)
+	check_eq((theme.get_stylebox(&"normal", &"Button") as StyleBoxFlat).border_width_top, 0, "an edge on hover alone: none at rest")
+	check_eq((theme.get_stylebox(&"hover", &"Button") as StyleBoxFlat).border_width_top, 2, "and there when hovered")
+
+
+func test_options_of_one_kind() -> void:
+	var p := WimiUiPalette.new()
+	p.corner_radius = 12
+	p.field_radius = 10
+	p.slider_radius = 6
+	p.bar_radius = 0
+	p.field_padding = Vector2(12, 7)
+	p.panel_padding = 14
+	p.panel_padding_side = 18
+	p.slider_height = 10
+	p.slider_plain = true
+	var theme := WimiThemeBuilder.build(p)
+	var radius := func(item: StringName, type: StringName) -> int: return (theme.get_stylebox(item, type) as StyleBoxFlat).corner_radius_top_left
+	check_eq([radius.call(&"normal", &"Button"), radius.call(&"panel", &"Panel")], [12, 16], "buttons and panels keep the palette's corners")
+	check_eq([radius.call(&"normal", &"LineEdit"), radius.call(&"read_only", &"TextEdit"), radius.call(&"focus", &"LineEdit")], [10, 10, 10], "fields have theirs, focused too")
+	check_eq([radius.call(&"slider", &"HSlider"), radius.call(&"grabber_area", &"VSlider"), radius.call(&"grabber_area_highlight", &"HSlider")], [6, 6, 6], "sliders theirs")
+	check_eq([radius.call(&"background", &"ProgressBar"), radius.call(&"fill", &"ProgressBar")], [0, 0], "progress bars theirs, square too")
+	var field := theme.get_stylebox(&"normal", &"LineEdit")
+	check_eq([field.get_margin(SIDE_LEFT), field.get_margin(SIDE_TOP)], [12.0, 7.0], "a field's own room")
+	var panel := theme.get_stylebox(&"panel", &"PanelContainer")
+	check_eq([panel.get_margin(SIDE_LEFT), panel.get_margin(SIDE_TOP)], [18.0, 14.0], "a panel's own room at the sides")
+	var track := theme.get_stylebox(&"slider", &"HSlider") as StyleBoxFlat
+	check_eq(track.get_minimum_size().y, 10.0, "as thick as asked")
+	check_eq(track.border_width_top, 0, "plain: no edge")
+	check_eq(theme.get_stylebox(&"grabber_area_highlight", &"HSlider"), theme.get_stylebox(&"grabber_area", &"HSlider"), "and one fill")
+	p.chamfer = 8
+	check_eq((WimiThemeBuilder.build(p).get_stylebox(&"normal", &"LineEdit") as StyleBoxFlat).corner_radius_top_left, 8, "cut corners win")
+
+
+func test_focus_options() -> void:
+	var p := WimiUiPalette.new()
+	p.focus = Color.YELLOW
+	p.focus_width = 2
+	p.focus_even = true
+	var theme := WimiThemeBuilder.build(p)
+	for type: StringName in [&"Button", &"CheckButton", &"LineEdit", &"HSlider"]:
+		var ring := theme.get_stylebox(&"focus", type) as StyleBoxFlat
+		check_eq([ring.border_width_left, ring.border_width_top, ring.border_width_right, ring.border_width_bottom], [2, 2, 2, 2], "%s: as wide all round" % type)
+		check_eq([ring.border_color, ring.bg_color.a], [Color.YELLOW, 0.0], "%s: with nothing over the control" % type)
+	p.field_focus = Color.ORANGE
+	theme = WimiThemeBuilder.build(p)
+	var field := theme.get_stylebox(&"focus", &"LineEdit") as StyleBoxFlat
+	check_eq([field.border_color, field.border_width_left, field.bg_color], [Color.ORANGE, 2, p.field], "a focused field is its box, edged in its own colour")
+	check_eq((theme.get_stylebox(&"focus", &"Button") as StyleBoxFlat).border_color, Color.YELLOW, "the rest keep the focus colour")
+	p.focus_brackets = true
+	p.field_focus = Color(0, 0, 0, 0)
+	check(WimiThemeBuilder.build(p).get_stylebox(&"focus", &"LineEdit") is WimiBracketFrame, "and brackets stay brackets")

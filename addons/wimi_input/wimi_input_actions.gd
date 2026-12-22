@@ -23,6 +23,8 @@ extends RefCounted
 
 ## Deadzone of actions registered without one (Godot's own default).
 const DEFAULT_DEADZONE := 0.2
+## A device number no pad has (see route_pads()).
+const NO_PAD := 1 << 20
 
 
 ## Adds every action in `actions` (name -> Array of events, or name ->
@@ -122,3 +124,43 @@ static func erase(actions: Array) -> void:
 		var action_name := StringName(str(action))
 		if InputMap.has_action(action_name):
 			InputMap.erase_action(action_name)
+
+
+## Puts every joypad input of every action, Godot's own `ui_*` ones too, on
+## these devices alone: a steering wheel (WimiWheelInput) must not hear a pad's
+## bindings, and the InputMap has no "every device but this one". None at all
+## leaves them on NO_PAD, bound still but heard by nobody; [-1] is every device.
+## Call it again when a pad comes or goes, or something binds an input anew.
+static func route_pads(devices: Array[int]) -> void:
+	var to: Array[int] = [NO_PAD]
+	if not devices.is_empty():
+		to = devices
+	for action in InputMap.get_actions():
+		var inputs: Array[Dictionary] = []
+		var on: Array[InputEvent] = []
+		for event in InputMap.action_get_events(action):
+			if WimiInputEvents.slot_of(event) != WimiInputEvents.Slot.PAD:
+				continue
+			on.append(event)
+			var data := WimiInputEvents.to_dict(event)
+			if not data.is_empty() and not inputs.has(data):
+				inputs.append(data)
+		if _is_on(on, inputs.size(), to):
+			# Erasing lets go of an action that is held: only where it must.
+			continue
+		for event in on:
+			InputMap.action_erase_event(action, event)
+		for data in inputs:
+			for device in to:
+				var event := WimiInputEvents.from_dict(data)
+				event.device = device
+				InputMap.action_add_event(action, event)
+
+
+static func _is_on(events: Array[InputEvent], inputs: int, devices: Array[int]) -> bool:
+	if events.size() != inputs * devices.size():
+		return false
+	for event in events:
+		if not devices.has(event.device):
+			return false
+	return true

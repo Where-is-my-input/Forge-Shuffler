@@ -53,7 +53,8 @@ extends SceneTree
 ## with expect_script_error() is not a failure; their count is printed as
 ## "expected script errors: N", for run_tests.sh. A suite that declares
 ## before_all/after_all runs them once, around its tests. The last line is
-## "RESULT: …" and the exit code is 0 only when every test passed. Run it
+## "RESULT: …" and the exit code is 0 only when every test passed. The loop over
+## a suite's tests is WimiSuiteRunner, which a running game can use too. Run this
 ## through addons/wimi_test/run_tests.sh, which imports first and keeps the logs.
 
 const DEFAULT_DIRS: Array[String] = ["res://tests"]
@@ -72,7 +73,6 @@ const CHILD_POLL_MS := 20
 ## Between the last sound stopped and quit(): several steps of the audio thread.
 const SOUNDS_END_MS := 150
 
-var _log := WimiErrorLog.new()
 var _test_spec := ""
 var _filter_file := ""
 var _filter_method := ""
@@ -95,7 +95,6 @@ var _expected_errors_seen := 0
 
 func _initialize() -> void:
 	_parse_args()
-	OS.add_logger(_log)
 	_run.call_deferred()
 
 
@@ -140,7 +139,6 @@ func _run() -> void:
 	if _bad_part != "":
 		print(_bad_part)
 		print("RESULT: " + _bad_part)
-		OS.remove_logger(_log)
 		quit(1)
 		return
 	var started := Time.get_ticks_msec()
@@ -149,6 +147,11 @@ func _run() -> void:
 	var total_checks := 0
 	# Suites that ask for engine flags, by flags, in the order first seen.
 	var groups := {}
+	var suite_runner := WimiSuiteRunner.new(self)
+	suite_runner.timeout = _timeout_s
+	# Suites with the same file name share a temp_dir(): all go at the end.
+	suite_runner.keep_temp_dir = true
+	suite_runner.start_at_once = true
 	var suites := _find_suites()
 	if _parts > 0:
 		var all_count := suites.size()
@@ -163,12 +166,11 @@ func _run() -> void:
 		if script == null or not script.can_instantiate():
 			print("\n== %s\n  FAIL could not load or compile" % path)
 			failed.append(path)
-			_log.take()
 			continue
-		if not _is_suite(script):
+		if not WimiSuiteRunner.is_suite(script):
 			print("\n== %s\n  skip (does not extend WimiTestCase or WimiNodeTestCase)" % path)
 			continue
-		var all_tests := _own_tests(script)
+		var all_tests := WimiSuiteRunner.own_tests(script)
 		if all_tests.is_empty():
 			print("\n== %s\n  skip (no tests)" % path)
 			continue
@@ -189,51 +191,20 @@ func _run() -> void:
 			group_suites.append(path)
 			continue
 		print("\n== ", path)
-		# A suite with before_all/after_all: one instance runs them, and hands
-		# its members to each test's instance.
-		var suite: Object = null
-		if not methods.is_empty() and _declares_suite_hooks(script):
-			suite = _make_instance(script, "_suite")
-			var set_up := await _run_suite_hook(suite, &"before_all")
-			total_checks += int(suite.get(&"checks"))
-			if not set_up.is_empty():
-				failed.append("%s::before_all" % path.get_file())
-				print("  FAIL  before_all")
-				for line in set_up:
-					print("        - ", line)
-				print("  skip  %d test(s): before_all failed" % methods.size())
-				await _run_suite_hook(suite, &"after_all")
-				_free_instance(suite)
-				continue
-		for method: String in methods:
-			var result := await _run_test(script, method, suite)
-			total_checks += int(result["checks"])
-			var ms: float = result["ms"]
-			if (result["failures"] as PackedStringArray).is_empty():
-				passed += 1
-				print("  ok    %s (%d checks, %.0f ms)" % [method, result["checks"], ms])
-			else:
-				failed.append("%s::%s" % [path.get_file(), method])
-				print("  FAIL  %s (%.0f ms)" % [method, ms])
-				for line in result["failures"]:
-					print("        - ", line)
-		if suite != null:
-			var checks_before := int(suite.get(&"checks"))
-			var torn_down := await _run_suite_hook(suite, &"after_all")
-			total_checks += int(suite.get(&"checks")) - checks_before
-			_free_instance(suite)
-			if not torn_down.is_empty():
-				failed.append("%s::after_all" % path.get_file())
-				print("  FAIL  after_all")
-				for line in torn_down:
-					print("        - ", line)
+		if methods.is_empty():
+			continue
+		var result := await suite_runner.run(script, _filter_method)
+		passed += int(result["passed"])
+		total_checks += int(result["checks"])
+		failed.append_array(result["failed"] as PackedStringArray)
+		_expected_errors_seen += int(result["expected_errors"])
 	for key: String in groups:
 		var group: Dictionary = groups[key]
 		var child := await _run_child(group["args"], group["suites"])
 		passed += int(child["passed"])
 		total_checks += int(child["checks"])
 		failed.append_array(child["failed"] as PackedStringArray)
-	_remove_temp_dirs()
+	WimiSuiteRunner.remove_temp_dirs()
 	if _results_file != "":
 		_write_results(passed, failed, total_checks)
 	else:
@@ -246,7 +217,6 @@ func _run() -> void:
 		else:
 			print("failed:\n  " + "\n  ".join(failed))
 			print("RESULT: %d test(s) FAILED" % failed.size())
-	OS.remove_logger(_log)
 	await _end_sounds()
 	quit(0 if failed.is_empty() else 1)
 
@@ -262,82 +232,6 @@ func _end_sounds() -> void:
 	var until := Time.get_ticks_msec() + SOUNDS_END_MS
 	while Time.get_ticks_msec() < until:
 		await process_frame
-
-
-## Runs one test method on a fresh instance with before_each/after_each, a
-## time limit, and script-error capture. With `suite` (the instance that ran
-## before_all), the test's instance starts from its members. A
-## WimiNodeTestCase is in the tree from before_each to after_each and freed
-## afterwards.
-func _run_test(script: GDScript, method: String, suite: Object = null) -> Dictionary:
-	_log.take()
-	# A WimiTestCase or a WimiNodeTestCase: the same members, different bases.
-	var test: Object = _make_instance(script)
-	if suite != null:
-		_hand_over(suite, test)
-	var limit := maxf(_timeout_s, float(test.get(&"time_limit")))
-	var late: PackedStringArray = []
-	var t0 := Time.get_ticks_usec()
-	var finished := await _finish_within(Callable(test, &"before_each"), limit)
-	if finished:
-		finished = await _finish_within(Callable(test, method), limit)
-		if not finished:
-			late.append("did not finish within %.0f s (a script error inside a coroutine also ends here)" % limit)
-	else:
-		late.append("before_each did not finish within %.0f s" % limit)
-	if not await _finish_within(Callable(test, &"after_each"), limit):
-		late.append("after_each did not finish within %.0f s" % limit)
-	test.call(&"_wimi_clean_up")
-	var checks := int(test.get(&"checks"))
-	var failures: PackedStringArray = test.get(&"failures")
-	failures.append_array(late)
-	await process_frame
-	failures.append_array(test.call(&"_wimi_unexpected_errors", _log.take()))
-	_expected_errors_seen += int(test.get(&"_wimi_expected_seen"))
-	# Freed at once, with the children the test added; what that logs counts too.
-	_free_instance(test)
-	failures.append_array(_log.take())
-	return {
-		"checks": checks,
-		"failures": failures,
-		"ms": (Time.get_ticks_usec() - t0) / 1000.0,
-	}
-
-
-## Calls `callable` (a coroutine or not) and waits for it, giving up after
-## `limit` seconds. Returns whether it finished.
-func _finish_within(callable: Callable, limit: float) -> bool:
-	var state := {"done": false}
-	var wrapper := func() -> void:
-		await callable.call()
-		state["done"] = true
-	wrapper.call()
-	var deadline := Time.get_ticks_msec() + int(limit * 1000.0)
-	while not state["done"]:
-		if Time.get_ticks_msec() > deadline:
-			return false
-		await process_frame
-	return true
-
-
-## Whether `script` extends WimiTestCase or WimiNodeTestCase.
-static func _is_suite(script: Script) -> bool:
-	return _suite_kind(script) != &""
-
-
-## WimiTestCase or WimiNodeTestCase, whichever `script` extends, else &"".
-## Read from its chain of base scripts without making an instance: an older
-## `extends SceneTree` test with a suite's name would build a second scene
-## tree, and an `extends Node` script would leak a node, both reported as
-## leaks at exit.
-static func _suite_kind(script: Script) -> StringName:
-	var base: Script = script
-	while base != null:
-		var name := base.get_global_name()
-		if name == &"WimiTestCase" or name == &"WimiNodeTestCase":
-			return name
-		base = base.get_base_script()
-	return &""
 
 
 ## The ENGINE_ARGS constant of `script` or of its nearest base script that has
@@ -367,32 +261,6 @@ static func engine_args_of(script: Script) -> PackedStringArray:
 
 static func _split_flags(text: String) -> PackedStringArray:
 	return text.replace("\t", " ").replace("\n", " ").split(" ", false)
-
-
-## The tests `script` declares itself, in declaration order: its test_
-## methods, or just "run" for a WimiNodeTestCase that declares run().
-func _own_tests(script: GDScript) -> Array[String]:
-	var out: Array[String] = []
-	var source := script.source_code
-	if _suite_kind(script) == &"WimiNodeTestCase" and _declares_run(source):
-		out.append("run")
-		return out
-	for entry in script.get_script_method_list():
-		var method: String = entry["name"]
-		if not method.begins_with("test_") or out.has(method):
-			continue
-		# get_script_method_list() includes inherited methods; keep a method
-		# only when this file itself declares it.
-		if source != "" and not source.contains("func %s(" % method):
-			continue
-		out.append(method)
-	return out
-
-
-## Whether `source` declares a run() method of its own (at the start of a line).
-static func _declares_run(source: String) -> bool:
-	var pattern := RegEx.create_from_string("(?m)^func run\\(")
-	return pattern.search(source) != null
 
 
 func _find_suites() -> Array[String]:
@@ -451,7 +319,6 @@ func _collect(dir_path: String, out: Array[String]) -> void:
 			if not out.has(path):
 				out.append(path)
 
-
 # ---------------------------------------------------------------- child runs
 
 ## Runs `suites` in a child Godot started with this run's engine flags followed
@@ -462,7 +329,7 @@ func _run_child(wanted: PackedStringArray, suites: Array[String]) -> Dictionary:
 	var log_dir := _child_log_dir()
 	DirAccess.make_dir_recursive_absolute(log_dir)
 	var log_path := log_dir.path_join("tests_%s.log" % _slug(wanted))
-	var results_dir := _temp_root().path_join("_children")
+	var results_dir := WimiSuiteRunner.temp_root().path_join("_children")
 	DirAccess.make_dir_recursive_absolute(results_dir)
 	var results_path := ProjectSettings.globalize_path(results_dir.path_join("%s.json" % _slug(wanted)))
 	DirAccess.remove_absolute(log_path)
@@ -613,100 +480,3 @@ static func _slug(flags: PackedStringArray) -> String:
 		if part != "":
 			parts.append(part)
 	return "_".join(parts) if not parts.is_empty() else "flags"
-
-
-## This process's folder for every suite's temp_dir().
-static func _temp_root() -> String:
-	return "user://wimi_test_run_%d" % OS.get_process_id()
-
-
-## Deletes every suite's temp_dir() for this run.
-func _remove_temp_dirs() -> void:
-	var root := _temp_root()
-	if DirAccess.dir_exists_absolute(root):
-		_remove_tree(root)
-
-
-func _remove_tree(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
-		return
-	for sub in dir.get_directories():
-		_remove_tree(path.path_join(sub))
-	for file in dir.get_files():
-		dir.remove(file)
-	DirAccess.remove_absolute(path)
-
-
-## A new instance of `script` with its tree set. A WimiNodeTestCase is added
-## under the tree's root, named after its file (plus `suffix`).
-func _make_instance(script: GDScript, suffix: String = "") -> Object:
-	var test: Object = script.new()
-	test.set(&"tree", self)
-	var node := test as Node
-	if node != null:
-		node.name = (script.resource_path.get_file().get_basename() + suffix).validate_node_name()
-		root.add_child(node)
-	return test
-
-
-## Frees `test` at once: a node leaves the tree with every child it added.
-static func _free_instance(test: Object) -> void:
-	var node := test as Node
-	if node != null and is_instance_valid(node):
-		node.free()
-
-
-## Whether `script` or a suite it extends declares before_all or after_all.
-static func _declares_suite_hooks(script: Script) -> bool:
-	var base: Script = script
-	while base != null and not _is_base_class(base):
-		var source := (base as GDScript).source_code if base is GDScript else ""
-		if source == "" or source.contains("func before_all(") or source.contains("func after_all("):
-			return true
-		base = base.get_base_script()
-	return false
-
-
-## Whether `script` is WimiTestCase or WimiNodeTestCase itself.
-static func _is_base_class(script: Script) -> bool:
-	var name := script.get_global_name()
-	return name == &"WimiTestCase" or name == &"WimiNodeTestCase"
-
-
-## Runs `suite`'s before_all or after_all (`hook`) with a time limit and
-## script-error capture. Returns its failures (empty when it passed). After
-## after_all, frees what before_all gave add_node() and free_after().
-func _run_suite_hook(suite: Object, hook: StringName) -> PackedStringArray:
-	_log.take()
-	var limit := maxf(_timeout_s, float(suite.get(&"time_limit")))
-	var before: PackedStringArray = suite.get(&"failures")
-	var from := before.size()
-	var out: PackedStringArray = []
-	if not await _finish_within(Callable(suite, hook), limit):
-		out.append("%s did not finish within %.0f s" % [hook, limit])
-	if hook == &"after_all":
-		suite.call(&"_wimi_clean_up")
-		await process_frame
-	var failures: PackedStringArray = suite.get(&"failures")
-	var made := failures.slice(from)
-	made.append_array(out)
-	made.append_array(suite.call(&"_wimi_unexpected_errors", _log.take()))
-	_expected_errors_seen += int(suite.get(&"_wimi_expected_seen"))
-	return made
-
-
-## Sets each member `from`'s suite declares (not the base class's own) on `to`,
-## as it is: objects, arrays and dictionaries are shared, not copied.
-static func _hand_over(from: Object, to: Object) -> void:
-	var base: Script = from.get_script()
-	while base != null and not _is_base_class(base):
-		base = base.get_base_script()
-	var own := {}
-	if base != null:
-		for property in base.get_script_property_list():
-			own[property["name"]] = true
-	for property in from.get_property_list():
-		var name: String = property["name"]
-		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and not own.has(name):
-			to.set(name, from.get(name))

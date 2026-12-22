@@ -56,6 +56,32 @@ static func ensure_sfx_bus(bus_name: StringName, ceiling_db: float = -1.0, rever
 	return index
 
 
+## How far ahead of its output an AudioEffectHardLimiter looks, seconds: what
+## goes through one comes out this much later (Godot's own fixed value).
+const HARD_LIMITER_DELAY := 0.002
+
+
+## How much later a sound on `bus_name` comes out for the limiters on its way to
+## Master (Master's own included), seconds. AudioServer.get_output_latency()
+## doesn't count it: add the two for the moment a sound is really heard (a
+## rhythm game, a latency calibration). Only hard limiters that are on count; a
+## delay or a reverb leaves the direct sound where it was.
+static func delay_s(bus_name: StringName) -> float:
+	var total := 0.0
+	var index := AudioServer.get_bus_index(bus_name)
+	while index >= 0:
+		if not AudioServer.is_bus_bypassing_effects(index):
+			for i in AudioServer.get_bus_effect_count(index):
+				if AudioServer.is_bus_effect_enabled(index, i) and AudioServer.get_bus_effect(index, i) is AudioEffectHardLimiter:
+					total += HARD_LIMITER_DELAY
+		if index == 0:
+			break
+		# A bus only ever sends to one before it, so this ends.
+		var next := AudioServer.get_bus_index(AudioServer.get_bus_send(index))
+		index = next if next >= 0 and next < index else 0
+	return total
+
+
 ## Whether `bus_name` has an effect of class `effect_class` (e.g.
 ## "AudioEffectHardLimiter").
 static func has_effect(bus_name: StringName, effect_class: String) -> bool:

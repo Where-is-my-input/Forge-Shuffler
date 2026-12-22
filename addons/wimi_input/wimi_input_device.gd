@@ -12,6 +12,10 @@ extends RefCounted
 ##   # when the game shows or hides the cursor:
 ##   device.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 ##
+## prompt() names an action's button on that device, for a hint on screen:
+##
+##   hint.text = "[%s] Open" % device.prompt(&"interact")   # [E], [X] or [Square]
+##
 ## What counts: a key or a mouse button pressed, the mouse moved more than a
 ## nudge, a pad's button pressed, a stick or a trigger pushed past its drift.
 ## Anything else (a release, a key repeating, a stick resting a little off
@@ -55,9 +59,15 @@ var hush_frames := DEFAULT_HUSH_FRAMES
 ## Tests and scripted tours only: -1 asks the window whether it has the focus;
 ## 0 says it hasn't, 1 that it has (a headless run's window always has it).
 var focus_override := -1
+## Tests and scripted tours only: how pads' buttons are named
+## (WimiInputEvents.PadStyle), or -1 to ask the pad itself.
+var style_override := -1
 ## Whether the pad is the last device used (read it; change it with
 ## use_pad(), which emits device_changed).
 var pad := false
+## The number (Input's device) of the pad used last, or -1 before any: with two
+## pads of different kinds, prompt() names the buttons of the one in hand.
+var pad_id := -1
 ## Whether the mouse is the last thing used: moved past the nudge, or clicked
 ## (its wheel too), with no key or pad since. Never true together with `pad`
 ## (read it; change it with use_mouse(), which emits mouse_changed).
@@ -106,6 +116,8 @@ func note(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseMotion and Engine.get_process_frames() <= _hushed_until:
 		return false
+	if kind == Kind.PAD:
+		pad_id = event.device
 	return _use(kind == Kind.PAD, event is InputEventMouse)
 
 
@@ -135,6 +147,37 @@ func _use(on_pad: bool, on_mouse: bool) -> bool:
 	if on_mouse != from_mouse:
 		mouse_changed.emit(on_mouse)
 	return pad_changed
+
+
+## The name of `action`'s button on the device used last, for a hint: the
+## first input bound to it there, as WimiInputEvents.label() names it ("E",
+## "Left mouse", "A", "Cross"). An action with nothing on that device gives
+## the other one's, and one with nothing bound at all gives `fallback`. It is
+## read from the InputMap at each call, so it follows a rebinding: ask again
+## on device_changed, and after the player changes a binding.
+func prompt(action: StringName, fallback: String = "") -> String:
+	if not InputMap.has_action(action):
+		return fallback
+	var other := ""
+	for event in InputMap.action_get_events(action):
+		if WimiInputEvents.to_dict(event).is_empty():
+			continue # an empty binding
+		var on_pad := WimiInputEvents.slot_of(event) == WimiInputEvents.Slot.PAD
+		if on_pad == pad:
+			return WimiInputEvents.label(event, pad_style())
+		if other.is_empty():
+			other = WimiInputEvents.label(event, pad_style())
+	return fallback if other.is_empty() else other
+
+
+## How to name the pad's buttons: by the pad used last, or the first one
+## connected when that one is gone or none was used yet (BOTH with no pad).
+func pad_style() -> WimiInputEvents.PadStyle:
+	if style_override >= 0:
+		return style_override as WimiInputEvents.PadStyle
+	if Input.get_connected_joypads().has(pad_id):
+		return WimiInputEvents.pad_style(pad_id)
+	return WimiInputEvents.connected_pad_style()
 
 
 ## Whether the game's window has the focus (focus_override first): a pad's
@@ -169,11 +212,13 @@ func hush_mouse() -> void:
 	_hushed_until = Engine.get_process_frames() + hush_frames
 
 
-## Back to the start (a test runner, after each test): the keyboard, the
-## window's own focus, nothing hushed. Emits nothing; the thresholds stay.
+## Back to the start (a test runner, after each test): the keyboard, no pad, the
+## window's own focus, the pads' own names, nothing hushed. Emits nothing; the thresholds stay.
 func reset() -> void:
 	pad = false
 	mouse = false
 	focus_override = -1
+	style_override = -1
+	pad_id = -1
 	_hushed_until = -1
 	_mode_asked = -1

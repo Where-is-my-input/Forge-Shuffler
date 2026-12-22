@@ -413,3 +413,54 @@ func test_rows_replaced_in_one_go_are_wired_where_they_end_up() -> void:
 		for i in count:
 			var below := list.get_child(i).get_node((list.get_child(i) as Control).get_focus_neighbor(SIDE_BOTTOM))
 			check_eq(below, list.get_child(i + 1) if i < count - 1 else after, "row %d of %d leads down to the next" % [i, count])
+
+
+## A menu shut the moment it opened (a question answered at once, a screen that changes),
+## by something that waited for the same frame its wiring waits for: nothing of it is left
+## to run in that frame, and nothing is said in the log.
+func test_a_page_freed_right_after_it_opens_leaves_no_error() -> void:
+	var errors := WimiErrorLog.new()
+	errors.include_engine_errors = true
+	OS.add_logger(errors)
+	for after_frames: int in [1, 2, 3]: # before it is wired, and while it looks whether the page still moves
+		var root := page()
+		put(root, Button.new(), Rect2(40, 20, 200, 40))
+		_free_after(root, after_frames)
+		root.add_child(WimiFocus.new())
+		await frames(6)
+		check(not is_instance_valid(root), "gone")
+		check_eq(errors.take(), PackedStringArray(), "freed %d frames after it opened" % after_frames)
+	# The two others that wait a frame: an overlay that closes, a window that is back.
+	for told: Callable in [
+			func(focus: WimiFocus) -> void: focus.overlay_toggled(false),
+			func(focus: WimiFocus) -> void: focus.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)]:
+		var grid := await _grid()
+		var focus := grid["focus"] as WimiFocus
+		await frames(5)
+		_free_after(grid["root"] as Node, 1)
+		told.call(focus)
+		await frames(5)
+		check_eq(errors.take(), PackedStringArray(), "freed as it waited to put the focus back")
+	OS.remove_logger(errors)
+
+
+func _free_after(root: Node, count: int) -> void:
+	for i in count:
+		await tree.process_frame
+	root.free()
+
+
+## Taken out of the tree before it was wired, a page is wired once it is back.
+func test_a_page_out_of_the_tree_for_a_while_is_wired_when_it_is_back() -> void:
+	var root := page()
+	var first := put(root, Button.new(), Rect2(40, 20, 200, 40)) as Button
+	var focus := WimiFocus.new()
+	root.add_child(focus)
+	var home := root.get_parent()
+	home.remove_child(root)
+	await frames(3)
+	check(focus.controls.is_empty(), "nothing is wired out of the tree")
+	home.add_child(root)
+	focus.wire_later()
+	await frames(4)
+	check_eq(focus.controls, [first] as Array[Control], "and it is once it is back")

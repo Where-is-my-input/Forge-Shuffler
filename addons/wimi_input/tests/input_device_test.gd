@@ -1,7 +1,8 @@
 extends WimiTestCase
 ## WimiInputDevice: the last device used, from each kind of event, with the
 ## stick's noise, the mouse's nudge in screen pixels, the hush after a cursor
-## change, the pad ignored without the window's focus, device_changed and
+## change, the pad ignored without the window's focus, device_changed, an
+## action's prompt (each device, pad style, rebinding, fallbacks) and
 ## reset().
 
 var _device: WimiInputDevice
@@ -16,6 +17,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Input.mouse_mode = _mouse_mode_was
+	if InputMap.has_action(&"_wimi_prompt_test"):
+		InputMap.erase_action(&"_wimi_prompt_test")
 
 
 func _key(pressed: bool = true, echo: bool = false) -> InputEventKey:
@@ -220,3 +223,73 @@ func test_use_mouse_sets_it() -> void:
 	check(_device.mouse, "already on the keyboard and mouse: the mouse stays")
 	_device.reset()
 	check(not _device.mouse, "reset: the keys")
+
+
+## An action with `events`, gone after the test.
+func _action(events: Array[InputEvent]) -> StringName:
+	var action := &"_wimi_prompt_test"
+	if InputMap.has_action(action):
+		InputMap.erase_action(action)
+	InputMap.add_action(action)
+	for event in events:
+		InputMap.action_add_event(action, event)
+	return action
+
+
+func test_a_prompt_names_the_button_on_the_device_used_last() -> void:
+	_device.style_override = WimiInputEvents.PadStyle.XBOX
+	var action := _action([WimiInputEvents.key(KEY_E), WimiInputEvents.pad_button(JOY_BUTTON_X), WimiInputEvents.key(KEY_F)])
+	check_eq(_device.prompt(action), "E", "the first key on the keyboard")
+	_device.note(_button())
+	check_eq(_device.prompt(action), "X", "the button on a pad")
+	_device.note(_motion(JOY_AXIS_LEFT_X, 0.1))
+	_device.note(_mouse(Vector2(1, 1), Vector2(1, 1)))
+	check_eq(_device.prompt(action), "X", "a resting stick and a nudged mouse leave it")
+	_device.style_override = WimiInputEvents.PadStyle.PLAYSTATION
+	check_eq(_device.prompt(action), "Square", "a PlayStation pad's own name")
+	_device.style_override = WimiInputEvents.PadStyle.BOTH
+	check_eq(_device.prompt(action), "X / Square", "both names for a pad of unknown kind")
+	_device.note(_key())
+	check_eq(_device.prompt(action), "E", "back on the keyboard")
+	action = _action([WimiInputEvents.pad_axis(JOY_AXIS_TRIGGER_RIGHT), WimiInputEvents.mouse_button(MOUSE_BUTTON_LEFT)])
+	check_eq(_device.prompt(action), "Left mouse", "a mouse button is the keyboard's side")
+	_device.style_override = WimiInputEvents.PadStyle.XBOX
+	_device.use_pad(true)
+	check_eq(_device.prompt(action), "RT", "a trigger is the pad's")
+
+
+func test_a_prompt_follows_a_rebinding_and_falls_back() -> void:
+	_device.style_override = WimiInputEvents.PadStyle.XBOX
+	var action := _action([WimiInputEvents.key(KEY_E), WimiInputEvents.pad_button(JOY_BUTTON_X)])
+	InputMap.action_erase_events(action)
+	InputMap.action_add_event(action, WimiInputEvents.key(KEY_T))
+	check_eq(_device.prompt(action), "T", "the new key")
+	_device.use_pad(true)
+	check_eq(_device.prompt(action, "?"), "T", "nothing on the pad: the key")
+	action = _action([InputEventKey.new(), WimiInputEvents.pad_button(JOY_BUTTON_Y)])
+	_device.use_pad(false)
+	check_eq(_device.prompt(action, "?"), "Y", "an empty key: the pad's button")
+	action = _action([])
+	check_eq(_device.prompt(action, "?"), "?", "nothing bound: the text given")
+	check_eq(_device.prompt(action), "", "or nothing")
+	InputMap.erase_action(action)
+	check_eq(_device.prompt(action, "?"), "?", "no such action: the text given")
+
+
+func test_the_pad_in_hand_is_the_one_named() -> void:
+	check_eq(_device.pad_id, -1, "no pad yet")
+	var second := _button()
+	second.device = 3
+	_device.note(second)
+	check_eq(_device.pad_id, 3, "the pad whose button was pressed")
+	var drift := _motion(JOY_AXIS_LEFT_X, 0.1)
+	drift.device = 1
+	_device.note(drift)
+	_device.note(_key())
+	check_eq(_device.pad_id, 3, "another pad's drift and a key leave it")
+	_device.style_override = WimiInputEvents.PadStyle.PLAYSTATION
+	check_eq(_device.pad_style(), WimiInputEvents.PadStyle.PLAYSTATION, "the style asked for")
+	_device.reset()
+	check_eq(_device.pad_id, -1, "reset: no pad")
+	check_eq(_device.style_override, -1, "and the pads' own names")
+	check_eq(_device.pad_style(), WimiInputEvents.connected_pad_style(), "with none in hand, the first one connected")

@@ -255,6 +255,9 @@ func test_recipe_layers() -> void:
 	check(_seam(looped) <= _largest_step(looped), "and seamless")
 	var peaked := WimiSynth.render({"peak": 0.5, "layers": [{"wave": "saw", "freq": 220.0}]})
 	check_near(WimiSynth.peak(peaked), 0.5, 0.001, "a recipe with only a peak is peak-normalised")
+	var flat := {"normalize": false, "layers": [{"wave": "square", "freq": 100.0, "length": 0.1, "attack": 0.0, "volume": 0.5}]}
+	check(absf(WimiSynth.render(flat)[-1]) < 0.001, "a one-shot fades out at its very end")
+	check_near(absf(WimiSynth.render(flat.merged({"end_fade": 0.0}))[-20]), 0.5, 0.01, "end_fade 0 lets it end dry")
 
 
 func test_disk_cache_is_versioned() -> void:
@@ -287,6 +290,127 @@ func test_export_wavs() -> void:
 		check(FileAccess.file_exists(str(row["path"])), "%s exists" % row["path"])
 		check_eq(row["clipped"], 0, "%s does not clip" % row["name"])
 	check(bool(rows[1]["loops"]) and not bool(rows[0]["loops"]), "rows are sorted by name and say which loop")
+
+
+func test_struck_bodies_ring_by_their_modes() -> void:
+	var bell := WimiSynth.struck(1.0, 300.0, -1.0, [[1.0, 1.0, 2.0], [2.5, 0.5, 30.0]])
+	check_eq(bell.size(), RATE, "as long as asked")
+	check_near(bell[0], 0.0, 0.0001, "it starts at 0")
+	var low := WimiSynth.biquad(bell.duplicate(), WimiSynth.Filter.BANDPASS, 300.0, 6.0)
+	var high := WimiSynth.biquad(bell.duplicate(), WimiSynth.Filter.BANDPASS, 750.0, 6.0)
+	var late := _at(0.4)
+	check(WimiSynth.short_term_rms(high.slice(0, late)) > 0.02, "the high mode is there")
+	check(WimiSynth.short_term_rms(high.slice(late)) < WimiSynth.short_term_rms(low.slice(late)) * 0.1, "and dies first")
+	check_near(_crossings(bell.slice(late, late + (RATE >> 2))), 150, 3, "what is left rings at the pitch")
+	var slid := WimiSynth.struck(1.0, 400.0, 100.0, [[1.0, 1.0, 0.5]])
+	check(_crossings(slid.slice(0, 4000)) > _crossings(slid.slice(RATE - 4000)) * 3, "a pitch that slides down")
+	check_near(WimiSynth.peak(WimiSynth.struck(0.1, 9000.0, -1.0, [[2.0, 1.0, 5.0]])), 0.0, 0.0001, "a mode too high for the rate is left out")
+
+
+func test_grains_come_as_often_as_asked() -> void:
+	var even := WimiSynth.grains(1.0, Vector2(10.0, 10.0), 1000.0, 1000.0, 400.0, 1.0, 1.0, 3)
+	check_near(_bursts(even), 10, 1, "ten a second, like a clock")
+	check(even == WimiSynth.grains(1.0, Vector2(10.0, 10.0), 1000.0, 1000.0, 400.0, 1.0, 1.0, 3), "the same seed gives the same ones")
+	check(WimiSynth.grains(1.0, Vector2(10.0, 10.0), 500.0, 2000.0, 400.0, 1.0, 0.0, 3) != WimiSynth.grains(1.0, Vector2(10.0, 10.0), 500.0, 2000.0, 400.0, 1.0, 0.0, 4),
+		"another seed others")
+	var slowing := WimiSynth.grains(2.0, Vector2(30.0, 4.0), 1000.0, 1000.0, 600.0, 1.0, 1.0, 3)
+	check(_bursts(slowing.slice(0, RATE)) > _bursts(slowing.slice(RATE)) * 1.5, "they thin out")
+	var pops := WimiSynth.grains(0.2, Vector2(1.0, 1.0), 300.0, 300.0, 30.0, 2.0, 1.0, 1)
+	check(_crossings(pops.slice(3200, 6400)) > _crossings(pops.slice(0, 3200)), "a bubble's pitch climbs")
+
+
+func test_noise_has_colours() -> void:
+	var white := WimiSynth.noise(1.0, 5)
+	var pink := WimiSynth.tint_noise(white.duplicate(), "pink")
+	var brown := WimiSynth.tint_noise(white.duplicate(), "brown")
+	var tilt := func(b: PackedFloat32Array) -> float:
+		return WimiSynth.loudness_db(WimiSynth.biquad(b.duplicate(), WimiSynth.Filter.BANDPASS, 4000.0, 1.4)) \
+			- WimiSynth.loudness_db(WimiSynth.biquad(b.duplicate(), WimiSynth.Filter.BANDPASS, 250.0, 1.4))
+	# A band as wide as its pitch holds 3 dB more of white noise each octave up, and four octaves lie between.
+	check_near(tilt.call(white) - tilt.call(pink), 12.0, 3.5, "pink falls 3 dB an octave")
+	check_near(tilt.call(white) - tilt.call(brown), 24.0, 5.0, "brown 6 dB")
+	for made: PackedFloat32Array in [pink, brown]:
+		check(absf(_mean(made)) < WimiSynth.short_term_rms(made) * 0.2, "next to no offset")
+		check(WimiSynth.short_term_rms(made) > 0.1 and WimiSynth.peak(made) < 2.0, "and a usable level (%.2f)" % WimiSynth.short_term_rms(made))
+
+
+func test_a_room_adds_a_dark_tail_and_leaves_the_sound_alone() -> void:
+	var hit := WimiSynth.struck(0.05, 500.0, -1.0, [[1.0, 1.0, 90.0], [8.0, 1.0, 90.0]])
+	var here := WimiSynth.room(hit, 0.8, 0.3, 1500.0, 0.02)
+	check_eq(here.size(), hit.size() + _at(0.82), "longer by the tail and the way to the wall")
+	check(here.slice(0, _at(0.02)) == hit.slice(0, _at(0.02)), "until the first wall answers it is the sound itself")
+	var early := WimiSynth.short_term_rms(here.slice(_at(0.1), _at(0.2)))
+	var late := WimiSynth.short_term_rms(here.slice(_at(0.6), _at(0.7)))
+	check(early > 0.001 and early < WimiSynth.short_term_rms(hit) * 0.4, "a tail under the sound (%.4f)" % early)
+	check_near(linear_to_db(early / late), 37.5, 8.0, "that falls 60 dB in its seconds")
+	check(WimiSynth.peak(here.slice(here.size() - 100)) < 0.0005, "down to nothing")
+	var bright := WimiSynth.room(hit, 0.8, 0.3, 9000.0, 0.02)
+	check(_roughness(here.slice(_at(0.2))) / early < _roughness(bright.slice(_at(0.2))) / WimiSynth.short_term_rms(bright.slice(_at(0.1), _at(0.2))),
+		"a dark room gives back less of the top")
+	check(WimiSynth.room(hit, 0.8, 0.3, 1500.0, 0.02, 1.0, 1) != here, "the right side isn't the left's")
+
+
+func test_drive_formants_flutter_and_wander() -> void:
+	var soft := WimiSynth.scale(WimiSynth.oscillator(0.2, 200.0), 0.5)
+	var hot := WimiSynth.drive(soft.duplicate(), 5.0)
+	check(WimiSynth.peak(hot) <= 1.0 and WimiSynth.short_term_rms(hot) > WimiSynth.short_term_rms(soft) * 1.4, "drive fills it up and never passes 1")
+	var saw := WimiSynth.oscillator(0.5, 100.0, -1.0, WimiSynth.Wave.SAW)
+	var ah := WimiSynth.formants(saw, [[700.0, 8.0, 1.0]])
+	var there := WimiSynth.loudness_db(WimiSynth.biquad(ah.duplicate(), WimiSynth.Filter.BANDPASS, 700.0, 4.0))
+	var apart := WimiSynth.loudness_db(WimiSynth.biquad(ah.duplicate(), WimiSynth.Filter.BANDPASS, 2000.0, 4.0))
+	check(there > apart + 15.0, "a formant keeps what is round it (%.0f against %.0f dB)" % [there, apart])
+	check(WimiSynth.formants(saw, [[700.0, 8.0, 1.0]], 5.0, 0.4, 3) != ah, "and may stray")
+	var held := _ones(2.0)
+	WimiSynth.apply_flutter(held, 6.0, 0.8, 9)
+	var least := 1.0
+	for v in held:
+		least = minf(least, v)
+	check(WimiSynth.peak(held) <= 1.0 and least >= 0.199 and least < 0.6, "flutter comes and goes within its depth (down to %.2f)" % least)
+	check(_largest_step(held) < 0.01, "without a step")
+	var steady := WimiSynth.oscillator(1.0, 300.0)
+	var stray := WimiSynth.oscillator(1.0, 300.0, -1.0, WimiSynth.Wave.SINE, RATE, PackedFloat32Array(), true, 0.5, 6.0, 0.1, 4)
+	check(stray != steady and absi(_crossings(stray) - 600) < 60, "a pitch that wanders stays round its note")
+	check(_largest_step(stray) < TAU * 330.0 / RATE * 1.05, "and never jumps")
+
+
+func test_a_stereo_recipe() -> void:
+	var recipe := {"stereo": true, "loudness_db": -20.0, "room": {"seconds": 0.2, "wet": 0.4}, "layers": [
+		{"wave": "struck", "freq": 400.0, "modes": [[1.0, 1.0, 20.0]], "length": 0.2},
+		{"wave": "noise", "color": "pink", "length": 0.2, "wide": true, "volume": 0.1},
+		{"wave": "sine", "freq": 900.0, "length": 0.2, "pan": 1.0, "decay": 5.0, "volume": 0.3}]}
+	var wav := WimiSynth.render_wav(recipe)
+	check(wav.stereo, "two channels")
+	check_near(wav.get_length(), 0.2 + 0.2 + 0.012, 0.002, "as long as the layers and the room")
+	var both := WimiSynth.decode_wav(wav)
+	var sides: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+	for i in both.size():
+		sides[i & 1].append(both[i])
+	check(sides[0] != sides[1], "each its own")
+	var only := func(side: int) -> float: return WimiSynth.short_term_rms(WimiSynth.biquad(sides[side].duplicate(), WimiSynth.Filter.BANDPASS, 900.0, 12.0))
+	check(only.call(1) > only.call(0) * 3.0, "a layer panned right is on the right")
+	check_near(WimiSynth.analyze(wav)["loudness_db"], -20.0, 0.3, "at the loudness asked")
+	check(WimiSynth.render(recipe) == WimiSynth.render(recipe), "the same every time")
+	var loop := recipe.duplicate(true)
+	loop.merge({"loop": 0.3, "length": 0.5, "loop_fade": 0.2, "loop_equal_power": true})
+	var round_and_round := WimiSynth.render_wav(loop)
+	check_eq([round_and_round.loop_end, round_and_round.data.size()], [_at(0.3), (_at(0.3) + WimiSynth.WRAP_GUARD) * 4], "a stereo loop and its guard, in frames")
+	var made := WimiSynth.render_wavs([recipe, loop, WimiSfxRecipes.UI_CLICK])
+	check(made.size() == 3 and made[0].data == wav.data and made[1].data == round_and_round.data and not made[2].stereo,
+		"many at once on worker threads come out the same, in order")
+
+
+## How many separate bursts `buffer` has (silence between them).
+func _bursts(buffer: PackedFloat32Array) -> int:
+	var count := 0
+	var quiet := RATE
+	for v in buffer:
+		if absf(v) > 0.01:
+			if quiet > 200:
+				count += 1
+			quiet = 0
+		else:
+			quiet += 1
+	return count
 
 
 # --- helpers -------------------------------------------------------------------
@@ -362,3 +486,23 @@ func _at(seconds: float) -> int:
 ## Peak of the second half (past any filter's settling).
 func _tail_peak(buffer: PackedFloat32Array) -> float:
 	return WimiSynth.peak(buffer.slice(buffer.size() >> 1))
+
+
+func test_bake_ships_recipes_as_files_that_know_their_recipe() -> void:
+	var dir := temp_dir().path_join("bake")
+	var recipes := {&"click": WimiSfxRecipes.UI_CLICK, &"wind": WimiSfxRecipes.WIND_LOOP}
+	check_eq(WimiSynth.stale_bakes(recipes, dir), PackedStringArray(["click", "wind"]), "nothing baked yet")
+	var rows := WimiSynth.bake(recipes, dir)
+	check(rows.all(func(row: Dictionary) -> bool: return int(row["error"]) == OK), "every file is written")
+	check(WimiSynth.stale_bakes(recipes, dir).is_empty(), "and none is out of date")
+	var changed := WimiSfxRecipes.UI_CLICK.duplicate(true)
+	changed["loudness_db"] = -20.0
+	check_eq(WimiSynth.stale_bakes({&"click": changed, &"wind": WimiSfxRecipes.WIND_LOOP}, dir), PackedStringArray(["click"]), "until a recipe changes")
+	check_eq(WimiSynth.stale_bakes({&"click": WimiSfxRecipes.UI_CLICK}, dir), PackedStringArray(["wind"]), "or goes")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join("click.wav")))
+	check_eq(WimiSynth.stale_bakes(recipes, dir), PackedStringArray(["click"]), "or its file does")
+	# The loop in the file goes round exactly as the one in memory.
+	var made := WimiSynth.stream(WimiSfxRecipes.WIND_LOOP)
+	var baked := WimiSynth.loop_baked(AudioStreamWAV.load_from_file(dir.path_join("wind.wav")))
+	check_eq([baked.loop_mode, baked.loop_begin, baked.loop_end], [made.loop_mode, made.loop_begin, made.loop_end], "the same loop")
+	check(baked.data == made.data, "the same samples, the guard past its end included")

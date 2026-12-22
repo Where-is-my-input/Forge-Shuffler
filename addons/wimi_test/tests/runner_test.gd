@@ -73,6 +73,8 @@ func test_sounds_left_playing_are_not_reported_as_leaks() -> void:
 	check_eq(run["code"], 0, "the child run passes")
 	check(text.contains("ok    test_leaves_sounds_playing"), "with sixty sounds playing at its end")
 	check(not text.contains("leaked") and not text.contains("still in use at exit"), "nothing leaks at exit")
+	if not failures.is_empty():
+		print("  what the child run printed:\n", text.indent("    | "))
 
 
 func test_runner_runs_a_file_named_by_its_path() -> void:

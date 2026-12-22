@@ -85,10 +85,11 @@ func theme_changed() -> bool:
 	return true
 
 
-## The largest size from `start` down to `minimum` at which `text` is at most
-## `width` wide on one line in `font`.
+## The largest size from `start` down to `minimum` at which every line of `text`
+## (as it is broken by its own line ends) is at most `width` wide in `font`.
 static func largest_size(font: Font, text: String, width: float, start: int, minimum: int) -> int:
 	var target := start
-	while target > minimum and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, target).x > width:
-		target -= 1
+	for line in text.split("\n"):
+		while target > minimum and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, target).x > width:
+			target -= 1
 	return target

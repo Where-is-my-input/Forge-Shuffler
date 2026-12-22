@@ -5,7 +5,7 @@ Small, game-agnostic gameplay helpers. Everything here is static or a plain
 
 | Class | Use |
 |---|---|
-| `WimiHitStop` | `WimiHitStop.pulse(0.09)` dips `Engine.time_scale` for an instant of real time as a blow lands. Overlapping pulses extend the stop. A game that pauses or resumes (sets `time_scale`) during a pulse keeps its own value. |
+| `WimiHitStop` | `WimiHitStop.pulse(0.09)` dips `Engine.time_scale` for an instant of real time as a blow lands. Overlapping pulses extend the stop. A game that pauses or resumes (sets `time_scale`) during a pulse keeps its own value. `WimiHitStop.cancel()` ends every running pulse at once. |
 | `WimiTurnScheduler` | Speed-weighted (ATB) turn order: `next_actor(alive)`, `peek_next(alive, n)` for a "who's next" bar, `meter(id)` for gauges. Deterministic. |
 | `WimiEventClock` | Speed-weighted turn order on integer event times, over ticks the game keeps in its own state: `delay(speed)`, `next(ticks, ranks)`, `order(ticks, ranks)`, `preview(ticks, ranks, delays, n)`, `before(...)`. Static, integers only, ties by rank. |
 | `WimiDailySeed` | The same daily picks for every player: `pick(catalog, n, salt)`, `rng(salt)`, `today_key()`. Days are in UTC. |
@@ -19,6 +19,13 @@ resumed, with nothing for the game to do. Resume should set the game's own
 speed (1), not a `time_scale` read as the menu opened: that may be a pulse's.
 A pulse with `scale` 0 can't be told from a pause: give it a little more than 0
 in a game that pauses this way.
+
+`WimiHitStop.cancel()` ends the pulses at once, for a pause by `get_tree().paused`, a
+restart or the end of a level: `time_scale` goes back to what it was before them
+(unless something else changed it meanwhile), and none of them touches it later.
+Code awaiting a cancelled pulse still waits out its duration. For a game where
+the newest pulse should replace the one running instead of extending it, call
+`cancel()` and then `pulse()`.
 
 ## Which turn order
 
@@ -52,5 +59,5 @@ them with `WimiEventClock.before(tick, rank, best_tick, best_rank)`, which is
 quicker for a few actors in an inner loop.
 
 Origin: MyKanjiCollection (hit stop, turn scheduler), Forge-Shuffler (hit stop
-under a pause), FunHero (daily
+under a pause), ParrySlop (cancelling a hit stop), FunHero (daily
 marathon), Eris Ember (event clock), Makai-no-soko-ni (boss move rolls).

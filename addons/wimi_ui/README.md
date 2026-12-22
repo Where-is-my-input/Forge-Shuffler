@@ -62,7 +62,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   focusable controls (`collect()`), sets every `focus_neighbor_*` to the
   nearest control that way (left / right only within a row; none = stay) and
   `focus_next / previous` in tree order (`wire_controls()`, `neighbor()`),
-  re-wires when the page changes (`wire_later()` after enable/disable), and
+  re-wires when the page changes (`wire_later()` after enable/disable; a page freed
+  in the frame it would be wired in leaves no error), and
   focuses the page when nothing is focused (`focus_first()`, `preferred`).
   LB / RB (or `previous_action` / `next_action`) walk the page, or switch
   `tabs` (TabContainer / TabBar; `tab_switched`), focusing the tab's first control.
@@ -163,6 +164,26 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `cancel_text`, `paste_text`, `allow_paste`, `focus_controls()`, `type_text()`,
   `backspace()`, `clear()`, `paste(text)`. The hints under the keys use the
   translated verbs "press", "cancel", "delete", "done" and "paste".
+- `WimiTextDialog` (Control, full-rect overlay, hidden until opened): the same for
+  text - a room's name, a sign's lines. `open(text, opener, heading)`;
+  `submitted(text)` / `canceled`; `finish()`, `cancel()`, `dismiss()`. On the
+  keyboard it is a plain field with the focus (accents and an IME work): Enter
+  finishes, or breaks the line when `max_lines` is above 1 (Ctrl+Enter
+  finishes), Tab goes to the buttons, Esc cancels. With a pad it shows letters,
+  accents and symbols (`pages`: rows of any alphabet, `page_names`; Russian is
+  ready in `CYRILLIC`, for a game to add), up from the
+  start with `keys_on_open` or at the pad's first press: A types, X deletes, Y is
+  a space, LB / RB move the caret, Start finishes, B cancels. `max_length` and
+  `max_lines` cut what was just typed or pasted, never the text already there
+  (`fit(text)` applies them to text from elsewhere); `note` may carry "{left}",
+  the characters that still fit. X held goes on deleting. `ask_before_losing`
+  (off by default) makes Esc, B and Cancel ask first when the text changed, in
+  the words of `lose_text`, `keep_text` and `throw_text`; `throw_away()` closes
+  without asking, `is_asking()` says so. The hint line names the pad's buttons as
+  the pad in hand does (Xbox, PlayStation) when wimi_input is in the project, or
+  as `pad_button_name(button) -> String` does; `hint_line(on_pad, max_lines) ->
+  String` is for a game's own words, written again with `refresh_hints()`.
+  `external_entry` as above, for one line only.
 - `WimiHoverTip` (Control): a tooltip that wraps at a readable width on a solid
   panel (Godot's own is one long line). Attach it to a Label or a TextureRect with
   a `tooltip_text`, or return the static `panel(for_text, self)` from a control's
@@ -197,9 +218,18 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   for buttons and tabs, `chamfer` and `chamfer_corners` for cut corners,
   `row_border_width`, `hatch` for the primary button's stripes,
   `filled_tabs`), focus (`focus` colour, else the accent; `focus_brackets`,
-  `bracket_length`) and the status bar (`status_from`, `status_to`, else
-  good and accent). With the shape and focus options at their defaults the
-  theme is the look before 1.7.
+  `bracket_length`; `focus_even`, an outline the same width all round with
+  nothing over the control; `field_focus`, a focused text field edged in a
+  colour of its own) and the status bar (`status_from`, `status_to`, else
+  good and accent). Also depth (`shadow_size`, `shadow_color`,
+  `shadow_offset` under buttons, rows and panels; `label_outline`,
+  `label_outline_color` round the letters of every Label), a button's states
+  (`hover_border`, the width of the accent edge when hovered or pressed;
+  `text_hover`, `row_pressed`, `row_pressed_border`, `row_disabled`) and one
+  kind's own shape (`field_radius`, `slider_radius`, `bar_radius`,
+  `field_padding`, `panel_padding_side`, `slider_height`, `slider_plain`).
+  All of these are off by default. With the shape and focus options at
+  their defaults the theme is the look before 1.7.
 - `WimiThemeBuilder.build(palette) -> Theme`: rows, a loud focus ring (or
   corner brackets), drawn switches, fields, sliders, progress, panels,
   dialogs, popups, item lists, tabs, tooltips, and variations
@@ -217,7 +247,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `title_font()`, `weighted(font, weight)`, `system_font()`,
   `cjk_fallbacks()`, `apply_cjk_fallbacks()`, `box()`, `chamfer(style,
   depth, corners)` (CORNER_* flags), `shaped(palette, ...)` (a box in the
-  palette's corners), `slanted(palette, flat)`, `focus_ring()`,
+  palette's corners), `shadowed(palette, flat)` (with the palette's drop
+  shadow), `slanted(palette, flat)`, `focus_ring()`,
   `focus_frame()` (ring or brackets), `switch_icon()`, `row_color()`.
 - `WimiShapeBox` (StyleBox): a StyleBoxFlat `base` drawn leaning by `skew`
   (StyleBoxFlat's skew.x) yet kept inside its rect, `max_slant` pixels at
@@ -247,7 +278,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `sound_requested(&"ui_back")`. Back = `ui_cancel` or the mouse's back
   button; Start focuses the primary button; held pad directions repeat.
 - `WimiMenuScreen` (VBoxContainer): `screen_id`, `title`, `primary`,
-  `focus_first`, `remember_focus`, `hint_jobs`, `preferred`, `can_back`;
+  `focus_first`, `remember_focus`, `hint_jobs`, `compact_footer` (the footer keeps no empty
+  lines: more room for a long text), `preferred`, `can_back`;
   `rows()`, `chain_focus()` (one column, no wrap), `default_focus()`,
   `display_title()`, `path_id()`; signals `entered(args)`, `left`,
   `back_requested`, `chained`. Meta `WimiMenuNav.ROW_META` on a container
@@ -278,6 +310,14 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   End, and Up / Down (a step, on while held) where the focus has nowhere to go
   that way. `step`, `speed`, `variation`, `top_when_shown`, `scope`;
   `overflows()`, `can_scroll(direction)`.
+- `WimiLicences` (static): the notices a released game must show, as data:
+  sections `{title, paragraphs}` for a screen to lay out. `engine(title)` is
+  Godot's licence, `components(title)` what Godot is made with, `licences()` the
+  text of each licence those cite (`cited()`), all read from the engine, and
+  `section(title, text)` a text of the game's (a plugin's licence; a `.md` or
+  `.txt` must be in the export's `include_filter`). `paragraphs_of(text)` joins
+  the lines a file breaks at 80 columns and keeps lists and short lines.
+  About 90,000 characters in all: lay them out in pieces, not in one label.
 - `WimiHoldButton` (Button): `confirmed` after holding `hold_seconds`.
 - `WimiIconFactory` (static): `icon(key, color, size, stroke)` cached,
   `register(key, svg_drawing)`, `from_svg()`, `has_icon()`; built-ins close,
@@ -326,7 +366,9 @@ $Hud.add_child(WimiUiFactory.warning("Incoming: lightning"))
 player sends it): rows, fitting, focus, screens (safe area, Back, toasts, HUD
 scale, dialog fit, cue), kit (formats, keypad, theme, factory), the 1.7 theme
 options (leaning and chamfered boxes, brackets, status bar, bundled fonts,
-icons), the menu framework, the scrolling text and the hover and focus tips.
+icons) and the 1.14 ones (and that a default palette builds what it always did,
+item by item: `_default_theme.txt`), the menu framework, the scrolling text, the text dialog and
+the hover and focus tips.
 
 Each test temporarily binds its menu pad events to device 3, puts Godot's own
 default keys on the `ui_*` actions (a game may add more, WASD say) and restores the

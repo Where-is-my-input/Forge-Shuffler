@@ -20,7 +20,7 @@ extends Resource
 ## Seed of every noise layer (each layer offsets it).
 @export var rng_seed: int = 1
 ## Any other whole-sound keys: echo, tremolo, lowpass, highpass, bandpass,
-## length, loop_mode, loop_fade, loop_equal_power, normalize.
+## length, end_fade, loop_mode, loop_fade, loop_equal_power, normalize.
 @export var extra: Dictionary = {}
 
 const _OWN_KEYS: Array[String] = ["layers", "loudness_db", "peak", "loop", "rate", "seed"]

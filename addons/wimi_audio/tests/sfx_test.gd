@@ -308,7 +308,7 @@ func test_a_stolen_or_stopped_voice_follows_no_more() -> void:
 
 
 func test_placed_voices_stay_put_and_carry_their_distance() -> void:
-	var sfx := _make()
+	var sfx := _make(func(s: WimiSfx) -> void: s.voices_3d = 2)
 	sfx.add_event(&"boom", {"streams": [_long]})
 	sfx.add_event(&"roar", {"streams": [_long], "max_distance": 80.0})
 	var cart := Node3D.new()
@@ -328,7 +328,9 @@ func test_placed_voices_stay_put_and_carry_their_distance() -> void:
 	check(roar == placed, "the same pooled voice")
 	check_eq(roar.max_distance, 80.0, "an entry's max_distance carries it further")
 	sfx.stop()
-	check_eq(sfx.play_3d(&"boom", Vector3.ZERO).max_distance, sfx.max_distance_3d, "and the next sound on that voice is back to the default")
+	sfx.play_3d(&"boom", Vector3.ZERO)
+	var next := sfx.play_3d(&"boom", Vector3.ZERO)
+	check(next == roar and next.max_distance == sfx.max_distance_3d, "and the next sound on that voice is back to the default")
 	var two_d := sfx.play_2d(&"roar", Vector2.ZERO)
 	check_eq(two_d.max_distance, 80.0, "2D voices read it too")
 	var loud := _make(func(s: WimiSfx) -> void: s.max_db_3d = 3.0)
@@ -493,3 +495,122 @@ func test_each_3d_event_carries_its_own_unit_size_and_filter() -> void:
 	var usual := plain.play_3d(&"step", Vector3.ZERO)
 	check_eq(usual.unit_size, 8.0, "a game that sets neither keeps the 8 m")
 	check_eq(usual.attenuation_filter_cutoff_hz, 5000.0, "and Godot's own filter")
+
+
+func test_play_from_the_middle_of_a_sound() -> void:
+	var sfx := _make()
+	sfx.add_event(&"cue", {"streams": [_long]})
+	var voice := sfx.play_from(&"cue", 1.25, -3.0)
+	check_near(voice.get_playback_position(), 1.25, 0.3, "it starts that many seconds in")
+	check_near(voice.volume_db, -3.0, 0.001, "at the volume asked for")
+	check(sfx.play(&"cue").get_playback_position() < 0.3, "without it, from the start")
+
+
+func test_a_free_voice_is_the_one_that_rested_longest() -> void:
+	# A caller may keep the player of a sound that has ended and stop it later: a pool that always
+	# reused its first free voice had given that player to a newer sound, which was cut.
+	var sfx := _make(func(s: WimiSfx) -> void: s.flat_voices = 4)
+	sfx.add_event(&"whoosh", {"streams": [_long]})
+	sfx.add_event(&"bang", {"streams": [_long]})
+	var held := sfx.play(&"whoosh")
+	held.stop()
+	for i in 3:
+		check(sfx.play(&"bang") != held, "a voice just freed waits its turn (%d)" % i)
+	held.stop()
+	check_eq(sfx.playing_count(&"bang"), 3, "so stopping the old player cuts nothing new")
+	check(sfx.play(&"bang") == held, "until every other voice is busy")
+
+
+func test_delay_of_the_limiters_on_a_bus() -> void:
+	WimiAudioBus.ensure(BUS)
+	check_eq(WimiAudioBus.delay_s(BUS), 0.0, "a bus with no limiter adds nothing")
+	WimiAudioBus.ensure_sfx_bus(OTHER_BUS, -1.0, 0.1)
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "a hard limiter, its look-ahead")
+	var index := AudioServer.get_bus_index(OTHER_BUS)
+	AudioServer.set_bus_effect_enabled(index, 1, false)
+	check_eq(WimiAudioBus.delay_s(OTHER_BUS), 0.0, "none while it is off")
+	AudioServer.set_bus_effect_enabled(index, 1, true)
+	AudioServer.set_bus_bypass_effects(index, true)
+	check_eq(WimiAudioBus.delay_s(OTHER_BUS), 0.0, "nor while the bus skips its effects")
+	WimiAudioBus.remove(OTHER_BUS)
+	# A bus that sends to another goes through both limiters.
+	WimiAudioBus.remove(BUS)
+	WimiAudioBus.ensure_sfx_bus(BUS)
+	WimiAudioBus.ensure_sfx_bus(OTHER_BUS, -1.0, 0.0, BUS)
+	check_near(WimiAudioBus.delay_s(OTHER_BUS), 2.0 * WimiAudioBus.HARD_LIMITER_DELAY, 0.000001, "the limiters add up on the way to Master")
+	check_eq(WimiAudioBus.delay_s(&"NoSuchBus"), 0.0, "a missing bus adds nothing")
+
+
+func test_a_hard_limiter_is_as_late_as_we_say() -> void:
+	# Measured in Godot's own mixer, so an engine that changes it fails here.
+	var index := WimiAudioBus.ensure(BUS)
+	var dry := AudioEffectCapture.new()
+	var wet := AudioEffectCapture.new()
+	for capture: AudioEffectCapture in [dry, wet]:
+		capture.buffer_length = 2.0
+	AudioServer.add_bus_effect(index, dry)
+	AudioServer.add_bus_effect(index, AudioEffectHardLimiter.new())
+	AudioServer.add_bus_effect(index, wet)
+	var sfx := _make()
+	var click := PackedFloat32Array()
+	click.resize(4000)
+	click.fill(0.5)
+	sfx.add_event(&"click", {"streams": [WimiSynth.to_wav(click, 8000)], "fixed": true})
+	sfx.play(&"click")
+	await wait_until(func() -> bool: return wet.get_frames_available() > 20000, 10.0)
+	var n := mini(dry.get_frames_available(), wet.get_frames_available())
+	var late := _onset(wet.get_buffer(n)) - _onset(dry.get_buffer(n))
+	check_near(late / AudioServer.get_mix_rate(), WimiAudioBus.HARD_LIMITER_DELAY, 0.0002, "HARD_LIMITER_DELAY is what the mixer does")
+
+
+func _onset(frames_heard: PackedVector2Array) -> int:
+	for i in frames_heard.size():
+		if absf(frames_heard[i].x) > 0.1:
+			return i
+	return -1
+
+
+func test_exit_wait_quits_without_leaking_the_sounds() -> void:
+	var output: Array = []
+	var code := OS.execute(OS.get_executable_path(), PackedStringArray(["--headless", "--verbose",
+		"--path", ProjectSettings.globalize_path("res://"),
+		"--log-file", ProjectSettings.globalize_path(temp_dir().path_join("quit.log")),
+		"--script", "res://addons/wimi_audio/tests/_quit_while_playing.gd"]), output, true)
+	var text := "\n".join(PackedStringArray(output))
+	check_eq(code, 0, "a game quits in the middle of its sounds")
+	check_has(text, "PLAYING 1 true", "both were playing")
+	check(not text.contains("Leaked instance: AudioStream"), "and Godot reports none of them leaked")
+
+
+func test_moving_the_focus_ticks() -> void:
+	var sfx := _make(func(s: WimiSfx) -> void: s.focus_event = &"tick")
+	sfx.add_event(&"tick", {"streams": [_short]})
+	var heard := [0]
+	sfx.played.connect(func(_event: StringName, _player: Node) -> void: heard[0] += 1)
+	var first := VBoxContainer.new()
+	var second := VBoxContainer.new()
+	var buttons: Array[Button] = []
+	for i in 4:
+		var button := Button.new()
+		(first if i < 3 else second).add_child(button)
+		buttons.append(button)
+	add_node(first)
+	add_node(second)
+	buttons[0].grab_focus()
+	check_eq(heard[0], 0, "a screen's first control says nothing")
+	buttons[1].grab_focus()
+	check_eq(heard[0], 1, "going on to the next one does")
+	buttons[2].set_meta(WimiSfx.NO_CLICK_META, true)
+	buttons[2].grab_focus()
+	check_eq(heard[0], 1, "not to a control kept quiet")
+	first.visible = false
+	buttons[3].grab_focus()
+	check_eq(heard[0], 1, "nor where another screen starts")
+
+
+func test_baked_loops_in_the_bank() -> void:
+	var dir := temp_dir().path_join("bank")
+	WimiSynth.bake({&"wind": WimiSfxRecipes.WIND_LOOP}, dir)
+	var held := AudioStreamWAV.load_from_file(dir.path_join("wind.wav"))
+	check_eq(held.loop_mode, AudioStreamWAV.LOOP_DISABLED, "a WAV says nothing of looping")
+	check_eq(WimiSynth.loop_baked(held).loop_end, roundi(2.0 * held.mix_rate), "it goes round its two seconds")

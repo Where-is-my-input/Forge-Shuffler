@@ -2,6 +2,7 @@ extends WimiTestCase
 
 
 func after_each() -> void:
+	WimiHitStop.cancel()
 	Engine.time_scale = 1.0
 
 
@@ -67,6 +68,52 @@ func test_a_pulse_after_the_clock_changed_goes_back_to_the_new_scale() -> void:
 	check_near(Engine.time_scale, 0.1, 0.0001, "the second pulse slows the new speed")
 	await _hit_stop_ends()
 	check_eq(Engine.time_scale, 2.0, "and goes back to it")
+
+
+func test_cancel_ends_a_hit_stop_at_once() -> void:
+	await frames(3)
+	Engine.time_scale = 2.0
+	WimiHitStop.pulse(0.05, 0.1)
+	WimiHitStop.pulse(0.1, 0.05)
+	WimiHitStop.cancel()
+	check(not WimiHitStop.is_active(), "no pulse left, however many overlapped")
+	check_eq(Engine.time_scale, 2.0, "back to the scale before the first")
+	# The value the pulses held: they would take it for their own.
+	Engine.time_scale = 0.05
+	await _real_seconds(0.2)
+	check_eq(Engine.time_scale, 0.05, "a cancelled pulse never touches the clock again")
+	check(not WimiHitStop.is_active(), "nor the count of pulses")
+
+
+func test_cancel_leaves_a_clock_someone_else_set() -> void:
+	await frames(3)
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	Engine.time_scale = 0.0
+	WimiHitStop.cancel()
+	check_eq(Engine.time_scale, 0.0, "paused during the pulse: still paused")
+	Engine.time_scale = 0.5
+	WimiHitStop.cancel()
+	check_eq(Engine.time_scale, 0.5, "with no pulse running it does nothing")
+
+
+func test_a_pulse_after_a_cancel_runs_its_own_length() -> void:
+	await frames(3)
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	WimiHitStop.cancel()
+	# The new pulse is long, so a slow frame can't end it before the check.
+	WimiHitStop.pulse(1.0, 0.3)
+	check_near(Engine.time_scale, 0.3, 0.0001, "the new pulse has its own scale")
+	await _real_seconds(0.15)
+	check(WimiHitStop.is_active(), "the cancelled one's end doesn't end it")
+	check_near(Engine.time_scale, 0.3, 0.0001, "nor restores the clock early")
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 1.0, "it restores the clock itself")
+
+
+func _real_seconds(seconds: float) -> void:
+	await tree.create_timer(seconds, true, false, true).timeout
 
 
 func _hit_stop_ends() -> void:

@@ -93,6 +93,50 @@ extends Resource
 ## in accent_text, instead of a lighter row with accent text.
 @export var filled_tabs: bool = false
 
+@export_group("Depth")
+## A drop shadow this many pixels wide under buttons, settings rows and
+## panels. 0: none, but the one a CardPanel always has. Leaning buttons
+## (`skew`) have none.
+@export var shadow_size: int = 0
+@export var shadow_color: Color = Color(0, 0, 0, 0.35)
+@export var shadow_offset: Vector2 = Vector2(0, 3)
+## An outline this wide round the letters of every Label, so they read over
+## a game. 0: none.
+@export var label_outline: int = 0
+@export var label_outline_color: Color = Color(0, 0, 0, 0.6)
+
+@export_group("Button states")
+## The accent edge of a hovered or pressed button or settings row, in pixels.
+## 0: as wide as row_border_width.
+@export var hover_border: int = 0
+## Captions while hovered or pressed. Transparent: `text`.
+@export var text_hover: Color = Color(0, 0, 0, 0)
+## A pressed button's fill and edge. Transparent: a darker `row`, a darker
+## accent.
+@export var row_pressed: Color = Color(0, 0, 0, 0)
+@export var row_pressed_border: Color = Color(0, 0, 0, 0)
+## A disabled button's fill, its edge then staying `border`. Transparent:
+## `row` half faded, with a fainter edge.
+@export var row_disabled: Color = Color(0, 0, 0, 0)
+
+@export_group("Kinds")
+## Corner radii of their own for text fields, sliders and progress bars.
+## Under 0: corner_radius. Cut corners (`chamfer`) win.
+@export var field_radius: int = -1
+@export var slider_radius: int = -1
+@export var bar_radius: int = -1
+## Room inside a text field: left/right, top/bottom. Zero: from `padding` and
+## row_height, as a row.
+@export var field_padding: Vector2 = Vector2.ZERO
+## Room left and right inside a panel. Under 0: panel_padding, as above and
+## below.
+@export var panel_padding_side: int = -1
+## How thick a slider's track is.
+@export var slider_height: int = 8
+## Sliders without an edge round the track, and with the same fill hovered or
+## focused as not.
+@export var slider_plain: bool = false
+
 @export_group("Focus")
 ## The focus colour. Transparent: the accent.
 @export var focus: Color = Color(0, 0, 0, 0)
@@ -101,6 +145,12 @@ extends Resource
 @export var focus_brackets: bool = false
 ## The brackets' arm length in pixels.
 @export var bracket_length: float = 14.0
+## The outline the same width all round and nothing drawn over the control,
+## instead of a thicker bar down the left and a faint tint.
+@export var focus_even: bool = false
+## A focused text field's edge: its box is drawn again, edged in this colour,
+## in place of the focus mark. Transparent: the mark, as on everything else.
+@export var field_focus: Color = Color(0, 0, 0, 0)
 
 @export_group("Status bar")
 ## A StatusBar's fill runs from status_from (left) to status_to (right).
@@ -117,3 +167,8 @@ func focus_color() -> Color:
 ## A StatusBar's fill colours, left and right.
 func status_colors() -> PackedColorArray:
 	return PackedColorArray([status_from if status_from.a > 0.0 else good, status_to if status_to.a > 0.0 else accent])
+
+
+## Room inside a panel: left/right, top/bottom.
+func panel_room() -> Vector2:
+	return Vector2(panel_padding_side if panel_padding_side >= 0 else panel_padding, panel_padding)

@@ -192,3 +192,100 @@ func test_changed_is_emitted_for_plugging_and_not_for_a_quiet_poll() -> void:
 	pads.sync([])
 	check_eq(count[0], 2, "a pad went")
 	check_eq(pads.name_of("pad:guid-a"), "Xbox Controller", "its name is remembered")
+
+
+func test_a_held_place_waits_for_its_pad_and_the_others_stay_where_they_are() -> void:
+	var pads := WimiPadRegistry.new()
+	var a := WimiPadRegistry.key_for("guid-a", "")
+	var b := WimiPadRegistry.key_for("guid-b", "")
+	var c := WimiPadRegistry.key_for("guid-c", "")
+	pads.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	pads.hold_unplugged = true
+	var told := [0]
+	pads.changed.connect(func() -> void: told[0] += 1)
+	pads.release(1)
+	pads.sync([pad(A, 0), pad(C, 2)])
+	check_eq(told[0], 1, "one change")
+	check_eq(pads.places(), [a, b, c], "B's place is still the second")
+	check_eq(pads.waiting(), [b], "and waits")
+	check(pads.is_waiting(b) and not pads.is_waiting(a) and not pads.is_waiting("pad:nobody"), "only B's")
+	check_eq(pads.devices(), [0, 2], "the pads plugged in are the other two")
+	# A new pad goes last, not where B was; then B is back.
+	pads.sync([pad(A, 0), pad({"name": "New", "guid": "guid-new"}, 1), pad(C, 2)])
+	check_eq(pads.places(), [a, b, c, "pad:guid-new"], "a new pad takes the next place")
+	pads.sync([pad(A, 0), pad({"name": "New", "guid": "guid-new"}, 1), pad(C, 2), pad(B, 5)])
+	check_eq(pads.places(), [a, b, c, "pad:guid-new"], "B is back in its own")
+	check_eq(pads.waiting(), [], "nothing waits")
+	check_eq(pads.device_of(b), 5, "on its new number")
+	pads.hold_unplugged = false
+	pads.sync([pad(A, 0), pad(C, 2)])
+	check_eq(pads.places(), [a, c], "with holding off the places close up, as they always did")
+
+
+func test_two_held_places_are_taken_back_in_any_order() -> void:
+	var pads := WimiPadRegistry.new()
+	pads.hold_unplugged = true
+	pads.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	var before := pads.places()
+	pads.sync([pad(C, 2)])
+	check_eq(pads.places(), before, "two out at once: every place stays")
+	pads.sync([pad(B, 0), pad(C, 2)])
+	check_eq(pads.device_of(before[1]), 0, "B is back first, on A's old number, in its own place")
+	check_eq(pads.waiting(), [before[0]], "A's still waits")
+	pads.sync([pad(B, 0), pad(A, 1), pad(C, 2)])
+	check_eq(pads.places(), before, "then A")
+	check_eq(pads.devices(), [1, 0, 2], "each in its place")
+
+
+func test_a_pad_of_one_model_goes_to_the_place_that_waits() -> void:
+	var pads := WimiPadRegistry.new()
+	pads.sync([pad(A, 0), pad(A, 1), pad(B, 2)])
+	pads.release(0) # the first leaves for good: nothing is held
+	pads.hold_unplugged = true
+	pads.sync([pad(B, 2)])
+	check_eq(pads.waiting(), ["pad:guid-a#2"], "the second one's place waits")
+	pads.sync([pad(A, 0), pad(B, 2)])
+	check_eq(pads.key_of(0), "pad:guid-a#2", "a pad of that model takes the place that waits before a lower number that doesn't")
+	# A driver changed its GUID: the name finds the place that waits too.
+	pads.sync([pad(B, 2)])
+	pads.sync([pad({"name": "Xbox Controller", "guid": "guid-driver"}, 0), pad(B, 2)])
+	check_eq(pads.key_of(0), "pad:guid-a#2", "by name alone as well")
+
+
+func test_a_waiting_place_is_freed_or_given_away() -> void:
+	var pads := WimiPadRegistry.new()
+	var a := WimiPadRegistry.key_for("guid-a", "")
+	var b := WimiPadRegistry.key_for("guid-b", "")
+	var c := WimiPadRegistry.key_for("guid-c", "")
+	pads.hold_unplugged = true
+	pads.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	check(not pads.free_place(a) and not pads.give_place(a, c), "a place in use is neither freed nor given")
+	pads.sync([pad(B, 1), pad(C, 2)])
+	check(not pads.give_place(a, a) and not pads.give_place(a, "pad:nobody"), "nor given to a pad that isn't there")
+	check(pads.free_place(a) and pads.places() == [b, c], "freed: the places after it move up")
+	check(pads.has_key(a), "the pad is still remembered")
+	pads.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	pads.sync([pad(B, 1), pad(C, 2)])
+	check(pads.give_place(a, c), "given to C")
+	check_eq(pads.places(), [c, b], "C has the first place and its own closes; B stays the second")
+	pads.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	check_eq(pads.places(), [c, b, a], "A comes back to C's old place")
+	var after := WimiPadRegistry.new()
+	after.from_data(pads.to_data())
+	after.sync([pad(A, 0), pad(B, 1), pad(C, 2)])
+	check_eq(after.places(), [c, b, a], "and it stays that way in the next session")
+
+
+func test_a_waiting_place_is_never_forgotten_or_saved() -> void:
+	var pads := WimiPadRegistry.new()
+	pads.hold_unplugged = true
+	pads.sync([pad(A, 0)])
+	pads.sync([])
+	pads.hold_unplugged = false
+	for i in WimiPadRegistry.MAX_KNOWN + 3:
+		pads.sync([pad({"name": "Pad %d" % i, "guid": "other-%d" % i}, 0)])
+	check(pads.is_waiting(WimiPadRegistry.key_for("guid-a", "")), "the oldest, but its place waits")
+	check_eq(pads.known().size(), WimiPadRegistry.MAX_KNOWN, "the others are forgotten first")
+	var after := WimiPadRegistry.new()
+	after.from_data(pads.to_data())
+	check_eq(after.waiting(), [], "no place waits in a new session")

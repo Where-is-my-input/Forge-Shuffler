@@ -171,16 +171,36 @@ func wire_later() -> void:
 	if _pending or not is_inside_tree():
 		return
 	_pending = true
-	await get_tree().process_frame
-	if not _pending or not is_inside_tree():
+	_next_frame(_wire_pending)
+
+
+func _wire_pending() -> void:
+	if not _pending:
+		return # wire() came first
+	_pending = false
+	if is_inside_tree():
+		wire()
+		_next_frame(_wire_if_moved.bind(_layout(), 3))
+
+
+## wire() again if the page isn't laid out as it was last frame, `times` times at most.
+func _wire_if_moved(laid_out: Array[Rect2], times: int) -> void:
+	if _pending or not is_inside_tree() or _layout() == laid_out:
 		return
 	wire()
-	for _again in 3:
-		var laid_out := _layout()
-		await get_tree().process_frame
-		if _pending or not is_inside_tree() or _layout() == laid_out:
-			return
-		wire()
+	if times > 1:
+		_next_frame(_wire_if_moved.bind(_layout(), times - 1))
+
+
+## Calls `what` as the next frame begins. A connection, not an await: a node freed in
+## that same frame has its connections skipped, but a function of its that waits goes on
+## without it, which Godot logs as an error.
+func _next_frame(what: Callable) -> void:
+	if not is_inside_tree():
+		return
+	var frame := get_tree().process_frame
+	if not frame.is_connected(what):
+		frame.connect(what, CONNECT_ONE_SHOT)
 
 
 func _layout() -> Array[Rect2]:
@@ -217,8 +237,7 @@ func overlay_toggled(open: bool) -> void:
 	_overlay_owner = null
 	if not is_inside_tree():
 		return
-	await get_tree().process_frame
-	_restore_if_lost(remembered)
+	_next_frame(_restore_if_lost.bind(remembered))
 
 
 ## Whether an overlay is open (between overlay_toggled(true) and (false)). A
@@ -512,8 +531,11 @@ func _on_tree_changed(node: Node) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and restore_lost_focus and not _overlay_open and is_inside_tree():
 		# The window is back: wait a frame for the engine's own refocusing.
-		await get_tree().process_frame
-		_restore_if_lost(_last_anywhere)
+		_next_frame(_restore_last)
+
+
+func _restore_last() -> void:
+	_restore_if_lost(_last_anywhere)
 
 
 func _focus_now_or_last() -> Variant:

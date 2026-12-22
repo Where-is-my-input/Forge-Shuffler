@@ -176,7 +176,7 @@ exponential smoothing (`position_smoothing`, `rotation_smoothing` in seconds),
 pulling back with speed for a RigidBody3D / CharacterBody3D target.
 
 - Orbit: hold `orbit_button` (left) or turn on `mouse_look`; right stick with
-  `pad_look`. The orbit is relative to the target and is kept until
+  `pad_look`. `invert_look` turns up and down around for both. The orbit is relative to the target and is kept until
   `reset_view()` (middle mouse or `action_reset`) eases it back; with
   `recenter_when_idle` it returns after `recenter_delay` seconds of no input.
 - Zoom: mouse wheel, `zoom_by(factor)` within `min_zoom..max_zoom`.

@@ -18,6 +18,10 @@ extends RefCounted
 ## key actions are read for their keys alone. Godot's ui_* actions also hold
 ## the left stick and the d-pad, so reading them with Input.get_vector()
 ## would turn the view while walking; this does not.
+##
+## A game that lets the player rebind the look on the pad sets `pad_actions`:
+## the pad's inputs of those four actions then look instead of `x_axis` and
+## `y_axis` (the other stick, the d-pad, a mix), a stick shaped as ever.
 
 ## Share of the stick's travel that does nothing (a stick at rest rarely reads
 ## exactly 0). Past it the push is rescaled to 0..1.
@@ -37,6 +41,10 @@ var y_axis := JOY_AXIS_RIGHT_Y
 ## Optional [left, right, up, down] actions whose keys also look (each held
 ## key counts fully). Their pad and mouse events are ignored.
 var key_actions: Array[StringName] = []
+## Optional [left, right, up, down] actions whose pad inputs look, in place of
+## `x_axis` and `y_axis`. Their key and mouse events are ignored, so they can
+## be the same four as `key_actions`.
+var pad_actions: Array[StringName] = []
 
 
 ## Stick and keys added, capped at length 1, then inverted and scaled as
@@ -56,8 +64,18 @@ func stick() -> Vector2:
 	if pads.is_empty():
 		pads = Input.get_connected_joypads()
 	for device in pads:
-		raws.append(Vector2(Input.get_joy_axis(device, x_axis), Input.get_joy_axis(device, y_axis)))
+		raws.append(raw_push(device))
 	return strongest(raws, deadzone, curve)
+
+
+## The pad `device`'s push as read, before any shaping: the stick's axes, or
+## what its `pad_actions` inputs say (a button held counts fully).
+func raw_push(device: int) -> Vector2:
+	if pad_actions.size() < 4:
+		return Vector2(Input.get_joy_axis(device, x_axis), Input.get_joy_axis(device, y_axis))
+	return Vector2(
+		action_pad_strength(pad_actions[1], device) - action_pad_strength(pad_actions[0], device),
+		action_pad_strength(pad_actions[3], device) - action_pad_strength(pad_actions[2], device))
 
 
 ## The look keys held now, as -1/0/+1 per axis.
@@ -86,6 +104,24 @@ static func shape(raw: Vector2, dead: float, power: float) -> Vector2:
 		return Vector2.ZERO
 	var amount := minf((reach - dead) / maxf(1.0 - dead, 0.0001), 1.0)
 	return raw / reach * pow(amount, maxf(power, 0.01))
+
+
+## How far the pad `device` pushes `action`, 0..1: the furthest of its stick or
+## trigger directions and its buttons. Its key and mouse events don't count.
+static func action_pad_strength(action: StringName, device: int) -> float:
+	if not InputMap.has_action(action):
+		return 0.0
+	var most := 0.0
+	for event in InputMap.action_get_events(action):
+		if event.device >= 0 and event.device != device:
+			continue
+		if event is InputEventJoypadMotion:
+			var motion := event as InputEventJoypadMotion
+			var reach := Input.get_joy_axis(device, motion.axis) * signf(motion.axis_value)
+			most = maxf(most, clampf(reach, 0.0, 1.0))
+		elif event is InputEventJoypadButton and Input.is_joy_button_pressed(device, (event as InputEventJoypadButton).button_index):
+			most = 1.0
+	return most
 
 
 ## 1 while one of `action`'s keys is held, else 0. Only its keyboard events

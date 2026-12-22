@@ -32,6 +32,7 @@ func _initialize() -> void:
 	print("PROBE args: [" + " ".join(OS.get_cmdline_user_args()) + "]")
 	print("PROBE user:// is " + OS.get_user_data_dir())
 	print("PROBE timeout setting: [" + OS.get_environment("WIMI_TEST_TIMEOUT") + "]")
+	print("PROBE listens on: [" + OS.get_environment("WIMI_NET_BIND") + "]")
 	var file := FileAccess.open("user://probe.txt", FileAccess.WRITE)
 	file.store_string(who)
 	file.close()
@@ -73,7 +74,7 @@ func _read(list: Array) -> void:
 ## the rest of the arguments (env assignments and the command).
 const DRIVER := """cd "$1" || exit 2
 shift
-unset WIMI_TEST_LOGS WIMI_TEST_TIMEOUT WIMI_INSTANCES_DELAY WIMI_TEST_ISOLATE_USER WIMI_GODOT_ARGS
+unset WIMI_TEST_LOGS WIMI_TEST_TIMEOUT WIMI_INSTANCES_DELAY WIMI_TEST_ISOLATE_USER WIMI_GODOT_ARGS WIMI_NET_BIND
 exec env "$@"
 """
 
@@ -112,6 +113,7 @@ func test_instances_run_at_once_each_with_its_own_arguments_and_log() -> void:
 		check_has(dir, "/build/test-user/%s/" % label, label + "'s user:// is build/test-user/<name>")
 		check(FileAccess.file_exists(dir.path_join("probe.txt")), label + "'s file is there")
 	check_has(_log("build/logs-all", "all-a"), "PROBE timeout setting: []", "the launcher's settings stay out of the engine's environment")
+	check_has(_log("build/logs-all", "all-a"), "PROBE listens on: [127.0.0.1]", "a game it starts is told to listen on this PC only")
 
 
 func test_the_delay_between_starts() -> void:

@@ -58,6 +58,13 @@ static var instance: WimiSfx
 @export var include_example_bank: bool = true
 ## Seed for variant picks and jitter; 0 picks one at random.
 @export var rng_seed: int = 0
+## Seconds to hold the tree's exit so the audio thread can let go of the sounds
+## still playing: Godot reports each one as leaked when the game quits in the
+## middle of it ("ObjectDB instances leaked at exit"). Set it (0.1) on an
+## autoload, which only leaves the tree as the game quits: it stops every sound
+## in the tree and the wait blocks, so leave it at 0 on a WimiSfx that comes and
+## goes with a scene.
+@export var exit_wait: float = 0.0
 
 @export_group("Bus")
 ## The bus every event plays on unless its entry names another.
@@ -121,6 +128,9 @@ static var instance: WimiSfx
 ## bank has it).
 @export var back_event: StringName = &"ui_back"
 @export var back_name_hints: PackedStringArray = PackedStringArray(["back", "cancel", "close"])
+## What moving the focus from one control to another plays (arrows, Tab, a pad;
+## never a mouse press, nor the first control of a screen that opens). Empty: nothing.
+@export var focus_event: StringName = &""
 
 @export_group("Popups")
 ## What a PopupPanel plays as it opens (about_to_popup); empty: nothing.
@@ -137,6 +147,8 @@ var _pool_3d: Array[Node] = []
 ## player -> {"event", "serial", "important", "ends" (usec)}
 var _voices: Dictionary = {}
 var _serial: int = 0
+## player -> the serial of the last sound it played, kept after that sound ends
+var _last_serial: Dictionary = {}
 var _last_played: Dictionary = {}
 var _frame: int = -1
 var _frame_counts: Dictionary = {}
@@ -146,6 +158,8 @@ var _wired: Dictionary = {}
 ## voice -> {"node": instance id of the node it follows, "local": its place in
 ## that node's own space (Vector3 or Vector2)}
 var _follows: Dictionary = {}
+## Instance id of the control that had the focus last (focus_event).
+var _focused: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -170,6 +184,8 @@ func _ready() -> void:
 	_pool(Space.FLAT)
 	# Physics runs only while some voice follows a node (play_following).
 	set_physics_process(not _follows.is_empty())
+	if focus_event != &"":
+		get_tree().root.gui_focus_changed.connect(_on_focus_changed)
 	if auto_click_buttons or popup_open_event != &"" or popup_close_event != &"":
 		get_tree().node_added.connect(_on_node_added)
 		_wire_tree(get_tree().root)
@@ -179,6 +195,8 @@ func _exit_tree() -> void:
 	if instance == self:
 		instance = null
 	var tree := get_tree()
+	if tree != null and tree.root.gui_focus_changed.is_connected(_on_focus_changed):
+		tree.root.gui_focus_changed.disconnect(_on_focus_changed)
 	if tree != null and tree.node_added.is_connected(_on_node_added):
 		tree.node_added.disconnect(_on_node_added)
 	for id: int in _wired:
@@ -189,6 +207,12 @@ func _exit_tree() -> void:
 		if button != null and button.pressed.is_connected(call):
 			button.pressed.disconnect(call)
 	_wired.clear()
+	if exit_wait > 0.0 and tree != null:
+		# The scenes' own players too: they leave the tree after the autoloads, too late to be waited for.
+		for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+			for player: Node in tree.root.find_children("*", kind, true, false):
+				player.call("stop")
+		OS.delay_msec(int(exit_wait * 1000.0))
 
 
 # --- the bank --------------------------------------------------------------------
@@ -198,6 +222,7 @@ func _exit_tree() -> void:
 ##             of them: each one variant
 ##   takes   - renders each recipe this many times with different noise seeds
 ##   files   - paths of audio files, one variant each (missing ones skipped)
+##   loop    - the files are loops WimiSynth.bake() wrote: play them round
 ##   set     - [path pattern with one %d / %02d, count]: a numbered run of files
 ##   streams - AudioStreams, one variant each
 ##   bus     - the bus it plays on (default: `bus`)
@@ -295,6 +320,12 @@ func pick(event: StringName) -> AudioStream:
 ## cooldown, frame cap, or every voice protected).
 func play(event: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> AudioStreamPlayer:
 	return _play(event, Space.FLAT, Vector3.ZERO, volume_db, pitch) as AudioStreamPlayer
+
+
+## play(), starting `from` seconds into the sound (a cue whose moment lies inside it). On its own,
+## not a parameter of play(), so a game's subclass that overrides play() keeps working.
+func play_from(event: StringName, from: float, volume_db: float = 0.0, pitch: float = 1.0) -> AudioStreamPlayer:
+	return _play(event, Space.FLAT, Vector3.ZERO, volume_db, pitch, null, from) as AudioStreamPlayer
 
 
 ## Plays `event` at a 2D position.
@@ -462,9 +493,10 @@ func event_for_button(button: BaseButton) -> StringName:
 # --- internals -------------------------------------------------------------------
 
 ## `follow`: a node in the tree (Node3D for SPACE_3D, Node2D for SPACE_2D) the
-## voice keeps its place on (see play_following).
+## voice keeps its place on (see play_following). `from`: where in the sound it starts,
+## seconds.
 func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pitch: float,
-		follow: Node = null) -> Node:
+		follow: Node = null, from: float = 0.0) -> Node:
 	if not enabled:
 		return null
 	var entry := _entry(event)
@@ -504,13 +536,14 @@ func _play(event: StringName, space: Space, where: Vector3, volume_db: float, pi
 	if _follows.has(player):
 		set_physics_process(true)
 	if audible:
-		player.call("play")
+		player.call("play", from)
 	_serial += 1
 	var now := Time.get_ticks_usec()
-	var length := stream.get_length()
+	var length := stream.get_length() - from
 	var ends := _NEVER
 	if not _loops(stream) and length > 0.0:
 		ends = now + int(length / pitch_scale * 1000000.0) + 20000
+	_last_serial[player] = _serial
 	_voices[player] = {"event": event, "serial": _serial, "important": bool(entry.get("important", false)), "ends": ends}
 	_last_played[event] = now
 	_frame_counts[event] = int(_frame_counts.get(event, 0)) + 1
@@ -542,8 +575,9 @@ func _allowed(event: StringName, entry: Dictionary) -> bool:
 
 
 ## A player for `event`: the oldest of its own once it holds its "voices",
-## else a free one, else the oldest one not playing an important sound, else
-## none.
+## else the free one that has rested the longest (so a caller still holding the
+## player of a sound just over doesn't stop a newer one through it), else the
+## oldest one not playing an important sound, else none.
 func _claim(event: StringName, space: Space, entry: Dictionary) -> Node:
 	var cap := int(entry.get("voices", default_voices))
 	var same: Array[Node] = []
@@ -551,7 +585,7 @@ func _claim(event: StringName, space: Space, entry: Dictionary) -> Node:
 	var oldest_minor: Node = null
 	for player in _pool(space):
 		if not is_busy(player):
-			if free_voice == null:
+			if free_voice == null or int(_last_serial.get(player, 0)) < int(_last_serial.get(free_voice, 0)):
 				free_voice = player
 			continue
 		var info: Dictionary = _voices[player]
@@ -674,6 +708,8 @@ func _load(event: StringName, entry: Dictionary) -> Array[AudioStream]:
 		if ResourceLoader.exists(path):
 			var loaded := load(path) as AudioStream
 			if loaded != null:
+				if bool(entry.get("loop", false)) and loaded is AudioStreamWAV:
+					WimiSynth.loop_baked(loaded as AudioStreamWAV)
 				out.append(loaded)
 	var given: Variant = entry.get("streams", [])
 	if given is Array:
@@ -727,6 +763,17 @@ func _wire_tree(node: Node) -> void:
 	for child in node.get_children():
 		_wire_node(child)
 		_wire_tree(child)
+
+
+## A control that takes over from one still on screen was moved to; one whose
+## predecessor is gone or hidden is where a new screen starts.
+func _on_focus_changed(control: Control) -> void:
+	var last := instance_from_id(_focused) as Control if is_instance_id_valid(_focused) else null
+	_focused = control.get_instance_id()
+	if last == null or last == control or not last.is_visible_in_tree() or control.has_meta(NO_CLICK_META):
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		play(focus_event)
 
 
 func _on_popup_opened() -> void:

@@ -57,6 +57,9 @@
 # A Godot that does not exist is exit 2 before anything starts.
 
 set -u
+# A game started from here listens on this PC only, so Windows asks nobody about
+# its firewall (wimi_net reads this). "*" lets another PC in.
+export WIMI_NET_BIND="${WIMI_NET_BIND:-127.0.0.1}"
 if [ ! -f project.godot ]; then
 	echo "run_instances.sh: run me from the project root (no project.godot here)" >&2
 	exit 2

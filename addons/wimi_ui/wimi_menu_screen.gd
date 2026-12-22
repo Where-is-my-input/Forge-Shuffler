@@ -50,6 +50,9 @@ signal chained
 ## The footer's hints on this screen (see WimiMenuFooter.set_hint_jobs());
 ## empty for the footer's default.
 @export var hint_jobs: PackedStringArray = PackedStringArray()
+## The footer takes no more room than what it has to say (see WimiMenuFooter):
+## for a screen that is a long text (WimiTextScroll), which gets the rest.
+@export var compact_footer: bool = false
 
 ## Focused when the screen is pushed, ahead of everything else, while it is
 ## one of the rows.

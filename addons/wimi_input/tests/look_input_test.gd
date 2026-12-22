@@ -69,3 +69,55 @@ func test_keys_look_and_their_pad_events_do_not() -> void:
 	check_eq(look.keys(), Vector2.ZERO, "released")
 	look.key_actions = [&"wimi_t_look_left"]
 	check_eq(look.keys(), Vector2.ZERO, "fewer than four actions: no keys")
+
+
+## A made-up pad's stick or button, through Input as a real one's.
+func _send_pad(event: InputEvent, device: int) -> void:
+	event.device = device
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	return event
+
+
+func _button(button: JoyButton, down: bool) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = down
+	return event
+
+
+func test_the_pads_look_can_be_rebound_through_actions() -> void:
+	const PAD := 6
+	WimiInputActions.register({
+		"wimi_t_look_left": [KEY_J, WimiInputEvents.pad_axis(JOY_AXIS_LEFT_X, -1.0)],
+		"wimi_t_look_right": [KEY_L, WimiInputEvents.pad_axis(JOY_AXIS_LEFT_X, 1.0)],
+		"wimi_t_look_up": [KEY_I, WimiInputEvents.pad_button(JOY_BUTTON_Y)],
+		"wimi_t_look_down": [KEY_K],
+	}, true)
+	var look := WimiLookInput.new()
+	look.devices = [PAD]
+	look.curve = 1.0
+	look.pad_actions = [&"wimi_t_look_left", &"wimi_t_look_right", &"wimi_t_look_up", &"wimi_t_look_down"]
+	_send_pad(_axis(JOY_AXIS_RIGHT_X, 1.0), PAD)
+	check_eq(look.stick(), Vector2.ZERO, "the right stick is no longer read")
+	_send_pad(_axis(JOY_AXIS_LEFT_X, 0.6), PAD)
+	check_near(look.stick(), Vector2(0.5, 0), 0.001, "the left one is, shaped the same way")
+	_send_pad(_axis(JOY_AXIS_LEFT_X, -0.6), PAD)
+	check_near(look.stick(), Vector2(-0.5, 0), 0.001, "both ways")
+	_send_pad(_axis(JOY_AXIS_LEFT_X, 0.0), PAD)
+	_send_pad(_button(JOY_BUTTON_Y, true), PAD)
+	check_near(look.stick(), Vector2(0, -1), 0.001, "a button looks fully")
+	check_eq(look.keys(), Vector2.ZERO, "and is no key")
+	_send_pad(_button(JOY_BUTTON_Y, false), PAD)
+	_send_key(KEY_L, true)
+	check_eq(look.stick(), Vector2.ZERO, "a key is no stick")
+	_send_key(KEY_L, false)
+	look.pad_actions = []
+	check_near(look.stick(), Vector2(1, 0), 0.001, "without actions, the right stick again")
+	_send_pad(_axis(JOY_AXIS_RIGHT_X, 0.0), PAD)

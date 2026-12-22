@@ -11,6 +11,7 @@ recording later by editing one bank entry.
 | `WimiSfxRecipes` | Example recipes (data only): ui_click, ui_confirm, ui_back, ui_error, coin, hit, whoosh, jump, wind_loop. |
 | `WimiSfx` | Node: event name -> pooled flat / 2D / 3D voices, voices that follow a moving node, voice caps, cooldowns, auto-clicking buttons. |
 | `WimiMusic` | Node: looping tracks with equal-power crossfades, fallbacks, stings that duck the loop, an ambient bed. |
+| `WimiMusicLayers` | Music that grows with the action: loops of one length as one track, the later ones fading in and out with an `intensity`. |
 | `WimiAudioGate` | Node: mutes or fades a set of buses and puts them back exactly as the player had them. |
 | `WimiAudioBus` | Static helpers: create missing buses (with limiter/reverb), slider volume get/set. |
 
@@ -39,6 +40,11 @@ never changed:
 - Any bus an event names (`"bus": "UI"`) is used when it exists; otherwise the
   event plays on `SFX`, never on Master behind the SFX slider's back.
 
+The hard limiter looks 2 ms ahead, so what passes it is heard 2 ms later than
+`AudioServer.get_output_latency()` says. `WimiAudioBus.delay_s(&"SFX")` is that delay for a
+bus and every bus it goes through: add it wherever the exact moment counts (a rhythm game,
+a latency calibration).
+
 `WimiSfx.include_example_bank` (on by default) registers the example events
 for every name the game has not defined, so buttons click out of the box.
 
@@ -60,7 +66,7 @@ Sfx.play_following(&"clank", train, hit_point)   # rides the train as it moves
 
 Entry keys (all optional): `synth` (a recipe or an Array of recipes; each a
 variant), `takes` (renders each recipe N times with different noise seeds),
-`files`, `set` ([pattern, count]), `streams` (AudioStreams), `bus`, `db`,
+`files`, `loop` (they are loops from `WimiSynth.bake()`), `set` ([pattern, count]), `streams` (AudioStreams), `bus`, `db`,
 `pitch`, `jitter` (+/- pitch share), `volume_jitter_db`, `fixed` (always the
 first variant, no jitter: interface sounds), `voices` (cap; the oldest of the
 event gives way; a voice counts for as long as it really sounds, not until its estimated end, so a late mixer on a loaded machine cannot push a cue above its cap), `cooldown` (s), `max_per_frame`, `important` (never stolen
@@ -72,7 +78,7 @@ silently.
 
 API: `add_event`, `add_bank`, `remove_event`, `has_event`, `get_event`,
 `event_names`, `variants`, `pick` (random, never the same twice running),
-`play`, `play_2d`, `play_3d`, `play_at`, `play_following` (each returns the
+`play`, `play_from` (starts that many seconds into the sound), `play_2d`, `play_3d`, `play_at`, `play_following` (each returns the
 player or null), `followed_node`,
 `clear_cooldowns` (every event may play again now), `audible = false` (a play does everything but start the sound: for a dedicated server or a headless test), `stop(event = all)`, `preload_variants`, `wire_popup`, `playing_count`, `is_busy`, `voices(space)`,
 `create_player(event, space)` (a player of your own, e.g. for a loop),
@@ -83,6 +89,10 @@ pressed, or `back_event` when its name contains one of `back_name_hints`
 (back/cancel/close). Per button: `set_meta(WimiSfx.EVENT_META, "coin")` picks
 the event, `set_meta(WimiSfx.NO_CLICK_META, true)` keeps it quiet. Turn it off
 with `auto_click_buttons = false`.
+
+Focus: set `focus_event` (empty, so silent, by default) and moving the focus with the
+arrows, Tab or a pad ticks. A mouse press, the first control of a screen that opens and
+a control with `NO_CLICK_META` stay quiet.
 
 Popups: set `popup_open_event` and/or `popup_close_event` (both empty, so
 silent, by default) and every `PopupPanel` entering the tree plays them as it
@@ -120,8 +130,16 @@ own; lower keeps a sound nearer the middle).
 
 Pools: `flat_voices` (12) are made at startup; `voices_2d` (16) and
 `voices_3d` (24) on first use. A full pool steals its oldest non-important
-voice; if every voice is important the new sound is dropped. `max_per_frame`
+voice; if every voice is important the new sound is dropped. A free voice is
+used in turn, the one that has rested longest first, so the player `play` returned can
+be stopped later without cutting a newer sound that took it over. `max_per_frame`
 (3) caps plays of one event per frame. The node runs while the tree is paused.
+
+Quitting mid-sound: Godot reports every sound still playing as the game quits as a leak
+("ObjectDB instances leaked at exit"). `exit_wait = 0.1` on the autoload stops them
+(every player in the tree, not only its own) and gives the audio thread that long to let
+go; it blocks, so leave it at 0 (the default) on a `WimiSfx` that comes and goes with a
+scene.
 
 ## WimiSynth and recipes
 
@@ -140,14 +158,19 @@ var stream := WimiSynth.stream(PICKUP, "pickup")   # rendered once, then cached
 
 Whole-sound keys: `layers`, `rate` (32000), `seed` (1), `loudness_db`, `peak`
 (limit, 0.89 = -1 dBFS; alone it peak-normalises), `normalize` (false: leave
-the level as mixed), `length` (default layer length), `lowpass`, `highpass`,
+the level as mixed), `length` (default layer length), `end_fade` (the fade that closes a
+one-shot, 0.008 s; 0 ends it dry), `lowpass`, `highpass`,
 `bandpass`, `tremolo` [rate_hz, depth], `echo` ({delay, feedback, taps,
 damping} or [delay, feedback, taps]), and for loops `loop` (seconds),
 `loop_mode` ("crossfade": the material past the end is faded into the start
 over `loop_fade`, 0.05 s, optionally `loop_equal_power`; "wrap": tails past
-the end are added back onto the start, for loops of notes or drops).
+the end are added back onto the start, for loops of notes or drops). And, since 1.9:
+`drive` (overdrive, 1 warm to 8 torn), `room` ({"seconds": 0.8, "wet": 0.25, "dark": 2000,
+"predelay": 0.012, "size": 1.0}: a reverb tail, `wet` 1 as loud as what went in, 0.3 a room
+you notice; the same one on every sound of a game puts them all in one place) and `stereo`
+(two sides: the room and every `wide` layer differ on each, the rest is the same on both).
 
-Layer keys: `wave` (sine, square, triangle, saw, noise), `freq` (Hz, or
+Layer keys: `wave` (sine, square, triangle, saw, noise, struck, grains), `freq` (Hz, or
 [from, to] for a glide; `glide`: "exp" or "linear"), `harmonics` (amplitudes of
 partials 2, 3...), `duty` (square), `length`, `at` (start offset s), `volume`,
 `attack` + `decay` (linear attack s, exponential decay 1/s) or `adsr`
@@ -155,6 +178,25 @@ partials 2, 3...), `duty` (square), `length`, `at` (start offset s), `volume`,
 [from, to] sweep), `highpass`, `bandpass` ([hz, q] or [from, to, q]),
 `echo`, `seed` (noise), `notes` + `step` (the layer repeated per note,
 `step` seconds apart).
+
+What gives a sound a body instead of a beep (1.9):
+
+| Key | What it does |
+|---|---|
+| `"wave": "struck"`, `modes` | Something hit: every mode, `[ratio to freq, loudness, decay 1/s]`, rings and dies on its own. A bell, an iron bar, glass, bone and wood are only different lists. |
+| `"wave": "grains"`, `density`, `freq`, `grain_decay`, `bend`, `even` | Many tiny hits: `density` a second (or [from, to]), pitches between the two of `freq`: a fire's crackle, gravel, chains, and with `bend` 1.5 bubbles. `even` 1 spaces them like a wheel. |
+| `color` (noise) | "pink" (fire, breath) or "brown" (a rumble). |
+| `formants`, `formant_wander` | A mouth: `[[hz or [from, to], q, gain], ...]` side by side, straying by `[times a second, share]`. |
+| `flutter` | `[times a second, depth]` or `[.., .., gaps]`: loudness that comes and goes at random, where `tremolo` beats. |
+| `wander` (sine to saw) | `[times a second, share]`: a pitch that can't hold still. |
+| `drive`, `release` | Overdrive; a fade over the layer's last seconds, for one cut while it sounds. |
+| `wide`, `pan` (stereo) | Its own noise on each side; -1 left to 1 right. |
+
+```gdscript
+const BELL := {"stereo": true, "room": {"seconds": 0.8, "wet": 0.3, "dark": 1500.0}, "layers": [
+	{"wave": "struck", "freq": 311.0, "length": 2.0, "modes": [[0.5, 0.4, 1.5], [1.0, 0.9, 2.2], [1.19, 0.6, 2.9],
+		[2.0, 0.7, 3.4], [2.66, 0.35, 4.6], [4.16, 0.9, 5.5], [5.43, 1.0, 6.5]]}]}
+```
 
 Engine functions, usable directly on `PackedFloat32Array`s:
 `oscillator` (PolyBLEP square/saw, phase-accumulated glide, harmonics),
@@ -165,7 +207,9 @@ wraps without a crossfade), `apply_attack_decay`, `apply_adsr`, `apply_fades`,
 state-variable LP/HP/BP), `soft_limit`, `peak`, `short_term_rms`,
 `loudness_db`, `normalize_peak`, `normalize_loudness`, `fade_tail`,
 `make_loop`, `wrap_tail`, `to_wav` (with a wrap guard so loops never click),
-`decode_wav`, `analyze`, `export_wavs`, `render`, `render_layer`, `stream`,
+`struck`, `grains`, `tint_noise`, `wander_curve`, `apply_flutter`, `formants`, `drive`, `room`,
+`decode_wav`, `analyze`, `export_wavs`, `bake`, `stale_bakes`, `loop_baked`, `render`, `render_layer`, `stream`,
+`render_wav`, `render_wavs` (many at once on the worker threads: what `bake` and `export_wavs` use),
 `fingerprint`, `clear_cache`.
 
 `to_wav`'s `loop_mode` is how a loop plays: `LOOP_FORWARD` (the default),
@@ -185,6 +229,22 @@ Disk cache: set `WimiSynth.disk_cache_dir = "user://synth_cache"` to keep
 renders between runs. Files are named `<key>__<content hash>_v<ENGINE_VERSION>.res`,
 so an edited recipe or a newer engine re-renders, and a key's older renders
 are deleted when it re-renders. Off by default.
+
+### Shipping the sounds as files: bake
+
+A big bank rendered as the game starts costs seconds of CPU (in GDScript, about ten for
+sixty sounds). `bake()` writes the recipes as WAVs into the project instead, from a tool
+script run by hand, and `stale_bakes()` keeps a test honest about them:
+
+```gdscript
+WimiSynth.bake(MyRecipes.all(), "res://assets/sfx")          # tools/bake_sounds.gd, then --import
+check(WimiSynth.stale_bakes(MyRecipes.all(), "res://assets/sfx").is_empty())   # a test
+Sfx.add_event(&"hum", {"files": ["res://assets/sfx/hum.wav"], "loop": true})
+```
+
+`baked.cfg` beside them holds each recipe's fingerprint. A loop's file has a few guard
+frames past its end (or the wrap clicks): the entry's `loop`, or `loop_baked(stream)`,
+plays all of it but those.
 
 ### Auditioning: export to WAV
 
@@ -253,6 +313,22 @@ API: `register_track`, `unregister_track`, `resolve`, `gain_for`, `path_for`, `p
 `ambient_player`, static `equal_power`, static `set_looping`; signals
 `track_changed`, `sting_started`, `sting_ended`.
 
+## WimiMusicLayers
+
+```gdscript
+var layers := WimiMusicLayers.new([calm, drums], [-12.0, -9.0])   # streams that loop, one length; dB each
+Music.register_track("battle", layers.stream)
+Music.play_track("battle")
+layers.intensity = 1.0 if fighting else 0.0
+layers.advance(delta)                       # every frame
+```
+
+The first layer always sounds; the others share 0..1 in order, each on an equal-power
+curve. `rise_seconds` (2) and `fall_seconds` (6) are nothing to everything and back;
+`snap(value)` is there at once; `current()`, `share_of(index)`. They are one
+`AudioStreamSynchronized`, so they stay in step to the sample, through a crossfade, a
+sting or a pause too.
+
 ## WimiAudioGate
 
 ```gdscript
@@ -278,10 +354,11 @@ crossfade and a sting, and the gate. No autoloads needed.
 
 `bash addons/wimi_test/run_tests.sh --test=wimi_audio` from the project root:
 synthesis (waves, glide, noise, envelopes, filters, limiter,
+struck bodies, grains, coloured noise, a room, drive, formants, flutter, stereo,
 loudness, loops, WAV round trip, wrap guard, ping-pong loops, full scale,
-recipes, caches, export), the
+recipes, caches, export, bakes and what makes them stale), the
 example recipes (no clipping, on their loudness targets, seamless loop), SFX
-pools (caps, stealing, important cues, cooldowns, frame cap, missing files,
+pools (caps, stealing, voices reused in turn, a start partway in, important cues, cooldowns, frame cap, missing files, quitting mid-sound,
 buttons, voices that follow a moving node in 2D and 3D, per-event distance, unit size and distance filter),
-music (fallbacks, equal-power crossfade, stings, paused tree, track gains, no-repeat random picks, ducking, a silent mode) and
-the gate (exact restore, fades, kept buses), plus the demo's controls.
+music layers (order, easing, heard together in the mixer), moving the focus, music (fallbacks, equal-power crossfade, stings, paused tree, track gains, no-repeat random picks, ducking, a silent mode) and
+the gate (exact restore, fades, kept buses), plus the delay a hard limiter adds (measured in the mixer) and the demo's controls.

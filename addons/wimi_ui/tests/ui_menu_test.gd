@@ -232,6 +232,55 @@ func test_text_rows() -> void:
 		"Enter while editing submits and stays on the row")
 
 
+func test_letters_a_menu_uses_can_be_typed() -> void:
+	var typed: Array[InputEventKey] = []
+	for code: Key in [KEY_X, KEY_BACKSPACE, KEY_W, KEY_S]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		typed.append(event)
+	InputMap.action_add_event(&"ui_cancel", typed[0])
+	InputMap.action_add_event(&"ui_cancel", typed[1])
+	InputMap.action_add_event(&"ui_up", typed[2])
+	InputMap.action_add_event(&"ui_down", typed[3])
+	var stack: WimiMenuStack = _menu()["stack"]
+	var join := _screen(stack, "join", "Join", false)
+	var address := _row(join, LineEdit.new(), "AddressEdit") as LineEdit
+	_row(join, Button.new(), "JoinButton", "JOIN")
+	WimiMenuNav.text_row(address)
+	stack.push(join)
+	await frames(2)
+	WimiMenuNav.focus(address)
+	await press(&"ui_accept")
+	for letter: String in ["w", "s", "x", "x"]:
+		await _press_letter(letter)
+	check_eq(address.text, "wsxx", "letters that are also menu keys are typed")
+	await _press_letter("")
+	check_eq(address.text, "wsx", "Backspace deletes one")
+	check(address.is_editing() and focused() == address, "and the field is still being written in")
+	address.select_all()
+	await _press_letter("")
+	check_eq(address.text, "", "or what is selected")
+	await key(KEY_ESCAPE)
+	check(not address.is_editing(), "Esc still ends it")
+	InputMap.action_erase_event(&"ui_cancel", typed[0])
+	InputMap.action_erase_event(&"ui_cancel", typed[1])
+	InputMap.action_erase_event(&"ui_up", typed[2])
+	InputMap.action_erase_event(&"ui_down", typed[3])
+
+
+## The key of `letter` as a keyboard sends it; "" is Backspace.
+func _press_letter(letter: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter else KEY_BACKSPACE
+		event.physical_keycode = event.keycode
+		event.unicode = letter.unicode_at(0) if letter else 0
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await frames(1)
+
+
 func test_held_directions_repeat() -> void:
 	var built := _menu()
 	var stack: WimiMenuStack = built["stack"]
@@ -391,6 +440,35 @@ func test_footer() -> void:
 	check_eq(WimiMenuKeys.hint_text(WimiMenuKeys.Kind.MOUSE, PackedStringArray(["select", "back", "launch"])), "Enter select · Esc back",
 		"the mouse gets the keyboard's hints, without a launch key")
 
+
+## A screen that is a long text has the room of the footer's empty lines, and what the
+## footer has to say still shows.
+func test_a_compact_footer_gives_its_room_away() -> void:
+	var built := _menu()
+	var stack: WimiMenuStack = built["stack"]
+	var footer: WimiMenuFooter = built["footer"]
+	var home := _screen(stack, "home", "", false)
+	_row(home, Button.new(), "Entry", "PLAY")
+	var rules := _screen(stack, "rules", "Rules", false)
+	rules.compact_footer = true
+	_row(rules, Button.new(), "Back", "BACK")
+	footer.follow(stack, built["menu"] as Node)
+	stack.push(home)
+	await frames(2)
+	var usual := footer.get_combined_minimum_size().y
+	stack.push(rules)
+	await frames(2)
+	var compact := footer.get_combined_minimum_size().y
+	check(compact < usual * 0.5, "no room kept for lines with nothing in them (%d of %d)" % [compact, usual])
+	check(footer.hints_label.is_visible_in_tree(), "the hints stay")
+	footer.set_status("The host left.")
+	await frames(2)
+	check(footer.status_label.is_visible_in_tree() and footer.get_combined_minimum_size().y > compact, "a status makes its room")
+	footer.clear_status()
+	stack.pop()
+	await frames(2)
+	check_eq(footer.get_combined_minimum_size().y, usual, "back on the others, room for all of it")
+	check(footer.status_label.visible and footer.help_label.visible, "whatever they say")
 
 func test_menu_keys() -> void:
 	var page_down := InputEventKey.new()

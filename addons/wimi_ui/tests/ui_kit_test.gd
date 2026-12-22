@@ -182,6 +182,7 @@ func test_factory() -> void:
 	check_eq(button.theme_type_variation, &"PrimaryButton", "with its variation")
 	var title := WimiUiFactory.label("Options", &"TitleLabel")
 	check_eq(title.theme_type_variation, &"TitleLabel", "labels take a variation")
+	column.add_child(title) # freed with the page
 	await frames(2)
 	cycler.grab_focus()
 	await press(&"ui_left")

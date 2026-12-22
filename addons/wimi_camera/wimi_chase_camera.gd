@@ -37,6 +37,8 @@ extends Camera3D
 @export_group("Orbit")
 @export var orbit_button: MouseButton = MOUSE_BUTTON_LEFT
 @export var look_sensitivity: float = 0.0025
+## Up looks down and down looks up, for the mouse and the stick alike.
+@export var invert_look: bool = false
 @export var max_look_pitch_deg: float = 50.0
 ## Captured-cursor free look while this camera is current.
 @export var mouse_look: bool = false
@@ -146,7 +148,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Orbits by a mouse movement of `relative` pixels.
 func orbit_by(relative: Vector2) -> void:
-	set_orbit(_orbit_yaw - relative.x * look_sensitivity, _orbit_pitch - relative.y * look_sensitivity)
+	set_orbit(_orbit_yaw - relative.x * look_sensitivity, _orbit_pitch - relative.y * look_sensitivity * (-1.0 if invert_look else 1.0))
 
 
 func _exit_tree() -> void:
@@ -177,7 +179,7 @@ func follow(delta: float) -> void:
 	var stick := _right_stick() if current and pad_look else Vector2.ZERO
 	if stick != Vector2.ZERO:
 		var turn := deg_to_rad(pad_look_speed_deg) * delta
-		set_orbit(_orbit_yaw + stick.x * turn, _orbit_pitch + stick.y * turn)
+		set_orbit(_orbit_yaw + stick.x * turn, _orbit_pitch + stick.y * turn * (-1.0 if invert_look else 1.0))
 	if _resetting or (recenter_when_idle and not _looking and _idle_time >= recenter_delay):
 		var recenter := 1.0 - exp(-delta / maxf(0.001, look_recenter_smoothing))
 		_orbit_yaw = lerp_angle(_orbit_yaw, 0.0, recenter)

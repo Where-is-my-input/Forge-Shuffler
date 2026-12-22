@@ -200,6 +200,21 @@ func test_chase_orbit_zoom_and_reset() -> void:
 	check_near(camera.get_orbit(), Vector2.ZERO, 0.0001, "reset eases the orbit back behind")
 
 
+func test_chase_inverted_look() -> void:
+	var viewport := _viewport()
+	var target := Node3D.new()
+	viewport.add_child(target)
+	var camera := _chase(viewport, target)
+	camera.look_sensitivity = 0.01
+	camera.set_orbit(0.0, 0.0)
+	camera.orbit_by(Vector2(10.0, 10.0))
+	check_near(camera.get_orbit(), Vector2(-0.1, -0.1), 0.0001, "the mouse down looks down")
+	camera.invert_look = true
+	camera.set_orbit(0.0, 0.0)
+	camera.orbit_by(Vector2(10.0, 10.0))
+	check_near(camera.get_orbit(), Vector2(-0.1, 0.1), 0.0001, "inverted it looks up, and left is still left")
+
+
 func test_chase_clears_walls() -> void:
 	var viewport := _viewport()
 	var target := Node3D.new()

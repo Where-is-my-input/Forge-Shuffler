@@ -74,3 +74,28 @@ func test_snapshot_and_restore() -> void:
 	check(not InputMap.event_is_action(_pressed_key(KEY_J), "wimi_t_jump"), "the new one is gone")
 	check_near(InputMap.action_get_deadzone("wimi_t_jump"), WimiInputActions.DEFAULT_DEADZONE, 0.001, "and the deadzone")
 	check(not InputMap.has_action("wimi_t_new"), "an action added since is erased again")
+
+
+func _pad_press(device: int, button: JoyButton) -> InputEventJoypadButton:
+	var event := WimiInputEvents.pad_button(button)
+	event.device = device
+	event.pressed = true
+	return event
+
+
+func test_pad_inputs_can_be_kept_to_some_devices() -> void:
+	var menus := WimiInputActions.snapshot(InputMap.get_actions())
+	WimiInputActions.register({"wimi_t_jump": [KEY_SPACE, WimiInputEvents.pad_button(JOY_BUTTON_A)]})
+	WimiInputActions.route_pads([0, 2])
+	WimiInputActions.route_pads([0, 2])
+	check_eq(InputMap.action_get_events("wimi_t_jump").size(), 3, "a key, and the button once for each pad")
+	check(InputMap.event_is_action(_pad_press(2, JOY_BUTTON_A), "wimi_t_jump"), "heard from the second pad")
+	check(not InputMap.event_is_action(_pad_press(3, JOY_BUTTON_A), "wimi_t_jump"), "and not from the wheel")
+	check(InputMap.event_is_action(_pressed_key(KEY_SPACE), "wimi_t_jump"), "keys are left alone")
+	check(not InputMap.event_is_action(_pad_press(3, JOY_BUTTON_DPAD_DOWN), "ui_down"), "nor do Godot's own actions hear it")
+	WimiInputActions.route_pads([])
+	check(not InputMap.event_is_action(_pad_press(0, JOY_BUTTON_A), "wimi_t_jump"), "with no pad nothing is heard")
+	WimiInputActions.route_pads([-1])
+	check(InputMap.event_is_action(_pad_press(3, JOY_BUTTON_A), "wimi_t_jump"), "and the binding was kept all the while")
+	check_eq(InputMap.action_get_events("wimi_t_jump").size(), 2, "once")
+	WimiInputActions.restore(menus)

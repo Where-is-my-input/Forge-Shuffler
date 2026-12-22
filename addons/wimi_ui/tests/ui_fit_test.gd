@@ -109,6 +109,25 @@ func test_fit_button_keeps_caption_whole() -> void:
 	check_eq(button.fitted_size(), 18, "a short caption is drawn at the preferred size")
 
 
+## A button with a name and what it does under it: each line has the whole width.
+func test_a_two_line_caption_is_measured_line_by_line() -> void:
+	var root := page()
+	var button := put(root, WimiFitButton.new(), Rect2(20, 20, 260, 60)) as WimiFitButton
+	button.preferred_font_size = 18
+	button.min_font_size = 4
+	var line := "Twenty-five balls each"
+	button.text = "%s\n%s" % [line, line]
+	await frames(3)
+	check(_width(button, line, 18) <= button.room(), "a line fits")
+	check(_width(button, line + " " + line, 18) > button.room(), "both side by side wouldn't")
+	check_eq(button.fitted_size(), 18, "so two lines that fit stay at the preferred size")
+	for text: String in ["Short\n" + LONG, LONG + "\nShort"]:
+		button.text = text
+		await frames(3)
+		check(button.fitted_size() < 18, "the longest line decides, wherever it is (%d)" % button.fitted_size())
+		check(_width(button, LONG, button.fitted_size()) <= button.room() + 1.0, "and fits")
+
+
 func test_cycler_shrinks_title_then_value() -> void:
 	var root := page()
 	var cycler := put(root, WimiUiFactory.cycler("Geschwindigkeit des Balls skalieren", ["Ausgeschaltet bis zum Ende"]), Rect2(20, 20, 380, 44)) as WimiCycler

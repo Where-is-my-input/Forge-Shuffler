@@ -4,11 +4,11 @@ Input helpers that every game ends up rewriting: register InputMap actions
 from a table, store and compare inputs as plain data, name them the way a
 player expects, tell an Xbox pad from a PlayStation one, and turn a right
 stick into a usable camera look, follow which device the player used last (so
-prompts say "[E]" or "[A]"), and step through a panel with a pad's D-pad and
+prompts say "[E]" or "[A]"), read a steering wheel and its pedals, and step through a panel with a pad's D-pad and
 stick.
 
 No autoload and no dependencies. Everything is static except
-`WimiInputDevice`, `WimiPadStepper`, `WimiPadRegistry` and `WimiLookInput` (small RefCounteds)
+`WimiInputDevice`, `WimiPadStepper`, `WimiPadRegistry`, `WimiLookInput` and `WimiWheelInput` (RefCounteds)
 and `WimiInputBuffer` (a Node).
 
 ## Setup
@@ -39,6 +39,7 @@ an `InputEvent` (copied), or a `WimiInputEvents.to_dict()` dictionary.
 | `to_event(spec)` | A spec as an InputEvent, or null |
 | `snapshot(actions)` / `restore(state)` | Save and put back actions (tests, "reset") |
 | `erase(actions)` | Remove actions |
+| `route_pads(devices)` | Every pad input in the InputMap on these devices alone (`[-1]`: all; none: `NO_PAD`), so a steering wheel hears no pad bindings |
 
 ## WimiInputEvents (static)
 
@@ -88,6 +89,16 @@ model. A pad stays what it was while it stays plugged in, however the others
 come and go. A pad that returns takes its old place back, on whatever device
 number it gets; a new pad goes after the ones remembered.
 
+Unplugged, a pad leaves `devices()` and the ones after it move up. Where the
+others must stay put (a lobby, a match), set `hold_unplugged = true`: a pad
+unplugged while it is on keeps its place. `places()` lists the keys of every
+place in slot order, the waiting ones too (`is_waiting(key)`, `waiting()`), so
+seat players by `places()` instead of `devices()` and let a bot play a waiting
+one. The pad takes the place back when it returns; a new pad goes last.
+`free_place(key)` lets the place go and the ones after it move up;
+`give_place(key, to_key)` hands it to a plugged-in pad (the two change places in
+the order that is saved). Waiting is never saved.
+
 Identical pads share a GUID (it names the model, not the unit), so two of them
 can only be told apart by their order among themselves: whichever is plugged
 in first is the first. Swap them and they swap places (and whatever is keyed
@@ -125,6 +136,88 @@ for their keys alone. Godot's `ui_*` actions also hold the left stick and the
 d-pad, so `Input.get_vector("ui_left", …)` would turn the camera while
 walking. `invert_y` and `sensitivity` apply last.
 
+A pad's look can be rebound: `look.pad_actions = look.key_actions` reads the
+pad inputs of those four actions (either stick, the d-pad, a button) in place
+of `x_axis`/`y_axis`, with the same deadzone and curve.
+
+## WimiWheelInput
+
+A steering wheel and its pedals. A pedal rests at one end of its axis, so as an
+InputMap action it would be held down for ever: this reads the raw axes, and
+says which devices are the wheel's so pad bindings stay off them.
+
+```gdscript
+var wheel := WimiWheelInput.new()
+wheel.from_data(saved.get("wheel"))                  # to_data() of last time, or junk
+Input.joy_connection_changed.connect(func(_d: int, _on: bool) -> void: wheel.refresh())
+wheel.lost.connect(func(_d: int) -> void: pause_with_a_notice())
+wheel.refresh()
+
+func _input(event: InputEvent) -> void:
+    wheel.feed(event)
+# each tick:
+if wheel.wheel_device() >= 0:
+    steer = wheel.steer()                            # -1 left .. 1 right
+throttle = wheel.pedal(WimiWheelInput.THROTTLE)      # 0..1; 0 with no pedals
+```
+
+**Which device.** By USB id (Logitech's wheels), then by name. `pick_wheel()`
+takes `AUTO`, `OFF` or a GUID with its name, `pick_pedals()` `WITH_WHEEL` or the
+GUID of a pedal set that is a device of its own. A picked device stays picked
+while it is unplugged and is found again under another number; a set that is
+unplugged means no pedals, never the wheel's axes in its place.
+
+**Keeping the pad bindings off it.** An action bound for device -1 hears the
+wheel too, and a pedal at rest would press it or walk a menu's focus. With a
+wheel in use, call `WimiInputActions.route_pads(wheel.gamepads())` (Godot's own
+`ui_*` stick events are moved too) and give the wheel's buttons their jobs yourself.
+Ask `owns(event.device)` only of joypad events: a keyboard's are device 0 too.
+
+**Pedals nobody calibrated** work out where they rest from their first reading.
+Until an axis has said anything it reads 0 and the pedal is not pressed.
+A G29's are known to rest at 1. On another make, one stamped on before its first
+reading can be taken for an axis that rests in the middle until it has been to
+both ends; `feed()` every event to catch that first reading, or learn the pedal.
+
+**Learning an axis**, for a calibration screen:
+
+```gdscript
+wheel.learned.connect(func(function: StringName, displaced: Array[StringName]) -> void: ...)
+wheel.begin_learn(WimiWheelInput.STEER)      # "turn the wheel to the right"
+wheel.begin_learn(WimiWheelInput.BRAKE)      # "press the brake down and let it go"
+```
+
+It takes the axis that travelled most, measured from where it was. An axis with
+another job counts half, so the wheel rocking under a foot on the brake isn't
+the brake. `feed()` returns whether an axis is moving, to restart a time-out;
+the time-out itself is the screen's (`cancel_learn()`).
+
+| Member | Purpose |
+|---|---|
+| `refresh()` | Looks for the devices again: at the start, and when one is plugged in or out |
+| `pick_wheel(mode, name)`, `pick_pedals(mode, name)`, `mode`, `pedals_mode` | Which devices to use |
+| `wheel_device()`, `pedal_device()`, `wheel_name()`, `owns(device)`, `gamepads()`, `connected()` | Which they are; -1 for none |
+| `steer()`, `pedal(function)` | The amounts |
+| `sensitivity` (1 to 3), `steer_deadzone`, `pedal_deadzone` (0 to 0.2) | Tuning |
+| `set_steer(axis, invert)`, `set_inverted(on)`, `set_pedal(function, axis, rest, full)`, `clear_axis(function)`, `reset()` | The axes by hand. The setters return what they took the axis from |
+| `axis_of(function)`, `is_inverted()`, `is_calibrated(function)` | Read them |
+| `begin_learn(function, to_right)`, `cancel_learn()`, `learning()`, `feed(event)`, `feed_axis(device, axis, value)` | Learning |
+| `button_name(button)` | "Right paddle", "PS" on a G29; "Button 4" on another make |
+| `to_data()` / `from_data(data)` | Plain data; anything malformed is as shipped |
+| `is_wheel(info)`, `is_g29(info)`, `steer_amount()`, `pedal_amount()` | static |
+| `DEFAULTS`, `G29_BUTTON_NAMES` | A G29's axes, its buttons by id, and buttons for the `ui_*` actions |
+| signals `changed`, `lost(device)`, `found(device)`, `learned(function, displaced)` | `lost` and `found` come from plugging only, not from a choice in a menu |
+
+`DEFAULTS` is a G29 as Godot 4.8 numbers it on Windows, taken from UnsTRUCK
+(axes 0 steering, 1 throttle, 2 brake; paddles 4 right and 5 left; plus 19,
+minus 20, PS 24). Which buttons do the menu's jobs is UnsTRUCK's guess, still to
+be checked on a wheel. The d-pad up is the same number as L3, and the rest of
+the d-pad the same as an H-shifter's gears. Every wheel starts from those axes;
+a G920, an Xbox G923 or another make may differ, and is learned.
+
+For tests, `devices` and `read_axis` replace Input with a pretend wheel
+(`tests/_fake_devices.gd`).
+
 ## WimiInputDevice
 
 The device the player used last: the keyboard and mouse, or a pad. Feed it
@@ -155,6 +248,19 @@ Hands on both a mouse and WASD go back and forth many times a minute: a prompt
 that follows `mouse` may want to wait for a key only the keyboard's way of
 playing uses.
 
+`prompt(action, fallback)` names the action's button on that device, for a hint:
+
+```gdscript
+hint.text = "[%s] Open" % device.prompt(&"interact")   # [E], [X] or [Square]
+```
+
+It is the first input bound to the action there, named by `WimiInputEvents.label()`
+(translated, keys by the player's layout, the pad's buttons in the style of the pad
+used last). With nothing bound on that device it is the other one's, and with nothing
+bound at all `fallback`. It reads the InputMap at each call, so ask again on
+`device_changed` and after a rebinding; going from one pad to another of a different
+kind emits nothing, so a game played with both asks each time it draws the hint.
+
 Two more rules:
 
 - **The hush.** `set_mouse_mode()` sets the mouse mode and, when it changed,
@@ -169,11 +275,13 @@ Two more rules:
 |---|---|
 | `note(event)` | Takes the event into account; whether the device changed |
 | `kind_of(event)` | `Kind.KEYS`, `Kind.PAD` or `Kind.NONE`, without the focus and the hush |
+| `prompt(action, fallback = "")` | The action's button on the device used last, by name |
+| `pad_id` / `pad_style()` | The pad used last (-1 before any), and how its buttons are named; `style_override` is for tests |
 | `use_pad(on)` | Sets the device (emits `device_changed` when it changed) |
 | `use_mouse(on)` | Sets whether the mouse is the last thing used (emits `mouse_changed` when it changed) |
 | `window_focused()` / `window_has_focus()` | The focus with, and without, `focus_override` |
 | `set_mouse_mode(mode)` / `hush_mouse()` | The cursor, and the hush |
-| `reset()` | Keys, own focus, nothing hushed (a test runner, after each test); emits nothing |
+| `reset()` | Keys, no pad, own focus, the pads' own names, nothing hushed (a test runner, after each test); emits nothing |
 
 ## WimiPadStepper
 
@@ -216,5 +324,5 @@ WimiInputBuffer: buffered action presses (see wimi_input_buffer.gd).
 `demo/input_demo.tscn` shows the name, column and plain data of whatever you
 press, the connected pads and their kind, and the shaped look vector.
 Tests in `tests/` cover plain-data round trips and malformed data, labels,
-pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, a changed GUID, one device one pad), registration precedence, snapshot/restore,
-look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys) and the pad stepper (steps, repeats, trigger edges, the focus).
+pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, places that wait, are freed or given away, a changed GUID, one device one pad), registration precedence, snapshot/restore,
+look shaping and key-only look, the wheel on pretend devices (found by id and name, pedals resting at either end or in the middle, a set apart, learning, unplugging, saved junk), the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys, `prompt`) and the pad stepper (steps, repeats, trigger edges, the focus).
