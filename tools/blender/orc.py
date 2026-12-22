@@ -2,7 +2,7 @@
 
     "/i/Blender/blender.exe" -b --factory-startup -P tools/blender/orc.py
 
-writes assets/enemies/orc.glb: a mesh on 23 bones and the takes `idle`, `draw_back`, `strike`,
+writes assets/enemies/orc.glb: a mesh on 20 bones and the takes `idle`, `draw_back`, `strike`,
 `hit` and `fall`. It is modelled over Art/orc.png, in units of 1390 by 1787 (figurelib.py), and
 textured by tools/paint_enemies.gd, which has the patches below too: moving one means changing
 both.
