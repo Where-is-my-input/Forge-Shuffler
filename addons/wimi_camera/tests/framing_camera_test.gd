@@ -207,6 +207,7 @@ func test_defaults_frame_as_before_the_easing_options() -> void:
 func _side_rig(pitch_deg: float = 0.0) -> WimiFramingCamera3D:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1600, 900)
+	viewport.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # as in _rig()
 	add_node(viewport)
 	var camera := WimiFramingCamera3D.new()
 	camera.fov = 40.0

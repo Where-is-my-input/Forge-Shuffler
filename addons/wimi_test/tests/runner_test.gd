@@ -15,6 +15,7 @@ const ENGINE_ARGS_FIXTURES := "res://addons/wimi_test/tests/_engine_args"
 const HOOK_CHILD_FIXTURES := "res://addons/wimi_test/tests/_engine_args_hooks"
 const STRAY_FIXTURES := "res://addons/wimi_test/tests/_engine_args_stray"
 const SPIN_FIXTURES := "res://addons/wimi_test/tests/_engine_args_spin"
+const SOUND_FIXTURES := "res://addons/wimi_test/tests/_sound_fixtures"
 
 
 func test_runner_reports_every_kind_of_failure() -> void:
@@ -64,6 +65,14 @@ func test_runner_hosts_node_suites() -> void:
 	check(text.contains("expected script errors: 1"), "the runner counts it")
 	check(text.contains("RESULT: 3 test(s) FAILED"), "the RESULT line counts three failures")
 	check(not text.contains("leaked"), "nothing leaks at exit")
+
+
+func test_sounds_left_playing_are_not_reported_as_leaks() -> void:
+	var run := _run_child(["--dir=" + SOUND_FIXTURES, "--only-dirs", "--timeout=5"], "sounds.log")
+	var text: String = run["text"]
+	check_eq(run["code"], 0, "the child run passes")
+	check(text.contains("ok    test_leaves_sounds_playing"), "with sixty sounds playing at its end")
+	check(not text.contains("leaked") and not text.contains("still in use at exit"), "nothing leaks at exit")
 
 
 func test_runner_runs_a_file_named_by_its_path() -> void:

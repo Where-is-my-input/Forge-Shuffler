@@ -116,7 +116,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   (`hold_for` below 0: the log's `hold`; a notice can stay longer than a
   "Saved"), `count()`, `texts()`, `clear()`, `fit(entry)`; `max_visible`,
   `fade_in / hold / fade_out` (`fade_in` 0: shown at once), `panel_style`
-  (else theme type `ToastPanel`), `newest_first`. `max_width` (0: fill the
+  (else theme type `ToastPanel`), `newest_first`, `outline_size` and `outline_color`
+  (0, the default: none; for text over the game, with a `StyleBoxEmpty` panel). `max_width` (0: fill the
   log) makes each toast as wide as its text, a long one wrapped inside
   max_width (padding included), placed and its lines aligned by
   `toast_align`. Style a toast on the returned panel (its stylebox, its

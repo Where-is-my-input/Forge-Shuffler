@@ -227,6 +227,19 @@ func test_toast_log_is_bounded_and_fades() -> void:
 	check_eq(log.count(), 0, "and the log is empty")
 
 
+func test_toast_log_outlines_its_text_when_asked() -> void:
+	var root := page()
+	var log := put(root, WimiToastLog.new(), Rect2(800, 300, 400, 380)) as WimiToastLog
+	var plain := log.push("Saved").get_node("Text") as Label
+	check(not plain.has_theme_constant_override(&"outline_size") and not plain.has_theme_color_override(&"font_outline_color"), "none by default: the theme's")
+	log.outline_size = 4
+	log.outline_color = Color.NAVY_BLUE
+	var outlined := log.push("ORDER LOST", Color.ORANGE).get_node("Text") as Label
+	check_eq(outlined.get_theme_constant(&"outline_size"), 4, "as thick as asked")
+	check_eq(outlined.get_theme_color(&"font_outline_color"), Color.NAVY_BLUE, "in the colour asked")
+	check_eq(outlined.get_theme_color(&"font_color"), Color.ORANGE, "round the toast's own colour")
+
+
 func test_toast_log_holds_each_toast_its_own_time() -> void:
 	var root := page()
 	var log := put(root, WimiToastLog.new(), Rect2(800, 300, 400, 380)) as WimiToastLog

@@ -1,5 +1,9 @@
 extends WimiTestCase
 
+## A glide is measured step by step: every frame as long as the next, however slow the game
+## the suite runs in, or a hitch would look like a jump.
+const ENGINE_ARGS := ["--fixed-fps", "60"]
+
 const GROUP := &"wimi_camera_test_members"
 
 

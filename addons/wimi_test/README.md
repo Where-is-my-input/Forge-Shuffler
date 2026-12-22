@@ -198,6 +198,10 @@ A test fails if any of these happen:
   never awaits can't be stopped from inside Godot, only by `run_tests.sh`'s
   `WIMI_TEST_TIMEOUT`.
 
+Before it quits, the runner stops every sound and waits 0.15 s: Godot reports a
+sound its audio thread still holds as leaked at exit. So "ObjectDB instances were
+leaked at exit" in a run is worth tracing (run with `--verbose` for what leaked).
+
 ### Rules that come from experience
 
 - Autoloads exist in `_initialize()` but not when a `--script` file is

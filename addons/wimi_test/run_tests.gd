@@ -69,6 +69,8 @@ const DEFAULT_LOG_DIR := "build/test-logs/godot"
 ## leave time to report it.
 const CHILD_MARGIN_MS := 2000
 const CHILD_POLL_MS := 20
+## Between the last sound stopped and quit(): several steps of the audio thread.
+const SOUNDS_END_MS := 150
 
 var _log := WimiErrorLog.new()
 var _test_spec := ""
@@ -245,7 +247,21 @@ func _run() -> void:
 			print("failed:\n  " + "\n  ".join(failed))
 			print("RESULT: %d test(s) FAILED" % failed.size())
 	OS.remove_logger(_log)
+	await _end_sounds()
 	quit(0 if failed.is_empty() else 1)
+
+
+## Stops every sound and gives the audio thread the time to let go of them. A
+## sound stopped, freed or still playing in the last moments before quit() is
+## reported as leaked at exit (its AudioStream and playback), now and then, in
+## a run that leaks nothing. In real time: with --fixed-fps, game time flies.
+func _end_sounds() -> void:
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for player in root.find_children("*", kind, true, false):
+			player.call(&"stop")
+	var until := Time.get_ticks_msec() + SOUNDS_END_MS
+	while Time.get_ticks_msec() < until:
+		await process_frame
 
 
 ## Runs one test method on a fresh instance with before_each/after_each, a

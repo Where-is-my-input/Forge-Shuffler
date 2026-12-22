@@ -31,6 +31,10 @@ signal toast_shown(entry: PanelContainer)
 @export var fade_out: float = 0.5
 ## The toast's text size. 0: the theme's Label font_size.
 @export var font_size: int = 0
+## An outline round the text, this many pixels, to read it over a game with no panel
+## behind it. 0: the theme's Label outline.
+@export var outline_size: int = 0
+@export var outline_color: Color = Color(0.0, 0.0, 0.0, 0.85)
 ## The toast's panel. Null: the theme's ToastPanel (see WimiThemeBuilder),
 ## else its PanelContainer panel.
 @export var panel_style: StyleBox = null
@@ -77,6 +81,9 @@ func push(text: String, color: Color = Color(0, 0, 0, 0), hold_for: float = -1.0
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if font_size > 0:
 		label.add_theme_font_size_override(&"font_size", font_size)
+	if outline_size > 0:
+		label.add_theme_constant_override(&"outline_size", outline_size)
+		label.add_theme_color_override(&"font_outline_color", outline_color)
 	if color.a > 0.0:
 		label.add_theme_color_override(&"font_color", color)
 	if max_width > 0.0:
