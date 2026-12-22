@@ -30,6 +30,10 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	Global.rng = rng
+	# Set by hand: the real mouse, moving, would take over again.
+	if _options.has("device"):
+		_tree.root.window_input.disconnect(Controls.noteInput)
+		Controls.use(WimiMenuKeys.Kind.PAD if _option("device", "") == "pad" else WimiMenuKeys.Kind.KEYBOARD)
 	var scene: PackedScene = load(_option("scene", "res://Scenes/main.tscn")) as PackedScene
 	var opened: Node = scene.instantiate()
 	_tree.root.add_child(opened)
@@ -65,6 +69,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		battle.player.pause_menu.visible = true
 	if _options.has("press"):
 		(opened.get_node(_option("press", "")) as BaseButton).pressed.emit()
+	for step: String in _option("steps", "").split(",", false):
+		await _press(step)
 	if _options.has("frames"):
 		return await _save_sheet(seed_value)
 	# In real seconds: a paused battle has a time scale of 0.
@@ -78,6 +84,17 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		return 1
 	print("shot: %s (seed %d)" % [ProjectSettings.globalize_path(path), seed_value])
 	return 0
+
+
+## Presses what the action `step` names, as a key or a pad button would.
+func _press(step: String) -> void:
+	var names: Dictionary[String, StringName] = {"pause": Controls.PAUSE, "continue": Controls.TO_CONTINUE}
+	var event: InputEventAction = InputEventAction.new()
+	event.action = names.get(step, StringName("ui_" + step))
+	for down: bool in [true, false]:
+		event.pressed = down
+		_tree.root.push_input(event.duplicate() as InputEvent)
+		await _tree.create_timer(0.05, true, false, true).timeout
 
 
 ## Plays on, without the enemy, to the turn that finds the deck empty, and deals it.

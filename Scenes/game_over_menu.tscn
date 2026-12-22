@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d0w85578udiun"]
 
 [ext_resource type="Script" path="res://Scenes/game_over_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/ui/prompt_line.gd" id="90_prompt"]
 
 [node name="GameOverMenu" type="CanvasLayer"]
 visible = false
@@ -114,6 +115,20 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
 text = "You lose all of that, your record too. The next game starts with a new deck."
 autowrap_mode = 3
+
+[node name="Prompt" type="Label" parent="Page"]
+visible = false
+offset_left = 376.0
+offset_top = 612.0
+offset_right = 776.0
+offset_bottom = 640.0
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("90_prompt")
+jobs = PackedStringArray("select")
 
 [connection signal="pressed" from="Page/Middle/Panel/Margin/Rows/Choices/btnRestart" to="." method="_on_btn_restart_pressed"]
 [connection signal="pressed" from="Page/Middle/Panel/Margin/Rows/Choices/btnMainMenu" to="." method="_on_btn_main_menu_pressed"]

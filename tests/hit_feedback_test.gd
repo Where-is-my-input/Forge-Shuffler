@@ -339,7 +339,10 @@ func test_two_hit_stops_in_a_row_leave_the_clock_right() -> void:
 
 func test_pausing_in_a_hit_stop_stays_paused() -> void:
 	var battle: BattleScene = await _in_a_hit_stop()
-	Input.action_press("Pause_Exit")
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = &"Pause_Exit"
+	esc.pressed = true
+	Input.parse_input_event(esc)
 	await frames(2)
 	Input.action_release("Pause_Exit")
 	check(battle.player.pause_menu.visible, "Esc pauses")

@@ -4,6 +4,7 @@
 
 [node name="OreCounter" type="PanelContainer"]
 custom_minimum_size = Vector2(156, 56)
+focus_mode = 2
 theme_type_variation = &"OreCounter"
 script = ExtResource("1_counter")
 

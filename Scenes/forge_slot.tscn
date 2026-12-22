@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/forge_slot.gd" id="1_slot"]
 [ext_resource type="Script" path="res://Scenes/forge_button.gd" id="2_button"]
-[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="3_hint"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_hover_tip.gd" id="3_hint"]
 
 [node name="ForgeSlot" type="Panel"]
 custom_minimum_size = Vector2(138, 284)
@@ -25,6 +25,7 @@ offset_left = 4.0
 offset_top = 165.0
 offset_right = 134.0
 offset_bottom = 201.0
+focus_mode = 2
 mouse_filter = 0
 theme_type_variation = &"SmallMutedLabel"
 theme_override_constants/line_spacing = 0

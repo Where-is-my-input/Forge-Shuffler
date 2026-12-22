@@ -21,9 +21,11 @@
 [ext_resource type="Script" path="res://Scenes/bar_lag.gd" id="33_lag"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
-[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="42_hint"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_hover_tip.gd" id="42_hint"]
 [ext_resource type="Script" path="res://Scenes/turn_banner.gd" id="43_banner"]
 [ext_resource type="Script" path="res://Scenes/reshuffle_flight.gd" id="44_reshuffle"]
+[ext_resource type="Script" path="res://Scenes/hand_focus.gd" id="45_focus"]
+[ext_resource type="Script" path="res://scripts/ui/prompt_line.gd" id="46_prompt"]
 
 [sub_resource type="Shader" id="Shader_shield"]
 code = "shader_type canvas_item;
@@ -285,6 +287,31 @@ theme_override_font_sizes/font_size = 32
 text = "Your turn"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HandFocus" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 340.0
+offset_top = 440.0
+offset_right = 812.0
+offset_bottom = 640.0
+focus_mode = 2
+mouse_filter = 2
+script = ExtResource("45_focus")
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+z_index = 6
+offset_left = 376.0
+offset_top = 618.0
+offset_right = 776.0
+offset_bottom = 646.0
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("46_prompt")
 
 [node name="PauseMenu" parent="." instance=ExtResource("30_awa0m")]
 visible = false

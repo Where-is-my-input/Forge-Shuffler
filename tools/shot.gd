@@ -42,6 +42,9 @@ extends SceneTree
 ##                      before (a higher --floor is a new record): the Game Over panel
 ##   --pause=1          battle only: then pause
 ##   --press=<path>     then press this button (a node path from the scene's root)
+##   --device=<pad|keys> the pad or the keyboard leads, not the mouse
+##   --steps=<a,b,...>  with --device: then these presses, one every 0.1 s: left, right, up,
+##                      down, accept, cancel, pause, continue
 ##   --hover=<path>     point the mouse at this Control (a node path from the
 ##                      scene's root; "enemy/..." is under the battle's enemy)
 ##                      and wait for its tooltip

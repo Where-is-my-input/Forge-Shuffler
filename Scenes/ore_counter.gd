@@ -1,7 +1,7 @@
 class_name OreCounter
 extends PanelContainer
 ## One of the forge's three stocks: the ore's picture, its name and how many
-## you have. Pointing at it says where the ore comes from and what it pays for.
+## you have. Pointing at it (or the focus on it) says where the ore comes from and what it pays for.
 
 ## Shaken when there isn't enough: how far to each side, how often and how long.
 const SHAKE_REACH: float = 9.0
@@ -19,6 +19,19 @@ var shaken: float = 0.0:
 	set = setShaken
 
 var _shaking: Tween
+var _ring: StyleBox = GameTheme.focus_ring()
+
+
+func _ready() -> void:
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
+	Controls.deviceChanged.connect(queue_redraw)
+
+
+## The gold ring, while the keys or the pad are on it.
+func _draw() -> void:
+	if has_focus(true):
+		draw_style_box(_ring, Rect2(Vector2.ZERO, size))
 
 
 func setOre(ore: GameTheme.Ore, ore_name: String, tip: String = "") -> void:
@@ -55,4 +68,4 @@ func setShaken(left: float) -> void:
 
 
 func _make_custom_tooltip(for_text: String) -> Object:
-	return HoverHint.panel(for_text)
+	return WimiHoverTip.panel(for_text, self)

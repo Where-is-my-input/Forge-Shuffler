@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scenes/how_to_play.gd" id="1_page"]
 [ext_resource type="Texture2D" uid="uid://cta0lh5p13852" path="res://Art/forge.png" id="2_forge"]
 [ext_resource type="Script" path="res://addons/wimi_ui/wimi_back_navigation.gd" id="3_back"]
+[ext_resource type="Script" path="res://scripts/ui/prompt_line.gd" id="90_prompt"]
 
 [node name="HowToPlay" type="CanvasLayer"]
 layer = 2
@@ -247,5 +248,19 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 10
 text = "Back"
+
+[node name="Prompt" type="Label" parent="Page"]
+visible = false
+offset_left = 900.0
+offset_top = 598.0
+offset_right = 1112.0
+offset_bottom = 626.0
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 2
+vertical_alignment = 1
+script = ExtResource("90_prompt")
+jobs = PackedStringArray("back")
 
 [connection signal="pressed" from="Page/Margin/Rows/BackButton" to="." method="_on_back_button_pressed"]

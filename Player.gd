@@ -38,7 +38,7 @@ var battle: BattleModel
 @onready var bleeding_line: HBoxContainer = $Bleeding
 @onready var timer_draw_hand: Timer = $timerDrawHand
 @onready var lbl_bleed: Label = $Bleeding/lblBleed
-@onready var pause_menu: CanvasLayer = $PauseMenu
+@onready var pause_menu: PauseMenu = $PauseMenu
 @onready var hp_chunk: BarChunk = $HP/Chunk
 @onready var hp_lag: BarLag = $HP/Lag
 @onready var preview_panel: PanelContainer = $Preview
@@ -48,6 +48,8 @@ var battle: BattleModel
 @onready var reshuffle_flight: ReshuffleFlight = $ReshuffleFlight
 ## Where what happens to you pops up: beside your HP bar.
 @onready var pops_from: Marker2D = $PopsFrom
+@onready var btn_close: Button = $ViewCards/Button
+@onready var hand_focus: HandFocus = $HandFocus
 
 @onready var CentreCardOval: Vector2 = get_viewport_rect().size * Vector2(0.5, 1)
 @onready var Hor_rad: float = get_viewport_rect().size.x * 0.65
@@ -74,10 +76,29 @@ func _ready() -> void:
 	draw(BattleRules.HAND_SIZE, OPENING_DELAY)
 	view_cards.visible = false
 	updateHUD()
+	btn_close.add_theme_stylebox_override(&"focus", GameTheme.focus_ring())
+	WimiFocus.wire_controls([btn_close] as Array[Control])
 
 
-func _process(_delta: float) -> void:
-	PauseGame()
+## Back (Esc, a pad's B) closes the pile being looked through; Esc with none open, and
+## Start, pause. Whatever is open over the battle has had the press before this.
+func _unhandled_input(event: InputEvent) -> void:
+	if viewingCards && event.is_action_pressed(&"ui_cancel") && !main.game_over_menu.visible:
+		closePile()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(Controls.PAUSE) && canPause():
+		pauseGame()
+		get_viewport().set_input_as_handled()
+
+
+## The battle is there and nothing is open over it.
+func inFront() -> bool:
+	return main.game_scene.visible && !viewingCards && !pause_menu.visible && !main.game_over_menu.visible
+
+
+## The keys and the pad start on the hand.
+func takeFocus() -> void:
+	Controls.focus(hand_focus)
 
 
 ## The pause menu opened or closed: the view behind it doesn't shake.
@@ -337,17 +358,21 @@ func viewCards(pile: Array[Card]) -> void:
 		if at.x >= viewportSize.x:
 			at.x = initialX
 			at.y += offset.y
+	Controls.focus(btn_close)
 
 
 ## The pile being looked through is put away, if there is one.
 func closePile() -> void:
 	if !viewingCards:
 		return
+	var was_on_it: bool = btn_close.has_focus()
 	viewingCards = false
 	view_cards.visible = false
 	for c: Card in deck.getCards() + cemetery.getCards():
 		c.hideCard()
 	cards.refreshPreview()
+	if was_on_it:
+		Controls.focus(cemetery.picture if deckCemeteryView == 1 else deck.picture)
 
 
 func _on_button_pressed() -> void:
@@ -374,10 +399,13 @@ func hideCards() -> void:
 
 
 ## Not once the Game Over panel is up: there is nothing left to pause.
-func PauseGame() -> void:
-	if Input.is_action_just_pressed("Pause_Exit") && !pause_menu.visible && !main.game_over_menu.visible:
-		Engine.time_scale = 0
-		pause_menu.visible = true
+func canPause() -> bool:
+	return !pause_menu.visible && !main.game_over_menu.visible
+
+
+func pauseGame() -> void:
+	Engine.time_scale = 0
+	pause_menu.visible = true
 
 
 func _on_timer_draw_hand_timeout() -> void:

@@ -6,15 +6,26 @@ extends TextureButton
 ## How much bigger the pile gets when a card lands on it, and for how long.
 const BUMP: float = 0.08
 const BUMP_SECONDS: float = 0.16
+## The focus ring's distance from the picture, in the view's pixels.
+const RING_GROW: float = 2.0
 
 var _restPosition: Vector2
 var _restScale: Vector2
 var _bump: Tween
+var _ring: StyleBox = GameTheme.focus_ring()
 
 
 func _ready() -> void:
 	_restPosition = position
 	_restScale = scale
+
+
+## The gold ring, while the keys or the pad are on it.
+func _draw() -> void:
+	if has_focus(true):
+		# Its picture is drawn much smaller than it is: the ring isn't.
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / _restScale)
+		draw_style_box(_ring, Rect2(Vector2.ZERO, size * _restScale).grow(RING_GROW))
 
 
 ## The middle of the picture, on screen.

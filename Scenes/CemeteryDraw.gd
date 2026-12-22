@@ -4,8 +4,7 @@ extends PileButton
 @onready var cemetery: Cemetery = $".."
 
 
-func _gui_input(_event: InputEvent) -> void:
-	if Input.is_action_just_released("action"):
-		if cemetery.getCemeterySize() > 0 && !player.viewingCards:
-			player.viewCards(cemetery.getCards())
-			player.deckCemeteryView = 1
+func _pressed() -> void:
+	if cemetery.getCemeterySize() > 0 && !player.viewingCards:
+		player.deckCemeteryView = 1
+		player.viewCards(cemetery.getCards())

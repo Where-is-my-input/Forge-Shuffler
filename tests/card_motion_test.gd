@@ -487,7 +487,10 @@ func test_pausing_mid_flight_freezes_it_and_resuming_ends_it() -> void:
 	for moment: int in Moment.size():
 		var battle: BattleScene = await _caught(moment as Moment)
 		var label: String = "paused, " + MOMENT_NAMES[moment]
-		Input.action_press("Pause_Exit")
+		var esc: InputEventAction = InputEventAction.new()
+		esc.action = &"Pause_Exit"
+		esc.pressed = true
+		Input.parse_input_event(esc)
 		await frames(2)
 		Input.action_release("Pause_Exit")
 		check(battle.player.pause_menu.visible, "%s: Esc pauses" % label)

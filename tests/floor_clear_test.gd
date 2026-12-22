@@ -339,7 +339,10 @@ func test_a_killed_enemy_does_not_come_back_at_game_over() -> void:
 func test_a_pause_holds_it() -> void:
 	var battle: BattleScene = await _in_the_middle()
 	await tree.process_frame
-	Input.action_press("Pause_Exit")
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = &"Pause_Exit"
+	esc.pressed = true
+	Input.parse_input_event(esc)
 	await frames(2)
 	Input.action_release("Pause_Exit")
 	check(battle.player.pause_menu.visible, "paused")

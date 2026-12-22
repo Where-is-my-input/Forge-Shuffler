@@ -4,7 +4,7 @@ extends CanvasLayer
 ## or the pause menu), which stays as it was underneath. Its rules are the ones
 ## in docs/how-it-plays.md. Nothing on it needs the game's clock, so it works
 ## over a paused battle. Esc, a pad's B and Android's Back press its Back button
-## (the WimiBackNavigation node).
+## (the WimiBackNavigation node), and Start closes it too.
 
 ## The power on the four example cards.
 const EXAMPLE_POWER: int = 5
@@ -30,18 +30,20 @@ func _ready() -> void:
 	# Back is the page's only button: the arrows and Tab stay on it instead of
 	# reaching the menu underneath.
 	WimiFocus.wire_controls([btn_back] as Array[Control])
+	Controls.addFocus(page, false).controls = [btn_back]
 
 
 ## Opens the page over the menu `opener` is in.
 func open(opener: Control) -> void:
 	_opener = opener
 	visible = true
-	btn_back.grab_focus()
+	Controls.focus(btn_back)
 
 
 func close() -> void:
 	visible = false
-	WimiFocus.restore(_opener)
+	if WimiFocus.can_focus(_opener):
+		Controls.focus(_opener)
 
 
 ## A real card of `kind`, as it looks in the hand, in the middle of `place`.
@@ -52,6 +54,13 @@ func _show_card(place: Control, kind: CardData.Kind) -> void:
 	card.position = place.custom_minimum_size / 2.0
 	place.add_child(card)
 	card.updateHUD()
+
+
+## Start, a pad's pause button: the menu under the page doesn't get it.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible && event.is_action_pressed(Controls.PAUSE):
+		get_viewport().set_input_as_handled()
+		close()
 
 
 func _on_back_button_pressed() -> void:

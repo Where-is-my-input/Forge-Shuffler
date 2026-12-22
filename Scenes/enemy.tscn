@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://cbghktcbiea4m" path="res://Art/samara2.png" id="13_7a057"]
 [ext_resource type="Texture2D" uid="uid://caok54bnd1hp5" path="res://Art/samara3.png" id="14_8k378"]
 [ext_resource type="Texture2D" uid="uid://bl0ebcehbx6qi" path="res://Art/slash.png" id="16_bgdhu"]
-[ext_resource type="Script" path="res://Scenes/hover_hint.gd" id="21_hint"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_hover_tip.gd" id="21_hint"]
 [ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="22_panel"]
 [ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
 [ext_resource type="Script" path="res://Scenes/bar_lag.gd" id="24_lag"]

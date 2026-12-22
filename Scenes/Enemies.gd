@@ -11,6 +11,11 @@ func current() -> Enemy:
 	return get_child(0) as Enemy
 
 
+## The one that is there to stay: as a new one comes, the old one may still be going.
+func newest() -> Enemy:
+	return get_child(-1) as Enemy if get_child_count() > 0 else null
+
+
 ## A card hit the enemy (BattleRules.preview_card's keys).
 func showHit(played: Dictionary) -> void:
 	current().showHit(played)

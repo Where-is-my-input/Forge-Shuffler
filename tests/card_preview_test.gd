@@ -458,7 +458,10 @@ func test_none_while_looking_through_a_pile() -> void:
 func test_none_while_paused() -> void:
 	var battle: BattleScene = await _open_battle()
 	await _point_at(_card(battle, 1).global_position)
-	Input.action_press("Pause_Exit")
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = &"Pause_Exit"
+	esc.pressed = true
+	Input.parse_input_event(esc)
 	await frames(2)
 	Input.action_release("Pause_Exit")
 	check(battle.player.pause_menu.visible, "Esc pauses")

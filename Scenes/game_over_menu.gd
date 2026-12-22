@@ -22,6 +22,7 @@ const READABLE_SECONDS: float = 0.25
 @onready var btn_main_menu: Button = $Page/Middle/Panel/Margin/Rows/Choices/btnMainMenu
 
 var _fade: Tween
+@onready var _focus: WimiFocus = Controls.addFocus(page, false)
 
 
 func _ready() -> void:
@@ -35,9 +36,11 @@ func open(battle: BattleModel) -> void:
 	lbl_new_record.visible = battle.beat_record()
 	lbl_record.text = tr("Your record: floor %d") % battle.record
 	setPressable(false)
+	_focus.controls = []
 	get_viewport().gui_release_focus()
 	visible = true
-	putTipAway()
+	# A hover tip of the battle's would stay up over everything until the mouse moves.
+	Controls.leavePointer()
 	page.modulate.a = 0.0
 	if _fade != null:
 		_fade.kill()
@@ -46,22 +49,14 @@ func open(battle: BattleModel) -> void:
 	_fade.tween_callback(letPress).set_delay(READABLE_SECONDS)
 
 
-## A hover tip of the battle's stays up over everything until the mouse moves: this
-## moves it, by nothing, now that it is over the shade.
-func putTipAway() -> void:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = page.get_global_mouse_position()
-	motion.global_position = motion.position
-	get_viewport().push_input(motion, true)
-
-
 ## The buttons work, Restart first.
 func letPress() -> void:
 	setPressable(true)
 	# The arrows and Tab stay on the two buttons instead of reaching the battle. Only
 	# now: it goes by where they are, and hidden they are nowhere yet.
-	WimiFocus.wire_controls([btn_restart, btn_main_menu] as Array[Control])
-	btn_restart.grab_focus()
+	_focus.controls = [btn_restart, btn_main_menu]
+	WimiFocus.wire_controls(_focus.controls)
+	Controls.focus(btn_restart)
 
 
 func setPressable(on: bool) -> void:

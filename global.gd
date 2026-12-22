@@ -18,8 +18,6 @@ signal regenerateOreSpent()
 @warning_ignore("unused_signal")
 signal buffLvlOreSpent()
 
-const MAIN_SCENE: PackedScene = preload("res://Scenes/main_menu.tscn")
-
 ## Every game rule draws from this one generator: the deck's draw order, card
 ## and enemy rolls, the enemy's hits, ore rewards and Regenerate. Randomized
 ## when the game starts; seed_rng() replays a run. Sounds (which hammer, which

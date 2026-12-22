@@ -1,7 +1,7 @@
 class_name ForgeButton
 extends WimiFitButton
 ## One of the forge's buttons under a card: its caption and price always fit,
-## the ore's icon after them, and its hover text wraps (HoverHint). Greyed out it
+## the ore's icon after them, and its hover text wraps (WimiHoverTip). Greyed out it
 ## still says when it was pressed or let go, which a disabled Button keeps quiet.
 
 ## Pressed while greyed out: once per press.
@@ -36,4 +36,4 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _make_custom_tooltip(for_text: String) -> Object:
-	return HoverHint.panel(for_text)
+	return WimiHoverTip.panel(for_text, self)

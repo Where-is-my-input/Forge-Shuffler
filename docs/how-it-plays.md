@@ -103,7 +103,7 @@ it, darkened and at rest. It says the floor you reached, "New record!" if this r
 your record, and beside each button what it keeps or loses. The buttons work a quarter of a
 second in, with Restart focused, so a click meant for a card can't press one. Until you
 choose, nothing of the battle can be clicked or pointed at, a pile that was open is put away,
-and Esc does nothing.
+and Esc, B and Start do nothing.
 
 **The HP bars** go to their new value at once. What a hit, a card or a bleed tick took stays
 beside it in a lighter colour for a moment, then drains (`BarLag`); what a card you point at
@@ -253,13 +253,49 @@ and nothing waits for it:
 
 ## Controls
 
-Mouse only: point at a card in the hand to see what it will do, click it to play
+The mouse, the keyboard or a controller, any of them at any time (`Controls`,
+`scripts/ui/controls.gd`).
+
+**Mouse:** point at a card in the hand to see what it will do, click it to play
 it; click the deck or discard pile to look through it; point at the enemy's hit
 or trait line, or at your block, for what it means; in the forge, point at a
 button, a buff line or an ore for what it does, and hold Upgrade or Buff+ to
-repeat it; Esc pauses.
+repeat it.
+
+| | Keyboard | Controller |
+|---|---|---|
+| Move | Arrows or W A S D | D-pad or left stick |
+| Confirm | Enter or Space | A |
+| Back | Esc | B |
+| Pause, and go on | Esc | Start |
+| In the forge, go to Continue | C | Y |
+
+**In a battle** (`HandFocus`): left and right go over the hand, and the card they are on
+lifts with its preview, as under the mouse; Confirm plays it. Past the first card is the
+deck pile, past the last the discard pile: Confirm opens one, Back closes it. Up goes to
+the enemy's trait line and then its hit line, left from there to your block, each with its
+hover text; down goes back to the hand. Each new hand lifts its middle card once it can be
+played.
+
+**In the forge:** the first card's Upgrade has the focus. Up and down go through a card's
+buff line and three buttons, left and right to the next card; over the top row are the
+three ores, and Continue is under the last row and to the right of the last card. The
+focused one shows its hover text beside it. Confirm held repeats Upgrade or Buff+, until
+it is let go, the ore runs out or the focus moves. A greyed button can be focused too, and
+says why it is grey.
+
+**Which one leads:** the last one used. A key that moves or confirms, or a pad's button or
+stick, takes over from the mouse; the mouse takes over again when it is moved or clicked,
+not when it is nudged. While the keys or a pad lead, the pointer is hidden, nothing under it
+is pointed at, the focus has a gold ring, and a line at the bottom (at the right in the
+forge) names the buttons for that device. With the mouse there is neither. The first press
+after the mouse, with nothing lifted or ringed on screen, only shows where the focus is.
+
+**One press does one thing:** Back closes what is in front (How to play, then the pause
+menu, then an open pile), and with nothing open in a battle or the forge Esc pauses. B
+never pauses. When a menu closes, the focus goes back to where it was.
 
 **How to play**, in the main menu and the pause menu, opens one page with the loop in
 five lines, the four card types and what the forge is for (`Scenes/how_to_play.tscn`:
-its words change with the rules here). Back, Esc or a pad's B goes back to the menu
+its words change with the rules here). Back, Esc, or a pad's B or Start goes back to the menu
 it came from; opened from the pause menu, the battle stays paused.

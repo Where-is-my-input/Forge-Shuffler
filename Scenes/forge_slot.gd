@@ -31,6 +31,11 @@ func _ready() -> void:
 	btn_regenerate.icon = GameTheme.ore_icon(GameTheme.Ore.REGENERATE, Forge.PRICE_ICON)
 
 
+## What the focus stops at here, from the top down.
+func stops() -> Array[Control]:
+	return [lbl_buff, btn_upgrade, btn_buff_up, btn_regenerate]
+
+
 ## Puts `shown` in this place.
 func setCard(shown: Card) -> void:
 	card = shown

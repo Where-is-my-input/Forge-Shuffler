@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/PauseMenu.gd" id="1_t37qp"]
 [ext_resource type="PackedScene" path="res://Scenes/how_to_play.tscn" id="2_howto"]
+[ext_resource type="Script" path="res://scripts/ui/prompt_line.gd" id="90_prompt"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_c6gf2"]
 font_size = 72
@@ -69,11 +70,23 @@ text = "Progress Will be lost!!!"
 label_settings = SubResource("LabelSettings_a3fd0")
 horizontal_alignment = 1
 
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = 376.0
+offset_top = 612.0
+offset_right = 776.0
+offset_bottom = 640.0
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("90_prompt")
+jobs = PackedStringArray("select", "back:resume")
+
 [node name="HowToPlay" parent="." instance=ExtResource("2_howto")]
 visible = false
 
 [connection signal="pressed" from="MarginContainer/VBContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="MarginContainer/VBContainer/HowToPlayButton" to="." method="_on_how_to_play_button_pressed"]
-[connection signal="mouse_entered" from="MarginContainer/VBContainer/MainMenuButton" to="." method="_on_main_menu_button_mouse_entered"]
-[connection signal="mouse_exited" from="MarginContainer/VBContainer/MainMenuButton" to="." method="_on_main_menu_button_mouse_exited"]
 [connection signal="pressed" from="MarginContainer/VBContainer/MainMenuButton" to="." method="_on_main_menu_button_pressed"]

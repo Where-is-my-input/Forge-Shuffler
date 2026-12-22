@@ -24,6 +24,7 @@ const GOLD: Color = Color("e8b04a")
 const SMALL_FONT: int = 12
 
 static var _theme: Theme
+static var _ring_theme: Theme
 static var _icons: Dictionary[Vector2i, Texture2D] = {}
 
 
@@ -32,6 +33,30 @@ static func get_theme() -> Theme:
 	if _theme == null:
 		_theme = _build()
 	return _theme
+
+
+## The gold ring around the focused control. For one that isn't on a themed screen, and
+## draws no ring of its own.
+static func focus_ring() -> StyleBox:
+	return WimiThemeBuilder.focus_frame(_palette())
+
+
+## The same around a line of text, a little away from its letters.
+static func text_ring() -> StyleBox:
+	var ring: StyleBoxFlat = WimiThemeBuilder.focus_ring(_palette())
+	ring.set_expand_margin_all(4.0)
+	ring.expand_margin_top = 0.0
+	ring.expand_margin_bottom = 0.0
+	return ring
+
+
+## Only that ring, for the screens in Godot's own look (the main menu, credits, pause).
+static func get_ring_theme() -> Theme:
+	if _ring_theme == null:
+		_ring_theme = Theme.new()
+		_ring_theme.set_stylebox(&"focus", &"Button", focus_ring())
+		_ring_theme.set_stylebox(&"focus", &"Label", text_ring())
+	return _ring_theme
 
 
 ## An ore's picture, `height` pixels tall: the art, recoloured.
@@ -92,6 +117,8 @@ static func _build() -> Theme:
 	theme.add_type(&"OreCounter")
 	theme.set_type_variation(&"OreCounter", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"OreCounter", WimiThemeBuilder.shaped(palette, palette.panel, palette.border, 1, Vector2(10, 4)))
+	theme.set_stylebox(&"focus", &"Label", text_ring())
+	theme.set_constant(&"min_width", WimiHoverTip.TYPE, WimiHoverTip.DEFAULT_WIDTH)
 	_add_small_label(theme, &"SmallLabel", palette.text)
 	_add_small_label(theme, &"SmallMutedLabel", palette.text_muted)
 	_add_small_label(theme, &"SmallGoldLabel", palette.accent)

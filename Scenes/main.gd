@@ -47,6 +47,7 @@ func _ready() -> void:
 	Global.gameOver.connect(startGameOverTimer)
 	enemies.newEnemy()
 	updateHUD()
+	meetEnemy()
 	Engine.time_scale = 1
 
 
@@ -143,7 +144,14 @@ func stopFloorEndTimer() -> void:
 func startFloor() -> void:
 	game_scene.visible = true
 	enemies.newEnemy()
+	meetEnemy()
 	player.draw(BattleRules.HAND_SIZE)
+
+
+## A new enemy, with its own lines to go to, and the keys and the pad back on the hand.
+func meetEnemy() -> void:
+	player.hand_focus.wire()
+	player.takeFocus()
 
 
 func updateHUD() -> void:
@@ -182,6 +190,7 @@ func _on_btn_restart_pressed() -> void:
 	enemies.restart()
 	player.restart()
 	game_scene.visible = true
+	meetEnemy()
 
 #func _on_btn_forge_pressed():
 	#openForge()
@@ -191,6 +200,7 @@ func openForge() -> void:
 	camera.still()
 	clearEffects()
 	pops.clear()
+	player.closePile()
 	game_scene.visible = false
 	game_over_menu.close()
 	forge.visible = true

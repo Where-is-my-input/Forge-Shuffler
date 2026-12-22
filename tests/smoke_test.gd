@@ -74,7 +74,7 @@ func test_credits() -> void:
 	var credits: Node2D = add_node(scene.instantiate()) as Node2D
 	await settle()
 	check(credits.is_visible_in_tree(), "credits screen is visible")
-	var back: Button = credits.get_node_or_null("btnBack") as Button
+	var back: Button = credits.get_node_or_null("Page/btnBack") as Button
 	check(back != null and back.is_visible_in_tree(), "credits Back button is visible")
 	var art: Label = credits.get_node_or_null("lblArt") as Label
 	check(art != null and art.is_visible_in_tree() and not art.text.is_empty(), "art credits are displayed")
