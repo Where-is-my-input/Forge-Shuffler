@@ -516,6 +516,37 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **Built by** an Opus 5.6 agent at medium effort, checked by Claude.
     - **For you to decide:** the page's words and the banner's place ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N21. Five small changes from the questions
+
+- <a id="n21"></a>N21. **Five small changes from the questions (S).** Added 22 December 2026, from Claude's
+  choices in [QUESTIONS.md](../QUESTIONS.md), which you asked for ("If some projects are waiting for some
+  questions, respond them to keep going and I'll review them later during play testing"). Each is easy
+  to undo if you answer otherwise.
+  - A held forge button waits 0.3 s before it repeats, then repeats every 0.09 s as today, so a slow
+    click on Upgrade or Buff+ spends one ore. (Regenerate never repeats.) (N8)
+  - A new bleeding hit never shortens the bleeding you have: you keep the longer of the two (N7).
+  - The Game Over panel comes 3 s after you die, not 5 (N15).
+  - Each ore that lands on the counter ticks softly (N13).
+  - Menu buttons click softly, and Back a little lower. The forge's buttons and the cards keep their own
+    sounds only (N17).
+  - **Done when:** each is so with the mouse, the keys and a controller, and the rules and the pages that
+    describe them say it.
+  - ✅ **Built (22 December 2026).** All five, as listed above.
+    - Upgrade and Buff+ wait 0.3 s before they repeat. Regenerate always was one per press.
+    - A bleeding hit that is weaker than the bleeding you have leaves it as it was. You can no longer bleed
+      with 0 turns left, so what handled that is gone from the rules.
+    - Game Over comes 3 s after you die (`GAME_OVER_SECONDS` in `Scenes/main.gd`).
+    - The ore's tick, the menus' click and Back's lower click are our own recipes, baked like the others
+      (tick -32 dB, clicks -30 dB; the cards are at -26 and -27). The clicks come from `wimi_audio`; the
+      forge's buttons, the piles and the pile's close button are left out.
+    - **Tests:** the 11 suites that cover it pass, and `smoke_test`. The whole set wasn't run: the PC was busy.
+    - **Not checked:** the three sounds by ear, a real controller.
+    - **Try by hand:** click Buff+ slowly in the forge; clear a floor that gives 6 ore; press every menu
+      button and Back; meet a Samara on floor 5 or higher.
+    - **For you to decide:** nothing new. The five choices are in [QUESTIONS.md](../QUESTIONS.md), under N7,
+      N8, N13, N15 and N17.
+    - **Built by** Claude Opus 5.6, medium effort.
+
 ## C. Bigger improvements
 
 ### N10. Cards that deal, lift, fly and shuffle
@@ -867,3 +898,15 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
   - **For you to decide:** whether a new bleeding hit may still shorten a bleeding, as in the jam build
     ([QUESTIONS.md](../QUESTIONS.md), under N7).
   - **Built by** Claude Opus 5.6.
+- **From a review of the whole game (22 December 2026).** One agent read all of the code. It found no crash, no
+  lost or doubled card or ore, and no screen you can't leave. Fixed:
+  - **Any mouse button played a card, the wheel too:** scrolling over your hand spent the turn. Only the left
+    button does now.
+  - **A heal was a point short at some powers** (90, 170, 180, 330...) against a Chupa-Cu I: 62 kept, not 63.
+    The shares are whole percents now.
+  - **Every battle loaded a 4961×3508 picture nobody saw** (about 70 MB of graphics memory): a background of
+    the open pile, hidden since the jam. It is out of the scene; `Art/background.png` is still in the project.
+  - **Godot's own `icon.svg`** was in the build, unused and not credited. It's gone.
+  - **Tests:** `card_motion_test` (the wheel, right and middle buttons play nothing), `rules_test` (a heal of 90).
+  - What a release still lacks is N22 in the [roadmap](../ROADMAP.md#n22).
+  - **Read by** Claude Opus 5.6, high effort; fixed by Claude Opus 5.6, medium effort.

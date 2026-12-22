@@ -67,11 +67,9 @@ items wait for that one to land first (they change the same code).
 
 **Tier B**
 
-- N21 (S) - five small changes from the questions (being built: Claude)
-
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first (after N21)
+- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first
 
 **Tier D**
 
@@ -161,19 +159,8 @@ quick, and N20 will build on those scenes.
 - N9. Whose turn it is, and a How to play page. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n9-whose-turn-it-is-and-a-how-to-play-page)).
 
-- <a id="n21"></a>N21. **Five small changes from the questions (S).** Added 22 December 2026, from Claude's
-  choices in [QUESTIONS.md](QUESTIONS.md), which you asked for ("If some projects are waiting for some
-  questions, respond them to keep going and I'll review them later during play testing"). Each is easy
-  to undo if you answer otherwise.
-  - A held forge button waits 0.3 s before it repeats, then repeats every 0.09 s as today, so a slow
-    click on Upgrade or Buff+ spends one ore. (Regenerate never repeats.) (N8)
-  - A new bleeding hit never shortens the bleeding you have: you keep the longer of the two (N7).
-  - The Game Over panel comes 3 s after you die, not 5 (N15).
-  - Each ore that lands on the counter ticks softly (N13).
-  - Menu buttons click softly, and Back a little lower. The forge's buttons and the cards keep their own
-    sounds only (N17).
-  - **Done when:** each is so with the mouse, the keys and a controller, and the rules and the pages that
-    describe them say it.
+- N21. Five small changes from the questions. ✅ Built 22 December 2026
+  ([notes](docs/roadmap-built.md#n21-five-small-changes-from-the-questions)).
 
 #### C. Bigger improvements
 - N10. Cards that deal, lift, fly and shuffle. ✅ Built 21 December 2026
