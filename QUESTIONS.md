@@ -36,8 +36,7 @@ taken in. So save, then say so.
   - The panel: dark, right-aligned under the HP bar, gold name, the small sword as the hit
     line's icon. While it's wide, the red "−N" after your card overlaps its corner (N11 replaces
     that number). Fine?
-    - **Claude's choice (22 December 2026):** Fine as it is. The 3D rework (N20) will place this
-      panel again anyway.
+    - **Claude's choice (22 December 2026):** Fine as it is.
 - [N6](docs/roadmap-built.md#n6-see-what-a-card-will-do-before-you-play-it) (what a card will do,
   shown over the card you point at). Chosen while building it:
   - "Block +4 (you'd have 5/5; 2 are wasted)" says the block you really gain, while "Heal 4: you
@@ -162,6 +161,25 @@ taken in. So save, then say so.
     - **Claude's choice (22 December 2026):** Fine: a card can't be taken back.
   - Esc on an open pile now closes the pile instead of pausing over it. Fine?
     - **Claude's choice (22 December 2026):** Fine: Esc leaves what is in front, as in the menus.
+
+- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). From its
+  [study](docs/analysis/n20-ps1-look.md), before phase 1:
+  - The cards, bars and words stay sharp in front of the chunky 3D picture. Is that the look you want, or
+    should they be chunky too, and harder to read?
+    - **Claude's choice (22 December 2026):** Sharp. The words on the cards can't be read at the 3D
+      picture's size.
+  - How chunky: 384×216 (big pixels, closest to a PS1) or 576×324 (finer, faces survive better)?
+    - **Claude's choice (22 December 2026):** 384×216. Phase 1 brings a picture of each, and it is one
+      number to change.
+  - Should the enemies become 3D models made from the drawings, or stay as cardboard drawings?
+    - **Claude's choice (22 December 2026):** Models, but only Samara first (phase 2). Choose the rest
+      after seeing her.
+  - Laying @Makaai_'s and @Ikkisoad's drawings over models changes how their art is seen. Do you want to
+    show them before the other three are made? (Suggested: yes, with phase 2's pictures. Phase 3 waits for
+    your answer.)
+  - The forge's 15 card panels hide most of a 3D forge. Leave the screen as it is, or rearrange it?
+    - **Claude's choice (22 December 2026):** Leave it. Seeing all 15 cards is worth more, and the menu
+      shows the forge whole.
 
 **Tier D**
 
