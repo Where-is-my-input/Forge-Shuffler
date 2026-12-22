@@ -2,9 +2,10 @@ extends WimiTestCase
 ## N13: a floor cleared. In the real battle scene: a killed enemy sinks and fades
 ## once the card has landed; a second after the click the banner says which floor
 ## and what it gave, and the ore flies to the counter, which ends on the model's
-## number before the forge opens at 3 s; the random numbers are drawn in the same
-## order as ever; if the bleed tick kills you too there is no floor cleared and no
-## forge; and whatever comes in the middle of it finds the battle clean.
+## number before the forge opens at 3 s, with a tick for each that lands; the random
+## numbers are drawn in the same order as ever; if the bleed tick kills you too there
+## is no floor cleared and no forge; and whatever comes in the middle of it finds the
+## battle clean.
 
 ## The waits run this much faster; what they measure is game time.
 const FAST: float = 4.0
@@ -253,6 +254,34 @@ func test_no_ore_is_the_banner_alone() -> void:
 	check_eq(_gains(battle), [] as Array[String], "and nothing under it")
 	check(not battle.floor_clear.flight.visible, "nothing flies")
 	check_eq(_counter(battle), 0, "the counter stays")
+
+
+func test_each_ore_ticks_as_it_lands() -> void:
+	var battle: BattleScene = await _open_battle(3, 1)
+	var flight: OreFlight = battle.floor_clear.flight
+	var heard: Array[StringName] = []
+	var listen: Callable = func(event: StringName, _voice: Node) -> void: heard.append(event)
+	Sfx.played.connect(listen)
+	# The clock stands still: the test moves the ores.
+	Engine.time_scale = 0.0
+	for ore: int in [0, 1, 4, 20]:
+		heard.clear()
+		battle.floor_clear.play({"floor": 2, "ore": ore, "regenerate_ore": 0, "buff_ore": 0}, Vector2(576, 200))
+		var icons: int = mini(ore, OreFlight.MOST)
+		var ticks: Array[StringName] = []
+		for index: int in icons:
+			var lands: float = flight.leavesAt(index) + OreFlight.SECONDS
+			flight.elapsed = lands - 0.01
+			check_eq(heard, ticks, "%d ore: nothing before number %d lands" % [ore, index + 1])
+			flight.elapsed = lands + 0.01
+			ticks.append(BattleSounds.ORE_TICK)
+			check_eq(heard, ticks, "%d ore: a tick as number %d lands" % [ore, index + 1])
+			await tree.process_frame
+		check_eq(heard.size(), icons, "%d ore: %d ticks" % [ore, icons])
+		battle.floor_clear.clear()
+	Sfx.played.disconnect(listen)
+	Engine.time_scale = 1.0
+
 
 
 # --- Dying in the same turn --------------------------------------------------

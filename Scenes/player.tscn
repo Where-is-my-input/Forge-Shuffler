@@ -65,6 +65,7 @@ offset_top = 403.0
 offset_right = 1101.0
 offset_bottom = 451.0
 text = "close"
+metadata/wimi_no_click = true
 
 [node name="Sprite2D" type="Sprite2D" parent="ViewCards"]
 z_index = -1
@@ -86,6 +87,7 @@ offset_bottom = 1762.0
 scale = Vector2(0.108451, 0.108451)
 texture_normal = ExtResource("5_g5r4p")
 script = ExtResource("2_uycna")
+metadata/wimi_no_click = true
 
 [node name="DeckCards" type="Node" parent="Deck"]
 
@@ -111,6 +113,7 @@ offset_bottom = 1734.0
 scale = Vector2(0.110816, 0.110816)
 texture_normal = ExtResource("9_1xq6y")
 script = ExtResource("7_c7y8f")
+metadata/wimi_no_click = true
 
 [node name="TextEdit" type="Label" parent="Cemetery"]
 offset_left = 11.0

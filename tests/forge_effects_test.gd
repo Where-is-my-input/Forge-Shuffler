@@ -225,6 +225,8 @@ func test_a_held_buff_glows_and_counts_up_in_one_place() -> void:
 	var slot: ForgeSlot = battle.forge.getSlots()[3]
 	_mouse(_button(slot, BUFF_UP), true)
 	var dimmest: float = 1.0
+	# It dims a little over the first repeat's longer wait, which this leaves out.
+	check(await wait_until(func() -> bool: return Global.stock.buff_ores < 7), "held, it repeats")
 	while Global.stock.buff_ores > 0:
 		await tree.process_frame
 		# (A stalled frame may let it fade: that is the PC, not a flicker.)
@@ -340,7 +342,7 @@ func test_a_hold_that_runs_out_is_refused_once() -> void:
 	Global.stock.ores = 1
 	battle.forge.refresh()
 	_click(_button(slot, UPGRADE))
-	await _wait(0.3)
+	await _wait(0.5)
 	check_eq(_took(), [STRIKE] as Array[ForgeEffects.Effect], "a click that takes the last ore isn't a hold that ran out")
 
 

@@ -3,7 +3,8 @@ extends WimiTestCase
 ## from a credited source; each battle and game over moment plays its sound
 ## through the "Sfx" autoload (wimi_audio's WimiSfx) with a loaded stream; the
 ## baked synth files are those of today's recipes; and each sound sits where
-## BattleSounds.LEVEL_DB puts it in the mix.
+## BattleSounds.LEVEL_DB puts it in the mix. The menus' buttons click, Back lower, and
+## no other button does (N21).
 
 ## Every hit is louder than any card by at least this much.
 const CARDS_UNDER_HITS_DB := 6.0
@@ -24,6 +25,9 @@ const VARIANTS := {
 	BattleSounds.UNLOCK: 1,
 	BattleSounds.FLIP: 2,
 	BattleSounds.REFUSE: 1,
+	BattleSounds.ORE_TICK: 1,
+	BattleSounds.MENU_CLICK: 1,
+	BattleSounds.MENU_BACK: 1,
 	BattleSounds.GAME_OVER: 1,
 	BattleSounds.GAME_OVER_VOICE: 1,
 }
@@ -120,7 +124,6 @@ func test_every_event_loads_its_sounds() -> void:
 		for sound: AudioStream in sounds:
 			check(sound.get_length() > 0.1, "%s: a sound of %.2f s" % [event, sound.get_length()])
 	check(not Sfx.has_event(&"ui_click"), "the library's example sounds stay out")
-	check(not Sfx.auto_click_buttons, "buttons stay quiet, as in the jam build")
 
 
 ## The 3-minute music is by far the biggest file of the web download.
@@ -174,6 +177,70 @@ func test_the_cards_are_quieter_than_the_hits() -> void:
 			var card_level: float = BattleSounds.LEVEL_DB[card_event]
 			var hit_level: float = BattleSounds.LEVEL_DB[hit]
 			check(card_level <= hit_level - CARDS_UNDER_HITS_DB + 0.01, "%s (%.1f dB) is well under %s (%.1f dB)" % [card_event, card_level, hit, hit_level])
+
+
+func test_the_ticks_and_clicks_are_quieter_than_the_cards() -> void:
+	for soft: StringName in [BattleSounds.ORE_TICK, BattleSounds.MENU_CLICK, BattleSounds.MENU_BACK]:
+		for card_event: StringName in [BattleSounds.CARD_DEAL, BattleSounds.CARD_PLAY, BattleSounds.SHUFFLE]:
+			var soft_level: float = BattleSounds.LEVEL_DB[soft]
+			var card_level: float = BattleSounds.LEVEL_DB[card_event]
+			check_lt(soft_level, card_level, "%s is under %s" % [soft, card_event])
+
+
+## Presses every button under `scene`, whatever it does left out, and checks that it
+## plays what `sounds` has for its name; a button that isn't there must be silent.
+func _check_buttons(scene: Node, sounds: Dictionary[String, StringName]) -> void:
+	var found: Dictionary[String, bool] = {}
+	for node: Node in scene.find_children("*", "BaseButton", true, false):
+		var button: BaseButton = node as BaseButton
+		for connection: Dictionary in button.pressed.get_connections():
+			var does: Callable = connection["callable"]
+			if does.get_object() != Sfx:
+				button.pressed.disconnect(does)
+		var wanted: Array[StringName] = []
+		var key: String = String(button.name)
+		if sounds.has(key):
+			wanted.append(sounds[key])
+		found[key] = true
+		_played.clear()
+		button.pressed.emit()
+		check_eq(_played, wanted, "%s: %s plays %s" % [scene.name, scene.get_path_to(button), wanted])
+		# The player caps how often a sound starts in one frame.
+		await frames(1)
+	for key: String in sounds:
+		check(found.has(key), "%s: %s was pressed" % [scene.name, key])
+
+
+func test_the_menus_click_and_nothing_else_does() -> void:
+	var click: StringName = BattleSounds.MENU_CLICK
+	var back: StringName = BattleSounds.MENU_BACK
+	var menu: MainMenu = add_node((load("res://Scenes/main_menu.tscn") as PackedScene).instantiate()) as MainMenu
+	await frames(1)
+	# Esc and a pad's B press the page's Back, and sound like it.
+	menu.how_to_play.open(menu.btn_how_to_play)
+	_played.clear()
+	menu.how_to_play.back_navigation.handle_back()
+	check(not menu.how_to_play.visible, "back closes How to play")
+	check_eq(_played, [back] as Array[StringName], "with the lower click")
+	await frames(1)
+	await _check_buttons(menu, {"btnPlay": click, "btnHowToPlay": click, "btnCredits": click, "BackButton": back})
+	menu.queue_free()
+	var credits: Node = add_node((load("res://Scenes/credits.tscn") as PackedScene).instantiate())
+	await frames(1)
+	await _check_buttons(credits, {"btnBack": back})
+	credits.queue_free()
+
+	Global.rng = RandomNumberGenerator.new()
+	Global.rng.seed = 1
+	var battle: BattleScene = add_node((load("res://Scenes/main.tscn") as PackedScene).instantiate()) as BattleScene
+	await settle()
+	# With the forge open its cards have their buttons too.
+	battle.endFloor(true)
+	await settle()
+	check_eq(battle.forge.getSlots().size(), BattleRules.DECK_SIZE, "every card is in the forge")
+	await _check_buttons(battle, {"ResumeButton": click, "HowToPlayButton": click, "MainMenuButton": click,
+			"BackButton": back, "btnRestart": click, "btnMainMenu": click})
+
 
 
 ## The hammers are the forge cards' own players, at the view's corner: as loud as

@@ -44,6 +44,7 @@ alignment = 0
 icon_alignment = 2
 script = ExtResource("2_button")
 min_font_size = 12
+metadata/wimi_no_click = true
 
 [node name="btnBuffLvlUp" type="Button" parent="."]
 layout_mode = 0
@@ -56,6 +57,7 @@ alignment = 0
 icon_alignment = 2
 script = ExtResource("2_button")
 min_font_size = 12
+metadata/wimi_no_click = true
 
 [node name="btnRegenerate" type="Button" parent="."]
 layout_mode = 0
@@ -68,6 +70,7 @@ alignment = 0
 icon_alignment = 2
 script = ExtResource("2_button")
 min_font_size = 12
+metadata/wimi_no_click = true
 
 [node name="holdTimer" type="Timer" parent="."]
 

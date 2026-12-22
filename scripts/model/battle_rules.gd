@@ -354,11 +354,11 @@ static func enemy_trait(enemy: EnemyData) -> Dictionary:
 ## - "halved": you had block, but less than the hit: it halved it.
 ## - "block_before", "block_after", "block_lost".
 ## - "damage": the HP you lose; "hp_after"; "dead": HP at 0 or less.
-## - "bleeding_after", "bleeding_turns_after": a bleeding hit sets the turns
-##   to damage / 3 (even to 0, which doesn't stop a bleeding already going),
-##   and starts the bleeding if that's above 0. A miss leaves it as it was.
-## - "wounds": the hit did set turns above 0: you bleed from it, whether or not you
-##   were bleeding already.
+## - "bleeding_after", "bleeding_turns_after": a bleeding hit makes you bleed for
+##   damage / 3 turns, or for those you have left if they are more: it never
+##   shortens a bleeding. A miss leaves it as it was.
+## - "wounds": the hit is worth a turn or more by itself, whether or not you were
+##   bleeding already.
 static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = false, bleeds: bool = false) -> Dictionary:
 	var dealt: int = maxi(damage, 0)
 	var block: int = player.block
@@ -385,10 +385,11 @@ static func preview_hit(player: PlayerState, damage: int, breaks_block: bool = f
 	var bleeding_turns: int = player.bleeding_turns
 	var wounds: bool = false
 	if bleeds and damage > 0:
-		bleeding_turns = int_div(dealt, BLEED_TURN_DIVISOR)
-		if bleeding_turns > 0:
-			bleeding = true
-			wounds = true
+		var turns: int = int_div(dealt, BLEED_TURN_DIVISOR)
+		wounds = turns > 0
+		# While you don't bleed, bleeding_turns is a leftover, not turns left.
+		bleeding_turns = maxi(turns, bleed_turns_left(player))
+		bleeding = bleeding_turns > 0
 	return {
 		"roll": damage,
 		"miss": damage <= 0,
@@ -435,10 +436,9 @@ static func bleed_loss(player: PlayerState) -> int:
 	return floori(player.max_hp * BLEED_TICK_FACTOR)
 
 
-## How many more ticks you bleed for, 0 when you don't. Bleeding with 0 turns left
-## (a weak hit from a Samara can set that) still ticks once.
+## How many more ticks you bleed for, 0 when you don't.
 static func bleed_turns_left(player: PlayerState) -> int:
-	return maxi(player.bleeding_turns, 1) if player.bleeding else 0
+	return player.bleeding_turns if player.bleeding else 0
 
 
 ## What the bleed tick after a card would do, without doing it. Keys: "bled"
@@ -455,7 +455,7 @@ static func preview_bleed(player: PlayerState) -> Dictionary:
 			"dead": player.hp <= 0,
 		}
 	var loss: int = bleed_loss(player)
-	var turns: int = maxi(player.bleeding_turns - 1, 0)
+	var turns: int = player.bleeding_turns - 1
 	return {
 		"bled": true,
 		"hp_loss": loss,

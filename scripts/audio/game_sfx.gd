@@ -1,14 +1,17 @@
 class_name GameSfx
 extends WimiSfx
-## The autoload "Sfx": wimi_audio's sound player with the battle's bank
-## (BattleSounds). Sounds play flat, from the middle of the stereo field.
-## Buttons stay quiet and the library's example sounds stay out, as in the
-## jam build; the forge's hammers and the music keep their own players.
+## The autoload "Sfx": wimi_audio's sound player with the game's bank
+## (BattleSounds). Sounds play flat, from the middle of the stereo field. The
+## menus' buttons click, Back lower; the forge's, the piles' and the pile view's
+## don't: their scenes set the module's NO_CLICK_META on them. The library's
+## example sounds stay out; the forge's hammers and the music keep their own
+## players.
 
 
 func _init() -> void:
 	include_example_bank = false
-	auto_click_buttons = false
+	click_event = BattleSounds.MENU_CLICK
+	back_event = BattleSounds.MENU_BACK
 
 
 func _ready() -> void:

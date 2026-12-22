@@ -14,6 +14,8 @@ const BIG_HIT_SHAKE: float = 0.25
 const HIT_SECONDS: float = 1.0
 ## The forge opens this long after the card that killed the enemy.
 const FORGE_SECONDS: float = 3.0
+## The Game Over panel comes this long after you die.
+const GAME_OVER_SECONDS: float = 3.0
 
 @onready var enemies: Enemies = $GameScene/Enemies
 @onready var player: Player = $GameScene/Player
@@ -220,7 +222,7 @@ func _on_timer_floor_end_timeout() -> void:
 func startGameOverTimer() -> void:
 	flGameOver = true
 	stopFloorEndTimer()
-	timer_game_over.start(5)
+	timer_game_over.start(GAME_OVER_SECONDS)
 
 
 func _on_timer_game_over_timeout() -> void:

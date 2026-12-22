@@ -26,7 +26,7 @@ down, and so is every "÷" and "/" below.
    the **forge** opens with every card of your deck.
 5. At 0 HP the run is over, even if the enemy died in the same turn: when your card
    kills it and the bleed tick then kills you, no floor is cleared, there is no ore and
-   no forge. If the bleed tick kills you, the enemy doesn't hit back. Five seconds later the
+   no forge. If the bleed tick kills you, the enemy doesn't hit back. Three seconds later the
    Game Over panel offers **Restart** (back to floor 0, keeping your forged deck, ore, max HP,
    max block and the record) or **Main menu** (all of that is lost; Play then starts with a
    new deck).
@@ -95,8 +95,8 @@ over, sinks and fades away in just under a second, its HP bar and panel with it.
 second after you played, a banner says "Floor 3 cleared" (the number the battle showed) with
 what the floor gave under it, each ore with its icon: "+4 ore", "+1 regenerate ore", "+1 buff
 ore". Up to six ores fly from where the enemy fell to your ore counter, which jumps and counts
-up as they land. With no ore, the banner is alone. The banner fades just before the forge
-opens. Pausing holds all of it, out of sight under the menu.
+up as they land, each with a soft tick. With no ore, the banner is alone. The banner fades
+just before the forge opens. Pausing holds all of it, out of sight under the menu.
 
 **Game over** (`GameOverMenu`): the panel fades in over the battle, which stays in view behind
 it, darkened and at rest. It says the floor you reached, "New record!" if this run beat it,
@@ -193,8 +193,8 @@ hit ...". Pointing at the hit or trait line explains it in a sentence.
 - **Bleeding** lasts `damage ÷ 3` turns (the damage you took, after block); a
   bleeding hit that deals less than 3 doesn't start it. One second after each
   card you play, you lose 10% of max HP and a turn comes off; the last turn
-  ends it. A bleeding hit while you already bleed sets the turns to its own
-  `damage ÷ 3`, even when that is 0 (then you bleed once more).
+  ends it. A bleeding hit while you already bleed never shortens it: you bleed for
+  its own `damage ÷ 3` turns or for those you have left, whichever is more.
 
 **On screen**, under your HP bar: "Block 1/3" (charges, out of your max), with the
 rule in a sentence when you point at the shield or the words; and, only while you
@@ -215,8 +215,8 @@ numbers on them, which stop at 0.
   - **Buff+:** 1 buff ore: buff level +1 (switches the buff on).
   - **Regenerate:** 1 regenerate ore: the card is rerolled like a new card
     (type, power, buff, threshold), back to level 1 with its buff off.
-  - Hold Upgrade or Buff+ to repeat it about 11 times a second (Regenerate
-    acts once per press).
+  - Hold Upgrade or Buff+ to repeat it: again after 0.3 s, so a slow click spends one
+    ore, then about 11 times a second (Regenerate acts once per press).
 - **Continue** starts the next floor.
 
 **On screen**, the whole deck at once, each card with its buttons under it:
@@ -240,7 +240,7 @@ half a second or so (a buff's name in one); the numbers and the buttons are alre
 and nothing waits for it:
 
 - Upgrade: a hammer blow. The card is knocked and springs back, sparks fly off it, and its
-  power jumps, in gold, to the new number. A held button strikes 11 times a second: each
+  power jumps, in gold, to the new number. A held button soon strikes 11 times a second: each
   blow starts the bounce over.
 - A buff that comes on or goes up a level, by Upgrade or by Buff+: the card lights up in
   gold with the buff's name over it ("+Block Lvl 2"), and a small bell rings. Held, the
@@ -294,6 +294,11 @@ after the mouse, with nothing lifted or ringed on screen, only shows where the f
 **One press does one thing:** Back closes what is in front (How to play, then the pause
 menu, then an open pile), and with nothing open in a battle or the forge Esc pauses. B
 never pauses. When a menu closes, the focus goes back to where it was.
+
+**The menus' buttons click softly** when pressed (the main menu, How to play, the credits, the
+pause menu, Game Over), and Back, by the button, Esc or B, clicks lower. Leaving the pause menu by
+Esc, B or Start, or How to play by Start, makes no sound. The forge's buttons, the cards and the
+piles have their own sounds only.
 
 **How to play**, in the main menu and the pause menu, opens one page with the loop in
 five lines, the four card types and what the forge is for (`Scenes/how_to_play.tscn`:

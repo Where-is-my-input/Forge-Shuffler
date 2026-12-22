@@ -1,6 +1,6 @@
 class_name BattleSounds
 extends RefCounted
-## The battle's sounds, as the bank the autoload "Sfx" (GameSfx, a WimiSfx)
+## The game's sounds, as the bank the autoload "Sfx" (GameSfx, a WimiSfx)
 ## plays: the team's own recordings in sfx/ (from the studio's Original-Assets
 ## library) and WimiSynth recipes baked into sfx/synth/ by
 ## tools/bake_sounds.gd. Plain data, no nodes. CREDITS.md lists where each
@@ -34,6 +34,12 @@ const UNLOCK := &"unlock"
 const FLIP := &"flip"
 ## You can't pay for it.
 const REFUSE := &"refuse"
+## An ore lands on the battle's counter.
+const ORE_TICK := &"ore_tick"
+## A menu's button is pressed...
+const MENU_CLICK := &"menu_click"
+## ...or its Back.
+const MENU_BACK := &"menu_back"
 ## Game over: the forge going cold...
 const GAME_OVER := &"game_over"
 ## ...or, one time in two, the voice clip.
@@ -46,6 +52,7 @@ const GAME_OVER_VOICE := &"game_over_voice"
 ## sounds are as quiet as the jam build's two, under the music that plays on.
 ## The cards are soft, under every hit: they are heard every turn.
 ## The forge's three sit with its hammers, which play at about -26.
+## The ore's ticks and the menus' clicks sit under the cards.
 const LEVEL_DB := {
 	HURT: -17.5,
 	ENEMY_HIT: -19.0,
@@ -59,6 +66,9 @@ const LEVEL_DB := {
 	UNLOCK: -24.0,
 	FLIP: -26.0,
 	REFUSE: -24.0,
+	ORE_TICK: -32.0,
+	MENU_CLICK: -30.0,
+	MENU_BACK: -30.0,
 	GAME_OVER: -31.0,
 	GAME_OVER_VOICE: -32.0,
 }
@@ -220,6 +230,40 @@ const REFUSE_RECIPE := {
 	],
 }
 
+## A pebble of ore dropped on the pile: a dry tick with a glint of steel.
+const ORE_TICK_RECIPE := {
+	"loudness_db": -32.0,
+	"seed": 141,
+	"layers": [
+		{"wave": "noise", "length": 0.02, "bandpass": [3400.0, 1.2], "decay": 200.0, "volume": 0.5,
+			"attack": 0.0005},
+		{"wave": "sine", "freq": 1870.0, "length": 0.12, "decay": 55.0, "volume": 0.35, "attack": 0.001},
+		{"wave": "sine", "freq": 3120.0, "length": 0.08, "decay": 80.0, "volume": 0.12, "attack": 0.001},
+	],
+}
+
+## A small wooden latch: one soft knock, over at once.
+const MENU_CLICK_RECIPE := {
+	"loudness_db": -30.0,
+	"seed": 161,
+	"layers": [
+		{"wave": "sine", "freq": [920.0, 640.0], "length": 0.12, "decay": 60.0, "volume": 0.6, "attack": 0.001},
+		{"wave": "noise", "length": 0.02, "bandpass": [2400.0, 1.0], "decay": 180.0, "volume": 0.4,
+			"attack": 0.0005},
+	],
+}
+
+## The same latch falling shut, lower.
+const MENU_BACK_RECIPE := {
+	"loudness_db": -30.0,
+	"seed": 181,
+	"layers": [
+		{"wave": "sine", "freq": [600.0, 400.0], "length": 0.14, "decay": 48.0, "volume": 0.6, "attack": 0.001},
+		{"wave": "noise", "length": 0.02, "bandpass": [1600.0, 1.0], "decay": 180.0, "volume": 0.4,
+			"attack": 0.0005},
+	],
+}
+
 ## Three falling notes in D minor on a dark, muffled reed, then a long low D
 ## that sinks and wavers out over a deep boom: the forge going cold.
 const GAME_OVER_RECIPE := {
@@ -264,6 +308,10 @@ static func bank() -> Dictionary:
 		UNLOCK: {"files": [SYNTH_DIR + "/unlock.wav"], "jitter": 0.02, "voices": 2, "cooldown": 0.25},
 		FLIP: {"set": [SYNTH_DIR + "/flip_%d.wav", TAKES[FLIP]], "jitter": 0.05, "voices": 2},
 		REFUSE: {"files": [SYNTH_DIR + "/refuse.wav"], "jitter": 0.03, "voices": 1},
+		# Up to six land in half a second: each at its own pitch.
+		ORE_TICK: {"files": [SYNTH_DIR + "/ore_tick.wav"], "jitter": 0.12, "voices": 3},
+		MENU_CLICK: {"files": [SYNTH_DIR + "/menu_click.wav"], "jitter": 0.02, "voices": 2},
+		MENU_BACK: {"files": [SYNTH_DIR + "/menu_back.wav"], "jitter": 0.02, "voices": 2},
 		GAME_OVER: {"files": [SYNTH_DIR + "/game_over.wav"], "fixed": true, "important": true, "voices": 1},
 		GAME_OVER_VOICE: {"files": ["res://sfx/GameOverMarine.wav"], "db": GAME_OVER_VOICE_DB, "fixed": true,
 			"important": true, "voices": 1},
@@ -311,6 +359,9 @@ static func all() -> Dictionary:
 	out[&"heal_g"] = HEAL_G_RECIPE
 	out[&"unlock"] = UNLOCK_RECIPE
 	out[&"refuse"] = REFUSE_RECIPE
+	out[&"ore_tick"] = ORE_TICK_RECIPE
+	out[&"menu_click"] = MENU_CLICK_RECIPE
+	out[&"menu_back"] = MENU_BACK_RECIPE
 	out[&"game_over"] = GAME_OVER_RECIPE
 	out[&"shuffle"] = shuffle_recipe()
 	return out

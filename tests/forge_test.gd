@@ -3,8 +3,8 @@ extends WimiTestCase
 ## will become. In the real battle scene, with the mouse: each ore is spent to
 ## nothing and the counters, every card's greyed buttons and the buff lines are
 ## read from the nodes, with the numbers worked out from BattleRules. Then:
-## holding repeats and stops with the ore, pressing twice doesn't double the
-## speed, and everything fits the view without overlapping.
+## holding repeats, after a longer first wait, and stops with the ore, pressing
+## twice doesn't double the speed, and everything fits the view without overlapping.
 
 const VIEW: Rect2 = Rect2(0, 0, 1152, 648)
 const UPGRADE: String = "btnUpgrade"
@@ -86,6 +86,18 @@ func _mouse(control: Control, down: bool) -> void:
 func _click(control: Control) -> void:
 	_mouse(control, true)
 	_mouse(control, false)
+
+
+## `control` is pressed, or let go of, with the mouse or the accept key.
+func _hold(control: Control, down: bool, by_key: bool) -> void:
+	if !by_key:
+		_mouse(control, down)
+		return
+	control.grab_focus()
+	var event: InputEventAction = InputEventAction.new()
+	event.action = &"ui_accept"
+	event.pressed = down
+	tree.root.push_input(event)
 
 
 ## What the buff line must say for this card, from the rules.
@@ -254,7 +266,7 @@ func test_holding_repeats_and_stops_with_the_ore() -> void:
 	_mouse(_button(slot, BUFF_UP), false)
 
 	_mouse(_button(slot, REGENERATE), true)
-	await tree.create_timer(0.3).timeout
+	await tree.create_timer(0.5).timeout
 	check_eq(Global.stock.regenerate_ores, 2, "Regenerate acts once however long it's held")
 	_mouse(_button(slot, REGENERATE), false)
 
@@ -263,9 +275,27 @@ func test_holding_repeats_and_stops_with_the_ore() -> void:
 	_mouse(_button(slot, UPGRADE), true)
 	battle.continueGameScene()
 	var left: int = Global.stock.ores
-	await tree.create_timer(0.3).timeout
+	await tree.create_timer(0.5).timeout
 	check_eq(Global.stock.ores, left, "leaving the forge lets go of the button")
 	_mouse(_button(slot, UPGRADE), false)
+
+
+## A slow click spends one ore: the first repeat waits longer than the rest.
+func test_the_first_repeat_waits() -> void:
+	var battle: BattleScene = await _open_forge(9, 3, 9)
+	var slot: ForgeSlot = battle.forge.getSlots()[2]
+	for path: String in [UPGRADE, BUFF_UP] as Array[String]:
+		for by_key: bool in [false, true]:
+			var label: String = "%s by %s" % [path, "key" if by_key else "mouse"]
+			var stock: Callable = func() -> int: return Global.stock.ores if path == UPGRADE else Global.stock.buff_ores
+			var before: int = stock.call()
+			_hold(_button(slot, path), true, by_key)
+			check_eq(stock.call(), before - 1, "%s: one at once" % label)
+			check_near(slot.hold_timer.time_left, 0.3, 0.001, "%s: the next in 0.3 s" % label)
+			check(await wait_until(func() -> bool: return stock.call() == before - 2), "%s: it repeats" % label)
+			check_le(slot.hold_timer.time_left, 0.09, "%s: then every 0.09 s" % label)
+			_hold(_button(slot, path), false, by_key)
+			check(slot.hold_timer.is_stopped(), "%s: let go, it stops" % label)
 
 
 func test_pressing_twice_quickly_keeps_the_speed() -> void:

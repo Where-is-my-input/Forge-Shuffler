@@ -2,7 +2,7 @@ class_name FloorClear
 extends Node2D
 ## What clearing a floor looks like, until the forge opens: the banner, and the ore
 ## flying from where the enemy fell (behind the banner, which stays readable) to your
-## counter, which counts it up.
+## counter, which ticks and counts it up as each lands.
 ## Nothing waits for it, and clear() ends it at once.
 
 ## The banner is read first, then the ore leaves.
@@ -38,6 +38,7 @@ func play(ended: Dictionary, from: Vector2) -> void:
 ## `there` of the `ore` has reached the counter.
 func oreLanded(there: int, ore: int) -> void:
 	player.oreOnItsWay = ore - there
+	Sfx.play(BattleSounds.ORE_TICK)
 	if _bump != null:
 		_bump.kill()
 	growCounter(BUMP)

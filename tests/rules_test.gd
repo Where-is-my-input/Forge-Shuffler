@@ -402,11 +402,22 @@ func test_bleeding_hits_and_ticks() -> void:
 	check_eq(shielded.bleeding_turns, 1, "bleeding counts the damage after block: half of 9 is 4, 4 / 3 = 1")
 	var still: PlayerState = _bleeding(_player(10, 0), 3)
 	BattleRules.apply_hit(still, BattleRules.preview_hit(still, 1, false, true))
-	check(still.bleeding, "a weak bleeding hit while bleeding sets the turns to 0 but doesn't stop it")
-	check_eq(still.bleeding_turns, 0, "jam-build quirk: 0 turns left")
-	BattleRules.apply_bleed(still)
-	check(not still.bleeding, "one more tick, then it stops")
-	check_eq(still.bleeding_turns, 0, "at 0 turns, not below")
+	check_eq([still.bleeding, still.bleeding_turns], [true, 3], "a weak bleeding hit takes no turn off the 3 you have")
+	# The turns you have, the damage, then the turns after it and whether it wounds.
+	for case: Array in [[3, 7, 3, true], [2, 7, 2, true], [1, 7, 2, true], [1, 2, 1, false], [4, 15, 5, true]]:
+		var had: int = case[0]
+		var damage: int = case[1]
+		var again: PlayerState = _bleeding(_player(50, 0, 50), had)
+		var second: Dictionary = BattleRules.apply_hit(again, BattleRules.preview_hit(again, damage, false, true))
+		check_eq([again.bleeding, again.bleeding_turns, second["wounds"]], [true, case[2], case[3]], "%d turns left, then a bleeding hit of %d: the longer of the two" % [had, damage])
+		check_eq(BattleRules.bleed_turns_left(again), again.bleeding_turns, "and that many ticks to go")
+	# The turns a run starts with, or an old bleeding left, are not turns you have.
+	var fresh: PlayerState = _player(10, 0)
+	check_eq([fresh.bleeding, fresh.bleeding_turns], [false, PlayerState.START_BLEEDING_TURNS], "not bleeding, 3 turns written down")
+	BattleRules.apply_hit(fresh, BattleRules.preview_hit(fresh, 3, false, true))
+	check_eq([fresh.bleeding, fresh.bleeding_turns], [true, 1], "a first bleeding hit of 3 is one turn, not 3")
+	BattleRules.apply_bleed(fresh)
+	check_eq([fresh.bleeding, fresh.bleeding_turns], [false, 0], "one tick, then it stops")
 	check_eq(BattleRules.bleed_loss(_player(10, 0, 9)), 0, "10% of max HP 9 rounds down to 0")
 
 

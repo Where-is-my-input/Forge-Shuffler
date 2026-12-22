@@ -143,7 +143,7 @@ func _run_to(battle: BattleScene, floors: int) -> void:
 	battle.enemies.playTurn()
 	check(battle.flGameOver, "the hit kills you")
 	check(not battle.game_over_menu.visible, "the panel isn't up yet")
-	check_near(battle.timer_game_over.time_left, 5.0, 0.05, "but in 5 s")
+	check_near(battle.timer_game_over.time_left, 3.0, 0.05, "but in 3 s")
 	Engine.time_scale = FAST
 	check(await wait_until(func() -> bool: return battle.game_over_menu.visible, 4.0), "the panel comes")
 	Engine.time_scale = 1.0

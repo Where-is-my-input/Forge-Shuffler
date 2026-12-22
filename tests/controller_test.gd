@@ -343,7 +343,7 @@ func _forge(battle: BattleScene) -> void:
 	await _press("up", 2)
 	_check_on(second.btn_upgrade, "back up to Upgrade")
 	_send("confirm", true)
-	await tree.create_timer(0.3).timeout
+	await tree.create_timer(0.6).timeout
 	await _press("down")
 	var left: int = Global.ores
 	check_lt(left, 999, "%s: it repeated" % _name())

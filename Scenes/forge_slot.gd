@@ -7,7 +7,9 @@ extends Panel
 
 ## The card is drawn this much smaller than in the hand.
 const CARD_SCALE: float = 0.93
-## A held button acts again every this many seconds.
+## A held button acts again after this many seconds, so a slow click acts once...
+const FIRST_REPEAT_SECONDS: float = 0.3
+## ...and from then on every this many.
 const REPEAT_SECONDS: float = 0.09
 
 @onready var card_place: Control = $cardPlace
@@ -99,7 +101,9 @@ func regenerate() -> bool:
 ## Does `action` now, and again while the button is held and the ore lasts.
 func hold(action: Callable) -> void:
 	heldAction = action
-	hold_timer.start(REPEAT_SECONDS)
+	hold_timer.start(FIRST_REPEAT_SECONDS)
+	# Leaves the wait just started alone: only those after it take this.
+	hold_timer.wait_time = REPEAT_SECONDS
 	_on_hold_timer_timeout()
 
 

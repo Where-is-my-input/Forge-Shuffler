@@ -98,11 +98,6 @@ func test_bleeding_says_how_much_and_how_long() -> void:
 	_bleed(battle, 2)
 	var hp_after: int = BattleRules.preview_bleed(you)["hp_after"]
 	check_eq(_text(battle, "Bleeding/lblBleed"), "Bleeding: −%d HP for 2 turns" % (you.hp - hp_after), "what the next tick takes")
-	# A weak bleeding hit can leave 0 turns: you still bleed once more.
-	_bleed(battle, 0)
-	check_eq(_text(battle, "Bleeding/lblBleed"), "Bleeding: −3 HP for 1 turn", "0 turns left is one more tick")
-	battle.player.bleed()
-	check(not line.is_visible_in_tree(), "and only one")
 
 
 func test_a_buff_that_stops_the_bleeding_hides_the_line() -> void:
