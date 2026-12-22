@@ -37,7 +37,12 @@ func playTurn() -> void:
 	current().playTurn()
 
 
-## The enemy stops where it belongs, if there is one.
+## Where a killed enemy falls to.
+func fallenAt() -> Vector2:
+	return current().fallenAt()
+
+
+## The enemy stops where it belongs, or is gone if it was killed, if there is one.
 func rest() -> void:
 	if get_child_count() > 0:
 		current().rest()

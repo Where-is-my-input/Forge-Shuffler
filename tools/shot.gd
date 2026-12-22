@@ -30,7 +30,8 @@ extends SceneTree
 ##                      land)
 ##   --forge=<o/r/b>    battle only: then open the forge with this much ore, regenerate
 ##                      ore and buff ore (0/3/5; empty: what the run has)
-##   --floor=<n>        forge only: ... on reaching floor n (default 1)
+##   --floor=<n>        battle: on floor n, against the same enemy; with --forge: on reaching
+##                      floor n (default 1)
 ##   --forged=<n>       forge only: ... with the first n cards upgraded until their buff is
 ##                      on, some of them further
 ##   --pause=1          battle only: then pause

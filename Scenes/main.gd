@@ -12,6 +12,8 @@ const HIT_STOP_SECONDS: float = 0.07
 const BIG_HIT_SHAKE: float = 0.25
 ## The enemy's hit lands this long after you play your card.
 const HIT_SECONDS: float = 1.0
+## The forge opens this long after the card that killed the enemy.
+const FORGE_SECONDS: float = 3.0
 
 @onready var enemies: Enemies = $GameScene/Enemies
 @onready var player: Player = $GameScene/Player
@@ -25,6 +27,7 @@ const HIT_SECONDS: float = 1.0
 @onready var timer_game_over: Timer = $timerGameOver
 @onready var pops: HitPops = $GameScene/Pops
 @onready var effects: HitEffects = $GameScene/Effects
+@onready var floor_clear: FloorClear = $GameScene/FloorClear
 @onready var camera: BattleCamera = $Camera
 
 ## This battle's rules and state, drawing from Global's random number
@@ -32,6 +35,8 @@ const HIT_SECONDS: float = 1.0
 ## child's _ready (Player and Enemies read it there).
 var battle: BattleModel = BattleModel.new(Global.rng, Global.stock)
 var flGameOver: bool = false
+## What the floor just cleared gave (BattleModel.end_floor), until the forge opens.
+var floorEnded: Dictionary = {}
 
 
 func _ready() -> void:
@@ -48,7 +53,8 @@ func _ready() -> void:
 
 ## A card from the hand was played: the model does it all at once, and the card
 ## flies to its target, where cardLanded() shows it. A second after the click,
-## the enemy's turn, which it winds up for just before.
+## the enemy's turn, which it winds up for just before; or, if the card killed it
+## and the bleed tick didn't kill you, the floor is cleared.
 func cardAction(card: Card) -> void:
 	var played: Dictionary = battle.play_card(card.data)
 	player.endTurn(card, cardLanded.bind(played))
@@ -57,6 +63,9 @@ func cardAction(card: Card) -> void:
 	else:
 		enemies.windUp(HIT_SECONDS)
 	await get_tree().create_timer(HIT_SECONDS).timeout
+	# Still counting down to the forge: you live, and it has not opened early.
+	if !timer_floor_end.is_stopped():
+		clearFloor()
 	enemies.playTurn()
 
 
@@ -100,10 +109,19 @@ func enemyAction(_enemy: Enemy) -> void:
 		player.startTurn()
 
 
+## The floor is over for the model, and what it gave shows. The cards go back into
+## the deck, and the floor number goes up, as the forge opens (endFloor).
+func clearFloor() -> void:
+	floorEnded = battle.end_floor()
+	floor_clear.play(floorEnded, enemies.fallenAt())
+
+
+## On to the forge, or (Restart) to floor 0.
 func endFloor(flForge: bool = true) -> void:
 	stopFloorEndTimer()
 	enemies.die()
-	var ended: Dictionary = battle.end_floor()
+	var ended: Dictionary = floorEnded if !floorEnded.is_empty() else battle.end_floor()
+	floorEnded = {}
 	player.endFloor()
 	player.updateHUD()
 	updateHUD()
@@ -113,7 +131,7 @@ func endFloor(flForge: bool = true) -> void:
 
 
 func startFloorEndTimer() -> void:
-	timer_floor_end.start(3)
+	timer_floor_end.start(FORGE_SECONDS)
 
 
 func stopFloorEndTimer() -> void:
@@ -131,10 +149,16 @@ func updateHUD() -> void:
 	lbl_floor_record.text = str(battle.record)
 
 
+## Something opens over the battle, or it starts again: nothing is left half way.
+func clearEffects() -> void:
+	effects.clear()
+	floor_clear.clear()
+
+
 func gameOver() -> void:
 	game_over_menu.visible = true
 	camera.still()
-	effects.clear()
+	clearEffects()
 	game_scene.visible = false
 	# Which jingle is a sound choice, not a rule: Godot's global generator.
 	match randi_range(0, 1):
@@ -146,10 +170,11 @@ func gameOver() -> void:
 
 func _on_btn_restart_pressed() -> void:
 	battle.prepare_restart()
+	floorEnded = {}
 	endFloor(false)
 	flGameOver = false
 	game_over_menu.visible = false
-	effects.clear()
+	clearEffects()
 	enemies.restart()
 	player.restart()
 	game_scene.visible = true
@@ -160,7 +185,7 @@ func _on_btn_restart_pressed() -> void:
 
 func openForge() -> void:
 	camera.still()
-	effects.clear()
+	clearEffects()
 	pops.clear()
 	game_scene.visible = false
 	game_over_menu.visible = false
@@ -182,8 +207,10 @@ func _on_timer_floor_end_timeout() -> void:
 	endFloor(true)
 
 
+## You died. If your last card killed the enemy too, the floor is not cleared.
 func startGameOverTimer() -> void:
 	flGameOver = true
+	stopFloorEndTimer()
 	timer_game_over.start(5)
 
 

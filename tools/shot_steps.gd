@@ -138,6 +138,9 @@ func _set_numbers(battle: BattleScene) -> void:
 	var enemy_hp: Vector2i = _pair("enemy-hp", Vector2i(enemy.hp, enemy.max_hp))
 	enemy.hp = enemy_hp.x
 	enemy.max_hp = enemy_hp.y
+	if _options.has("floor"):
+		battle.battle.current_floor = _option("floor", "0").to_int()
+		battle.updateHUD()
 	battle.player.updateHUD()
 	battle.enemies.current().updateHud()
 

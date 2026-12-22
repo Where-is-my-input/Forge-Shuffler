@@ -14,14 +14,14 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows the banner from the start, for FADE_IN + HOLD + FADE_OUT seconds.
-func announce() -> void:
+## Shows the banner from the start, for FADE_IN + `hold` + FADE_OUT seconds.
+func announce(hold: float = HOLD) -> void:
 	clear()
 	visible = true
 	modulate.a = 0.0
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 1.0, FADE_IN)
-	_tween.tween_interval(HOLD)
+	_tween.tween_interval(hold)
 	_tween.tween_property(self, "modulate:a", 0.0, FADE_OUT)
 	_tween.tween_callback(hide)
 

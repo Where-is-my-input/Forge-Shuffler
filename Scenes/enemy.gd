@@ -3,8 +3,6 @@ extends Node2D
 ## The enemy's node: shows its EnemyData (art, HP, and under the HP bar what
 ## EnemyIntent says about it) and plays back what the cards do to it.
 
-const FADE_OUT_COLOR: Color = Color(0,0,0,1)
-const FADE_IN_COLOR: Color = Color(0,0,0,0)
 ## Hit: this far away from you and back, and white for this long, then fading.
 const RECOIL: Vector2 = Vector2(0, -12)
 const RECOIL_SECONDS: float = 0.24
@@ -28,6 +26,10 @@ const PAST_SECONDS: float = 0.16
 ## It stays on you for an instant, then goes home.
 const LUNGE_HOLD: float = 0.07
 const HOME_SECONDS: float = 0.32
+## Killed: it sinks this far, leaning over, and fades away meanwhile.
+const SINK: Vector2 = Vector2(0, 110)
+const FALL_LEAN: float = 0.22
+const FALL_SECONDS: float = 0.9
 ## The weakness pops this far over the damage.
 const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 
@@ -44,7 +46,6 @@ const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 @onready var hp_lag: BarLag = $HP/Lag
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
-@onready var timer_fadeout: Timer = $timerFadeout
 ## Where its picture is when nothing moves it.
 @onready var restPosition: Vector2 = sprite_2d.position
 @onready var restScale: Vector2 = sprite_2d.scale
@@ -53,7 +54,7 @@ const WEAKNESS_POP: Vector2 = Vector2(0, -78)
 var data: EnemyData = EnemyData.new()
 
 ## What moves its picture from there, together (place()): a card's hit knocks it
-## back, and its own attack moves it, grows it and leans it.
+## back, its own attack moves it, grows it and leans it, and its fall sinks it.
 var recoil: Vector2 = Vector2.ZERO:
 	set(value):
 		recoil = value
@@ -71,10 +72,18 @@ var lean: float = 0.0:
 		lean = value
 		place()
 
+## How far into its fall it is: 0 standing, 1 gone.
+var fall: float = 0.0:
+	set(value):
+		fall = value
+		place()
+
 ## The flash and the recoil.
 var _reaction: Tween
 ## The wind-up, the lunge and the way home.
 var _attack: Tween
+## The fall: null while it lives.
+var _fall: Tween
 
 
 func _ready() -> void:
@@ -85,7 +94,7 @@ func _ready() -> void:
 
 ## A card hit it (BattleRules.preview_card's keys): it flashes white and
 ## recoils, the damage pops off it, with "×2!" over it when its weakness made it
-## more, and it starts to fade if that killed it.
+## more, and it falls if that killed it.
 func showHit(played: Dictionary) -> void:
 	var damage: int = played["enemy_damage"]
 	var power: int = played["power"]
@@ -115,11 +124,15 @@ func flash() -> void:
 	_reaction.parallel().tween_method(setFlash, 1.0, 0.0, FLASH_SECONDS).set_delay(FLASH_HOLD)
 
 
-## Puts its picture where the recoil and the attack have it now.
+## Puts its picture where the recoil, the attack and the fall have it now. As it
+## falls its HP bar and what it could do fade with it.
 func place() -> void:
-	sprite_2d.position = restPosition + recoil + lunge
+	sprite_2d.position = restPosition + recoil + lunge + SINK * fall
 	sprite_2d.scale = restScale * lungeSize
-	sprite_2d.rotation = lean
+	sprite_2d.rotation = lean + FALL_LEAN * fall
+	for shown: CanvasItem in [sprite_2d, hp, intent_panel] as Array[CanvasItem]:
+		shown.modulate.a = 1.0 - fall
+		shown.visible = fall < 1.0
 
 
 ## Its hit lands in `seconds`: it draws back just before, then lunges at you. The
@@ -171,7 +184,11 @@ func stopAttack() -> void:
 
 
 ## No attack any more, at once: it is where it belongs, and its bar shows no loss.
+## If it was killed it is gone.
 func rest() -> void:
+	if _fall != null:
+		_fall.kill()
+		fall = 1.0
 	stopAttack()
 	lunge = Vector2.ZERO
 	lungeSize = 1.0
@@ -179,7 +196,7 @@ func rest() -> void:
 	hp_lag.reset()
 
 
-## How white its picture is, 0 to 1. Not how see-through: that's the fade-out's.
+## How white its picture is, 0 to 1. Not how see-through: that's the fall's.
 func setFlash(amount: float) -> void:
 	(sprite_2d.material as ShaderMaterial).set_shader_parameter(&"flash", amount)
 
@@ -226,9 +243,16 @@ func hidePreview() -> void:
 	hp_chunk.clear()
 
 
-## Killed: it fades away. (The floor has ended already: BattleScene.cardAction.)
+## Killed: it sinks and fades away, slowly at first, so the hit still shows. (The
+## floor has ended already: BattleScene.cardAction.)
 func die() -> void:
-	timer_fadeout.start(0.1)
+	_fall = create_tween()
+	_fall.tween_property(self, "fall", 1.0, FALL_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## Where it falls to, on screen.
+func fallenAt() -> Vector2:
+	return to_global(restPosition + SINK)
 
 
 func playTurn() -> void:
@@ -292,8 +316,3 @@ func showHeal(played: Dictionary) -> void:
 func _on_animation_player_animation_finished(_anim_name: Variant) -> void:
 	animation_player.play("none")
 	damaged.visible = false
-
-
-func _on_timer_fadeout_timeout() -> void:
-	sprite_2d.modulate.a -= 0.05
-	timer_fadeout.start(0.1)

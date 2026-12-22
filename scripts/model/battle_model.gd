@@ -9,9 +9,10 @@ extends RefCounted
 ## - The battle opens: new_deck(), draw(), new_enemy().
 ## - A turn: play_card() and discard_hand(); 1 s later bleed_tick() and, if
 ##   the enemy lives, enemy_turn(); 2 s after that, draw().
-## - The enemy dies: 3 s later end_floor() and the forge (upgrade(),
-##   buff_up(), regenerate()); Continue: new_enemy(), then draw().
-## - You die: game_over(); 5 s later the Game Over panel. Restart:
+## - The enemy dies: 1 s later bleed_tick() and, if you live, end_floor(); 2 s
+##   after that the forge (upgrade(), buff_up(), regenerate()); Continue:
+##   new_enemy(), then draw().
+## - You die, even if the enemy did too: game_over(); 5 s later the Game Over panel. Restart:
 ##   prepare_restart(), end_floor(), new_enemy(), revive_player(); 2 s later
 ##   draw().
 

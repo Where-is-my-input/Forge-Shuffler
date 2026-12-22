@@ -331,7 +331,4 @@ position = Vector2(589, 194)
 scale = Vector2(0.438227, 0.438227)
 sprite_frames = SubResource("SpriteFrames_j23hd")
 
-[node name="timerFadeout" type="Timer" parent="."]
-
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
-[connection signal="timeout" from="timerFadeout" to="." method="_on_timer_fadeout_timeout"]

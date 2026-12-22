@@ -30,6 +30,7 @@ var battle: BattleModel
 @onready var hp: ProgressBar = $HP
 @onready var view_cards: Node2D = $ViewCards
 @onready var hp_label: Label = $HP/hpLabel
+@onready var ore_sprite: Sprite2D = $oreSprite
 @onready var lbl_ore: Label = $oreSprite/lblOre
 @onready var lbl_block: Label = $Block/lblBlock
 @onready var shield: TextureRect = $Block/Shield
@@ -54,6 +55,12 @@ var battle: BattleModel
 
 var viewingCards: bool = false
 var deckCemeteryView: int = 0
+## Ore you already have (BattleModel) but that is still flying to the counter, which
+## leaves it out (FloorClear).
+var oreOnItsWay: int = 0:
+	set(value):
+		oreOnItsWay = value
+		showOre()
 
 
 func _ready() -> void:
@@ -178,7 +185,7 @@ func updateHUD() -> void:
 	hp.value = state.hp
 	# The killing hit or bleed can leave the model below 0.
 	hp_label.text = str(maxi(state.hp, 0), "/", state.max_hp)
-	lbl_ore.text = str("x", battle.stock.ores)
+	showOre()
 	lbl_block.text = tr("Block %d/%d") % [state.block, state.max_block]
 	var block_hint: String = tr("Each hit uses one. A hit no bigger than your block does almost nothing; a bigger one is halved.")
 	shield.tooltip_text = block_hint
@@ -186,6 +193,11 @@ func updateHUD() -> void:
 	var turns: int = BattleRules.bleed_turns_left(state)
 	bleeding_line.visible = state.bleeding
 	lbl_bleed.text = tr_n("Bleeding: −%d HP for %d turn", "Bleeding: −%d HP for %d turns", turns) % [BattleRules.bleed_loss(state), turns]
+
+
+## The ore that has reached the counter.
+func showOre() -> void:
+	lbl_ore.text = str("x", battle.stock.ores - oreOnItsWay)
 
 
 ## `played` was played: it flies to its target, then `arrived` is called, and the

@@ -136,7 +136,7 @@ func _check_view_at_rest(battle: BattleScene, label: String) -> void:
 
 func test_a_card_shows_its_hit_when_it_lands() -> void:
 	var sizes: Array[int] = []
-	for power: int in [2, 30]:
+	for power: int in [2, 29]:
 		var battle: BattleScene = await _open_battle(EnemyData.Kind.GREATO_DOGGO)
 		_check_view_at_rest(battle, "before")
 		var enemy: Enemy = battle.enemies.current()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bplb33joqk0ts"]
+[gd_scene load_steps=20 format=3 uid="uid://bplb33joqk0ts"]
 
 [ext_resource type="PackedScene" uid="uid://djb4gdcyp0a3y" path="res://Scenes/player.tscn" id="1_s2jqc"]
 [ext_resource type="Script" path="res://Scenes/main.gd" id="1_v77yw"]
@@ -14,6 +14,10 @@
 [ext_resource type="Script" path="res://Scenes/slash_mark.gd" id="13_slash"]
 [ext_resource type="Script" path="res://Scenes/hurt_edge.gd" id="14_edge"]
 [ext_resource type="Shader" path="res://Scenes/hurt_edge.gdshader" id="15_edge"]
+[ext_resource type="Script" path="res://Scenes/floor_clear.gd" id="16_clear"]
+[ext_resource type="Script" path="res://Scenes/floor_banner.gd" id="17_banner"]
+[ext_resource type="Script" path="res://Scenes/ore_flight.gd" id="18_flight"]
+[ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="19_panel"]
 
 [sub_resource type="ShaderMaterial" id="Material_edge"]
 resource_local_to_scene = true
@@ -94,6 +98,77 @@ z_index = 8
 [node name="Pops" type="Node2D" parent="GameScene"]
 z_index = 9
 script = ExtResource("11_pops")
+
+[node name="FloorClear" type="Node2D" parent="GameScene"]
+z_index = 9
+script = ExtResource("16_clear")
+
+[node name="OreFlight" type="Node2D" parent="GameScene/FloorClear"]
+script = ExtResource("18_flight")
+
+[node name="Banner" type="PanelContainer" parent="GameScene/FloorClear"]
+visible = false
+offset_left = 466.0
+offset_top = 272.0
+offset_right = 686.0
+offset_bottom = 356.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("19_panel")
+script = ExtResource("17_banner")
+
+[node name="Lines" type="VBoxContainer" parent="GameScene/FloorClear/Banner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="lblTitle" type="Label" parent="GameScene/FloorClear/Banner/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "Floor 0 cleared"
+horizontal_alignment = 1
+
+[node name="Gains" type="HBoxContainer" parent="GameScene/FloorClear/Banner/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="OreIcon" type="TextureRect" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="Ore" type="Label" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+
+[node name="RegenerateOreIcon" type="TextureRect" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="RegenerateOre" type="Label" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+
+[node name="BuffOreIcon" type="TextureRect" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="BuffOre" type="Label" parent="GameScene/FloorClear/Banner/Lines/Gains"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
 
 [node name="backdrop" type="ColorRect" parent="GameScene"]
 z_index = -16

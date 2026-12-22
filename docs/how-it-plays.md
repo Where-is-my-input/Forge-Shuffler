@@ -21,9 +21,12 @@ down, and so is every "÷" and "/" below.
    empty, the discard pile goes back into it.
 3. One second after you play, you bleed (if you are bleeding) and the enemy
    hits back. Two seconds after that you draw again.
-4. Killing the enemy ends the floor: three seconds later the floor goes up, you
-   get ore and the **forge** opens with every card of your deck.
-5. At 0 HP the run is over. Five seconds later the Game Over panel offers
+4. Killing the enemy ends the floor. A second after the card, once you have bled (if
+   you are bleeding), the floor is cleared and you get its ore; two seconds after that
+   the **forge** opens with every card of your deck.
+5. At 0 HP the run is over, even if the enemy died in the same turn: when your card
+   kills it and the bleed tick then kills you, no floor is cleared, there is no ore and
+   no forge. Five seconds later the Game Over panel offers
    **Restart** (back to floor 0, keeping your forged deck, ore, max HP, max
    block and the record) or **Main Menu** (a new deck; "all progress will be
    lost").
@@ -83,6 +86,14 @@ rolled then, so the wind-up is the same whatever comes. Then, by how it goes:
 
 The enemy goes back to its place. Opening the forge, Game Over and Restart end all of it at
 once; pausing holds it.
+
+**A floor cleared** (`Enemy.die`, `FloorClear`): as the killing card lands, the enemy leans
+over, sinks and fades away in just under a second, its HP bar and panel with it. Then, a
+second after you played, a banner says "Floor 3 cleared" (the number the battle showed) with
+what the floor gave under it, each ore with its icon: "+4 ore", "+1 regenerate ore", "+1 buff
+ore". Up to six ores fly from where the enemy fell to your ore counter, which jumps and counts
+up as they land. With no ore, the banner is alone. The banner fades just before the forge
+opens. Pausing holds all of it, out of sight under the menu.
 
 **The HP bars** go to their new value at once. What a hit, a card or a bleed tick took stays
 beside it in a lighter colour for a moment, then drains (`BarLag`); what a card you point at
