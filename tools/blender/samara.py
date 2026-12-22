@@ -64,7 +64,7 @@ def cape_bones(p):
     """The upper robe hangs from the chest; its sides are sleeves, and go up with the arms."""
     low = share(p, 480, 1000)
     side = lib.smoothstep(0.08, 0.30, abs(p.x - D.x(945)))
-    arm = low * side * 0.62
+    arm = low * side * 0.5
     return {"arm_l" if p.x < D.x(945) else "arm_r": arm, "chest": 1.0 - arm}
 
 
@@ -279,7 +279,7 @@ RAISED = both({"arm": {"roll": -66, "yaw": -12, "pitch": 8}, "fore": {"roll": -3
 LANDED = both({"arm": {"pitch": -64, "yaw": 10, "roll": -8}, "fore": {"pitch": -48, "yaw": 6}, "blade": {"pitch": 112, "roll": -38}},
               body={"pitch": 9, "yaw": 2}, chest={"pitch": 17, "yaw": 4}, head={"pitch": -14, "roll": 8, "yaw": -8}, hem={"yaw": 4})
 # And on, past each other.
-PAST = both({"arm": {"pitch": -46, "yaw": 30, "roll": 6}, "fore": {"pitch": -30, "yaw": 16}, "blade": {"pitch": 78, "roll": -92}},
+PAST = both({"arm": {"pitch": -46, "yaw": 22, "roll": 6}, "fore": {"pitch": -30, "yaw": 16}, "blade": {"pitch": 78, "roll": -92}},
             body={"pitch": 11, "yaw": 12}, chest={"pitch": 20, "yaw": 18}, head={"pitch": -12, "roll": 10, "yaw": -14}, hem={"yaw": 7})
 STRUCK = both({"arm": {"roll": -20, "yaw": 22, "pitch": -26}, "fore": {"roll": -10, "yaw": 14, "pitch": -16}, "blade": {"roll": -10, "yaw": 14}},
               body={"pitch": -8, "yaw": 9}, chest={"pitch": -17, "yaw": 14, "roll": -4}, head={"pitch": -22, "yaw": 16, "roll": -14}, hem={"yaw": -3})

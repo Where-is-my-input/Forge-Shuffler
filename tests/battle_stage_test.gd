@@ -244,12 +244,11 @@ func test_a_battle_loads_the_small_drawings_only() -> void:
 	for kind: int in 4:
 		for variant: int in 3:
 			var label: String = _become(battle, kind, variant)
-			var shown: Array = EnemyFigure.PICTURES[kind as EnemyData.Kind][variant]
-			check(not shown.is_empty(), "%s has its small copy" % label)
-			for picture: Texture2D in shown:
-				check_eq(maxi(picture.get_width(), picture.get_height()), 256, "%s: 256 pixels" % label)
-				pictures[picture.resource_path] = true
-	check_eq(pictures.size(), BIG_DRAWINGS.size(), "a copy of every drawing, each used once")
+			var picture: Texture2D = EnemyFigure.PICTURES[kind as EnemyData.Kind][variant]
+			var longest: int = 128 if EnemyFigure.MODELS.has(kind as EnemyData.Kind) else 256
+			check_eq(maxi(picture.get_width(), picture.get_height()), longest, "%s: %d pixels" % [label, longest])
+			pictures[picture.resource_path] = true
+	check_eq(pictures.size(), 12, "one for each of the 12, each used once")
 	for drawing: String in BIG_DRAWINGS:
 		check(ResourceLoader.exists("res://Art/%s.png" % drawing), "%s is still in Art/" % drawing)
 		check(not ResourceLoader.has_cached("res://Art/%s.png" % drawing), "%s, full size, isn't loaded" % drawing)

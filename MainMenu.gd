@@ -34,7 +34,14 @@ func prepareBattle() -> void:
 	var stage: BattleStage = STAGE.instantiate() as BattleStage
 	stage.z_index = RenderingServer.CANVAS_ITEM_Z_MIN
 	add_child(stage)
-	stage.stand(FIGURE.instantiate() as EnemyFigure)
+	# A cut-out and a model with bones: the shader is another one for each.
+	for kind: EnemyData.Kind in [EnemyData.Kind.ORC, EnemyData.Kind.SAMARA] as Array[EnemyData.Kind]:
+		var enemy: EnemyData = EnemyData.new()
+		enemy.kind = kind
+		var figure: EnemyFigure = FIGURE.instantiate() as EnemyFigure
+		stage.stand(figure)
+		figure.setup(enemy, stage.heightSeen(Vector3.ZERO, EnemyFigure.TALL[kind]))
+		figure.place(Vector3.ZERO, 1.0, 0.0, 0.0)
 	var tree: SceneTree = get_tree()
 	for frame: int in 3:
 		await tree.process_frame
