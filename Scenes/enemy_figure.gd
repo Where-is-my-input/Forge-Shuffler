@@ -11,6 +11,7 @@ extends Node3D
 const MODELS: Dictionary[EnemyData.Kind, PackedScene] = {
 	EnemyData.Kind.GREATO_DOGGO: preload("res://assets/enemies/greatodoggo.glb"),
 	EnemyData.Kind.SAMARA: preload("res://assets/enemies/samara.glb"),
+	EnemyData.Kind.ORC: preload("res://assets/enemies/orc.glb"),
 }
 ## By kind, then variant: a model's texture, or a cut-out's drawing.
 const PICTURES: Dictionary[EnemyData.Kind, Array] = {
@@ -27,9 +28,9 @@ const PICTURES: Dictionary[EnemyData.Kind, Array] = {
 		preload("res://assets/enemies/samara_2.png"),
 		preload("res://assets/enemies/samara_3.png")],
 	EnemyData.Kind.ORC: [
-		preload("res://assets/enemies/orc.png"),
-		preload("res://assets/enemies/orc2.png"),
-		preload("res://assets/enemies/orc3.png")],
+		preload("res://assets/enemies/orc_1.png"),
+		preload("res://assets/enemies/orc_2.png"),
+		preload("res://assets/enemies/orc_3.png")],
 }
 ## How tall each is on the screen, in the view's pixels, where nothing moves it.
 const TALL: Dictionary[EnemyData.Kind, float] = {

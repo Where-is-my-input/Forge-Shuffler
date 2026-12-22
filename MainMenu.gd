@@ -35,7 +35,7 @@ func prepareBattle() -> void:
 	stage.z_index = RenderingServer.CANVAS_ITEM_Z_MIN
 	add_child(stage)
 	# A cut-out and a model with bones: the shader is another one for each.
-	for kind: EnemyData.Kind in [EnemyData.Kind.ORC, EnemyData.Kind.SAMARA] as Array[EnemyData.Kind]:
+	for kind: EnemyData.Kind in [EnemyData.Kind.CHUPA_CU, EnemyData.Kind.SAMARA] as Array[EnemyData.Kind]:
 		var enemy: EnemyData = EnemyData.new()
 		enemy.kind = kind
 		var figure: EnemyFigure = FIGURE.instantiate() as EnemyFigure

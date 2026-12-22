@@ -28,6 +28,9 @@ class Patch:
 	var inside: PackedVector2Array
 	## What is inside this doesn't (empty: nothing is left out).
 	var outside: PackedVector2Array
+	## Its shape, for what is cut out of the picture, a flame: outside it the texture is see-through
+	## (empty: it fills its place).
+	var cut: PackedVector2Array
 	## It belongs to the head, which some drawings have lower.
 	var head: bool
 
@@ -80,6 +83,10 @@ func _init() -> void:
 		Variant3D.new("GreatoDoggo", "greatodoggo_1", 0.0, _doggo_face(Color8(38, 6, 8), Color8(255, 132, 96))),
 		Variant3D.new("GreatoDoggo2", "greatodoggo_2", 0.0, _doggo_face(Color8(20, 26, 6), Color8(255, 255, 190))),
 		Variant3D.new("GreatoDoggo3", "greatodoggo_3", 0.0, _doggo_face(Color8(12, 8, 26), Color8(255, 176, 255)))], _doggo_blocks())
+	paint(Vector2(1390, 1787), _orc_patches(), [
+		Variant3D.new("orc", "orc_1", 0.0, _orc_strokes(Color8(255, 26, 18), Color8(8, 20, 8), Color8(66, 12, 16))),
+		Variant3D.new("orc2", "orc_2", 0.0, _orc_strokes(Color8(255, 26, 18), Color8(18, 6, 4), Color8(96, 14, 18)), Color8(14, 6, 4)),
+		Variant3D.new("orc3", "orc_3", 0.0, _orc_strokes(Color8(255, 208, 40), Color8(2, 14, 26), Color8(58, 10, 30)), Color8(12, 12, 20))], _orc_blocks())
 	quit(1 if _failed else 0)
 
 
@@ -211,6 +218,78 @@ func _on_face(along: PackedVector2Array, wide: float, painted: Color) -> Stroke:
 	return Stroke.new(on, wide, painted)
 
 
+# --- The Orc --------------------------------------------------------------------------
+
+func _orc_patches() -> Array[Patch]:
+	# The skin of its face alone: its eyes, nose and mouth are modelled.
+	var face: Patch = Patch.new(Rect2i(0, 0, 48, 48), _rect(555, 370, 895, 700), [Vector2(612, 422), Vector2(700, 482), Vector2(790, 508),
+		Vector2(860, 518), Vector2(840, 560), Vector2(800, 596), Vector2(764, 650), Vector2(712, 676), Vector2(640, 680), Vector2(604, 652),
+		Vector2(576, 600), Vector2(572, 540), Vector2(588, 470)])
+	face.outside = [Vector2(590, 462), Vector2(660, 500), Vector2(700, 526), Vector2(792, 532), Vector2(786, 594), Vector2(742, 618),
+		Vector2(716, 656), Vector2(640, 672), Vector2(580, 640), Vector2(550, 560)]
+	# The fires, with tongues longer than the drawing's, where it goes to pieces.
+	var fire: Patch = Patch.new(Rect2i(48, 0, 40, 36), _rect(605, 85, 1095, 500), [Vector2(640, 372), Vector2(640, 260), Vector2(700, 200),
+		Vector2(800, 165), Vector2(900, 160), Vector2(935, 210), Vector2(960, 260), Vector2(1050, 290), Vector2(960, 410), Vector2(890, 468), Vector2(760, 440)])
+	fire.cut = [Vector2(618, 400), Vector2(608, 300), Vector2(646, 178), Vector2(676, 252), Vector2(738, 104), Vector2(776, 196), Vector2(888, 88),
+		Vector2(884, 186), Vector2(1062, 92), Vector2(990, 228), Vector2(1092, 238), Vector2(1016, 330), Vector2(958, 416), Vector2(896, 500), Vector2(760, 476)]
+	var glow: Patch = Patch.new(Rect2i(88, 0, 32, 28), _rect(490, -5, 795, 250), [Vector2(512, 170), Vector2(520, 64), Vector2(570, 30), Vector2(650, 12),
+		Vector2(720, 20), Vector2(752, 66), Vector2(730, 130), Vector2(690, 186), Vector2(604, 228), Vector2(576, 176), Vector2(540, 164)])
+	glow.cut = [Vector2(540, 236), Vector2(496, 168), Vector2(500, 52), Vector2(546, 96), Vector2(588, 4), Vector2(632, 58), Vector2(716, -4),
+		Vector2(708, 70), Vector2(790, 48), Vector2(744, 132), Vector2(772, 168), Vector2(690, 206), Vector2(616, 248)]
+	return [
+		face, fire, glow,
+		Patch.new(Rect2i(120, 0, 8, 28), [Vector2(532, 175), Vector2(566, 197), Vector2(521, 267), Vector2(487, 245)]),
+		Patch.new(Rect2i(0, 48, 40, 48), _rect(515, 680, 915, 1180), [Vector2(606, 696), Vector2(764, 696), Vector2(870, 745), Vector2(845, 840),
+			Vector2(852, 920), Vector2(832, 1000), Vector2(828, 1050), Vector2(872, 1122), Vector2(800, 1150), Vector2(640, 1158), Vector2(576, 1108),
+			Vector2(584, 1060), Vector2(568, 920), Vector2(538, 860), Vector2(536, 770)]),
+		Patch.new(Rect2i(40, 48, 48, 48), _rect(340, 1040, 1030, 1655), [Vector2(356, 1054), Vector2(470, 1070), Vector2(550, 1104), Vector2(640, 1178),
+			Vector2(760, 1176), Vector2(896, 1132), Vector2(912, 1165), Vector2(945, 1240), Vector2(970, 1440), Vector2(1012, 1550), Vector2(992, 1592),
+			Vector2(890, 1642), Vector2(840, 1636), Vector2(758, 1450), Vector2(712, 1368), Vector2(560, 1316), Vector2(420, 1288), Vector2(384, 1240),
+			Vector2(398, 1215), Vector2(388, 1110)]),
+		Patch.new(Rect2i(88, 48, 16, 32), _rect(355, 340, 475, 620), [Vector2(412, 352), Vector2(448, 372), Vector2(448, 490), Vector2(458, 555),
+			Vector2(434, 590), Vector2(374, 604), Vector2(380, 520), Vector2(396, 390)]),
+		Patch.new(Rect2i(104, 48, 24, 16), _rect(365, 550, 605, 770), [Vector2(462, 576), Vector2(580, 632), Vector2(560, 700), Vector2(526, 752),
+			Vector2(380, 622), Vector2(410, 594)]),
+		Patch.new(Rect2i(104, 64, 16, 24), _rect(850, 740, 1030, 1000), [Vector2(862, 756), Vector2(900, 760), Vector2(960, 838), Vector2(1008, 930),
+			Vector2(940, 962), Vector2(872, 900)]),
+		Patch.new(Rect2i(88, 80, 16, 32), _rect(165, 1045, 395, 1490), [Vector2(248, 1058), Vector2(342, 1056), Vector2(376, 1110), Vector2(376, 1225),
+			Vector2(342, 1234), Vector2(292, 1370), Vector2(254, 1470), Vector2(186, 1440), Vector2(214, 1250), Vector2(220, 1120)]),
+		Patch.new(Rect2i(0, 96, 28, 32), _rect(0, 1350, 290, 1635), [Vector2(76, 1374), Vector2(100, 1384), Vector2(170, 1450), Vector2(252, 1484),
+			Vector2(268, 1580), Vector2(258, 1614), Vector2(206, 1616), Vector2(130, 1564), Vector2(50, 1510), Vector2(16, 1478), Vector2(24, 1420)]),
+		Patch.new(Rect2i(28, 96, 20, 32), _rect(1250, 1485, 1390, 1790), [Vector2(1296, 1506), Vector2(1350, 1500), Vector2(1370, 1546), Vector2(1378, 1650),
+			Vector2(1376, 1750), Vector2(1290, 1764), Vector2(1278, 1650), Vector2(1262, 1620)]),
+		Patch.new(Rect2i(48, 96, 32, 24), _rect(855, 1535, 1340, 1750), [Vector2(884, 1664), Vector2(950, 1658), Vector2(1024, 1570), Vector2(1180, 1556),
+			Vector2(1280, 1530), Vector2(1320, 1560), Vector2(1250, 1624), Vector2(1080, 1680), Vector2(940, 1732)]),
+		# Its fist, out of the skin of its chest.
+		Patch.new(Rect2i(120, 64, 8, 24), _rect(740, 830, 800, 890))]
+
+
+## The iron band, its mouth, a tooth and the bone, what glows in its skull; what each variant has
+## of its own goes over these.
+func _orc_blocks() -> Dictionary[Rect2i, Color]:
+	return {
+		Rect2i(88, 28, 8, 8): Color8(142, 144, 150),
+		Rect2i(96, 28, 24, 8): Color8(20, 6, 6),
+		Rect2i(96, 36, 8, 8): Color8(20, 6, 8),
+		Rect2i(104, 36, 8, 8): Color8(250, 246, 232),
+		Rect2i(112, 36, 8, 8): Color8(255, 196, 96)}
+
+
+## Its eyes, the black round them, the raw end of its arm; the rivets of the band, the lines
+## between its fingers and the hottest of its fires.
+func _orc_strokes(eye: Color, line: Color, raw: Color) -> Array[Stroke]:
+	return [
+		Stroke.new([Vector2(92, 40), Vector2(92, 41)], 6.0, eye),
+		Stroke.new([Vector2(124, 40), Vector2(124, 41)], 6.0, line),
+		Stroke.new([Vector2(108, 45), Vector2(108, 47)], 3.0, raw),
+		Stroke.new([Vector2(88, 28.5), Vector2(96, 28.5)], 1.0, Color8(206, 208, 214)),
+		Stroke.new([Vector2(88, 35.5), Vector2(96, 35.5)], 1.6, Color8(52, 52, 58)),
+		Stroke.new([Vector2(92, 32), Vector2(92, 32.4)], 3.0, Color8(44, 44, 50)),
+		Stroke.new([Vector2(120, 69.5), Vector2(128, 69.5)], 1.8, line),
+		Stroke.new([Vector2(120, 75.5), Vector2(128, 75.5)], 1.8, line),
+		Stroke.new([Vector2(120, 81.5), Vector2(128, 81.5)], 1.8, line)]
+
+
 func _rect(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
 	return [Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)]
 
@@ -261,7 +340,12 @@ func _lay(picture: Image, drawing: Image, patch: Patch, to_pixels: Vector2, drop
 			filled[Vector2i(x, y)] = _nearest(found, Vector2i(x, y), size)
 	for at: Vector2i in filled:
 		var color: Color = found[at] if found.has(at) else _around(filled, at)
-		picture.set_pixelv(patch.place.position + at, darkest + color * (Color.WHITE - darkest))
+		var painted: Color = darkest + color * (Color.WHITE - darkest)
+		if not patch.cut.is_empty():
+			var part: Vector2 = (Vector2(at) + Vector2(0.5, 0.5)) / Vector2(size)
+			var spot: Vector2 = patch.corners[0].lerp(patch.corners[1], part.x).lerp(patch.corners[3].lerp(patch.corners[2], part.x), part.y)
+			painted.a = 1.0 if Geometry2D.is_point_in_polygon(spot, patch.cut) else 0.0
+		picture.set_pixelv(patch.place.position + at, painted)
 
 
 ## The average of the pixels round this one: what was filled in is plain cloth, without

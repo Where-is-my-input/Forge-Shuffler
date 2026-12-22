@@ -13,7 +13,8 @@ drawing itself, shrunk on the texture, falls on it by itself.
 
 Every bone turns about the game's own axes from the rest pose, in degrees: `pitch` + bows
 to you, `yaw` + turns its front to your right, `roll` + leans its top to your left; `move`
-is in metres. A hard edge everywhere: a face is lit as one, by the way it looks.
+is in metres; `size`, 1 if it isn't said, is how big it and what it carries are. A hard edge
+everywhere: a face is lit as one, by the way it looks.
 """
 
 import math
@@ -263,6 +264,7 @@ class Rig:
                 q = Quaternion((t.w, t.x, -t.z, t.y))
             bone.rotation_quaternion = q
             bone.location = lib.to_blender(s.get("move", (0, 0, 0)))
+            bone.scale = (s.get("size", 1.0),) * 3
 
     def take(self, name, keys, ease="BEZIER"):
         """A take of {seconds: pose}. A pose is the whole pose at that moment."""
@@ -270,10 +272,12 @@ class Rig:
         action = bpy.data.actions.new(name)
         action.use_fake_user = True
         self.arm.animation_data.action = action
+        # Only a take that says a size has any: the others stay as small as they were.
+        channels = ["rotation_quaternion", "location"] + (["scale"] if any("size" in s for spec in keys.values() for s in spec.values()) else [])
         for seconds, spec in keys.items():
             self.pose(spec)
             for bone in self.arm.pose.bones:
-                for channel in ("rotation_quaternion", "location"):
+                for channel in channels:
                     bone.keyframe_insert(channel, frame=seconds * FPS, group=bone.name)
         for curve in action.fcurves:
             for key in curve.keyframe_points:
@@ -328,7 +332,8 @@ def mixed(a, b, s):
             if k in ("move", "foot"):
                 pose[name][k] = Vector(p.get(k, (0, 0, 0))).lerp(Vector(q.get(k, (0, 0, 0))), s)
             else:
-                pose[name][k] = p.get(k, 0.0) * (1.0 - s) + q.get(k, 0.0) * s
+                usual = 1.0 if k == "size" else 0.0
+                pose[name][k] = p.get(k, usual) * (1.0 - s) + q.get(k, usual) * s
     return pose
 
 
@@ -342,10 +347,12 @@ class Stance:
     where its foot is: `foot`, metres from where it stands at rest; `held`, 0 to 1, how much
     the foot goes with the body instead of staying on the floor; `pitch`, `yaw` and `roll`,
     how it is turned. The knee keeps bending the way it does at rest.
-    `steady`: bones whose turn is said from the room, not from the bone that carries them."""
+    `steady`: bones whose turn is said from the room, not from the bone that carries them.
+    `swings`: its knees are hinges, which keep their axis through a whole stride. Without it a knee
+    keeps the side of the room it bends to, steadier for a leg that stays about where it is."""
 
-    def __init__(self, bones, legs, steady=()):
-        self.bones, self.legs, self.steady = bones, legs, steady
+    def __init__(self, bones, legs, steady=(), swings=False):
+        self.bones, self.legs, self.steady, self.swings = bones, legs, steady, swings
 
     def rest(self, bone):
         return Vector(self.bones[bone][1])
@@ -367,6 +374,8 @@ class Stance:
                 turns[bone] = carried @ q
                 places[bone] = places[parent] + carried @ (Vector(at) - self.rest(parent) + move)
             out[bone] = {"turn": q, "move": move}
+            if "size" in s:
+                out[bone]["size"] = s["size"]
         for leg, (thigh, shin, foot) in self.legs.items():
             s, body = spec.get(leg, {}), self.bones[thigh][0]
             hip, knee, ankle = self.rest(thigh), self.rest(shin), self.rest(foot)
@@ -383,7 +392,7 @@ class Stance:
             was = (ankle - hip).normalized()
             bends = (knee - hip) - was * (knee - hip).dot(was)
             bends.normalize()
-            side = carried @ bends
+            side = (carried @ was.cross(bends)).cross(to) if self.swings else carried @ bends
             side = (side - to * side.dot(to)).normalized()
             along = (upper ** 2 - lower ** 2 + d * d) / (2.0 * d)
             joint = start + to * along + side * math.sqrt(max(upper ** 2 - along ** 2, 0.0))
