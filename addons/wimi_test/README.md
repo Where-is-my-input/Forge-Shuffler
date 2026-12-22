@@ -94,6 +94,13 @@ step gets them, after `WIMI_GODOT_ARGS` (or its default), so the plain
 godot_args="--fixed-fps 60"
 ```
 
+**A test that changes `Engine.physics_ticks_per_second`** gets the new rate only
+from the next frame: on a busy PC a slow frame runs several steps at the old one
+back to back, and a position checked two `physics_frame`s later is wrong now and
+then. `await process_frame` after changing it (from MountainBall's
+`tests/ball_collision.gd`). To prove a test survives a slow frame, force one just
+before the change: `await process_frame`, `OS.delay_msec(120)`, `await physics_frame`.
+
 A step fails on a non-zero exit, on any `SCRIPT ERROR` in its log (but those
 its tests declared with `expect_script_error()`), or when it
 outlives the timeout. Other settings a game always wants can go in a one-line

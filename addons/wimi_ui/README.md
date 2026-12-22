@@ -319,6 +319,14 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   the lines a file breaks at 80 columns and keeps lists and short lines.
   About 90,000 characters in all: lay them out in pieces, not in one label.
 - `WimiHoldButton` (Button): `confirmed` after holding `hold_seconds`.
+- `WimiPressGuard` (Node, under a panel): for one that comes up by itself while
+  people play (an end screen, a reward). Each time the panel is shown its
+  buttons take nothing for `wait` seconds (1), dimmed, and longer while accept
+  or the mouse is still held, so the jump somebody was making doesn't pick the
+  first button; then `released`. Give it the panel's `focus` (WimiFocus); a
+  `WimiMenuScreen` needs nothing. `hold()` starts it again. It works paused and in
+  real seconds. Set which buttons are disabled before showing the panel or after
+  `released`, not in between; a panel that closes on Back asks `is_holding()` first.
 - `WimiIconFactory` (static): `icon(key, color, size, stroke)` cached,
   `register(key, svg_drawing)`, `from_svg()`, `has_icon()`; built-ins close,
   check, plus, minus, info, reset, play, back, next, lock, heart, bolt, move,
