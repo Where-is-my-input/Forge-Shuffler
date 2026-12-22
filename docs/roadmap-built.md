@@ -371,7 +371,7 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     hand dealt under a still mouse previews at once.
     - All the words come from `CardPreview` (`scripts/model/card_preview.gd`), worked out from
       `BattleRules.preview_card`; no rule changed. For later items: `BarChunk`
-      (`Scenes/bar_chunk.gd`) draws a from–to piece of any HP bar (N7, N12), `Card.setLifted()`
+      (now the library's `WimiBarChunk`) draws a from–to piece of any HP bar (N7, N12), `Card.setLifted()`
       is the one place to animate the lift (N10), and `HandCards.previewCard(card)` needs no
       mouse (N16). `tools/shot.gd` can now lift a card and set its kind, power and buff, and your
       HP, block and bleeding.

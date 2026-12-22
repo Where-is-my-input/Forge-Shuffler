@@ -114,12 +114,12 @@ func _panel(battle: BattleScene) -> Control:
 	return battle.get_node("GameScene/Player/Preview") as Control
 
 
-func _own_chunk(battle: BattleScene) -> BarChunk:
-	return battle.get_node("GameScene/Player/HP/Chunk") as BarChunk
+func _own_chunk(battle: BattleScene) -> WimiBarChunk:
+	return battle.get_node("GameScene/Player/HP/Chunk") as WimiBarChunk
 
 
-func _enemy_chunk(battle: BattleScene) -> BarChunk:
-	return battle.enemies.current().get_node("HP/Chunk") as BarChunk
+func _enemy_chunk(battle: BattleScene) -> WimiBarChunk:
+	return battle.enemies.current().get_node("HP/Chunk") as WimiBarChunk
 
 
 func _check_no_preview(battle: BattleScene, label: String) -> void:
@@ -193,14 +193,14 @@ func _buff_that_happened(card: CardData, you: PlayerState, before: Dictionary) -
 
 ## A chunk must run between these two HP values, where the bar's fill ends for
 ## each of them; none when nothing changes.
-func _check_chunk(chunk: BarChunk, from: int, to: int, max_value: int, label: String) -> void:
+func _check_chunk(chunk: WimiBarChunk, from: int, to: int, max_value: int, label: String) -> void:
 	check_eq(chunk.visible, from != to, "%s: a chunk shows only for a change (%d to %d)" % [label, from, to])
 	if from == to:
 		return
 	var bar: ProgressBar = chunk.get_parent() as ProgressBar
 	check_eq([chunk.from_value, chunk.to_value], [float(from), float(to)], "%s: the chunk's ends" % label)
 	check_eq(bar.max_value, float(max_value), "%s: the bar's scale" % label)
-	var rect: Rect2 = chunk.chunkRect()
+	var rect: Rect2 = Rect2(chunk.outline()[0], chunk.outline()[2] - chunk.outline()[0])
 	check_near(rect.position.x, bar.size.x * mini(from, to) / max_value, 9.0, "%s: the chunk's left edge" % label)
 	check_near(rect.end.x, bar.size.x * maxi(from, to) / max_value, 9.0, "%s: the chunk's right edge" % label)
 	check(chunk.get_index() < bar.get_node("hpLabel").get_index(), "%s: it is under the bar's number" % label)

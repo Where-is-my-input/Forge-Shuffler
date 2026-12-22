@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://bl0ebcehbx6qi" path="res://Art/slash.png" id="16_bgdhu"]
 [ext_resource type="Script" path="res://addons/wimi_ui/wimi_hover_tip.gd" id="21_hint"]
 [ext_resource type="StyleBox" path="res://Scenes/info_panel.tres" id="22_panel"]
-[ext_resource type="Script" path="res://Scenes/bar_chunk.gd" id="23_chunk"]
-[ext_resource type="Script" path="res://Scenes/bar_lag.gd" id="24_lag"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_bar_chunk.gd" id="23_chunk"]
+[ext_resource type="Script" path="res://addons/wimi_ui/wimi_bar_lag.gd" id="24_lag"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_track.tres" id="40_track"]
 [ext_resource type="StyleBox" path="res://Scenes/hp_fill.tres" id="41_fill"]
 

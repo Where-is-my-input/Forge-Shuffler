@@ -168,7 +168,7 @@ func _check_at_rest(battle: BattleScene, label: String) -> void:
 	check_eq(_flying(battle), 0, "%s: no sparks" % label)
 	for ore: GameTheme.Ore in GameTheme.Ore.values() as Array[GameTheme.Ore]:
 		var counter: OreCounter = battle.forge.counterOf(ore)
-		check_eq([counter.shaken, counter.offset_transform_enabled, counter.lbl_count.self_modulate], [0.0, false, Color.WHITE], "%s: counter %d is still" % [label, ore])
+		check_eq([counter.isShaking(), counter.offset_transform_enabled, counter.lbl_count.self_modulate], [false, false, Color.WHITE], "%s: counter %d is still" % [label, ore])
 
 
 # --- Tests -------------------------------------------------------------------
@@ -208,7 +208,7 @@ func test_a_buff_unlocking_lights_the_card_up_with_its_name() -> void:
 	check_eq(_took(), [UNLOCK] as Array[ForgeEffects.Effect], "Buff+ unlocks")
 	check(BattleSounds.UNLOCK in _heard, "with its bell")
 	for card: Card in [by_upgrade, by_buff] as Array[Card]:
-		var said: PopText = battle.forge.effects.nameOver(card)
+		var said: WimiPopText = battle.forge.effects.nameOver(card)
 		check(card.gilt > 0.0 and card.card_sprite.material != null, "both cards are gold at once")
 		if check(said != null, "with a name over each"):
 			check_eq(said.text, "%s Lvl 1" % BUFF_NAMES[card.data.buff], "that is its buff's")
@@ -299,9 +299,9 @@ func test_a_press_that_cant_be_paid_shakes_that_ore() -> void:
 		check_eq(_took(), [REFUSED] as Array[ForgeEffects.Effect], "%s: refused" % path)
 		check_eq(_heard, [BattleSounds.REFUSE] as Array[StringName], "%s: with one dull sound" % path)
 		for ore: GameTheme.Ore in GameTheme.Ore.values() as Array[GameTheme.Ore]:
-			check_eq(battle.forge.counterOf(ore).shaken > 0.0, ore == ores[path], "%s: only its own ore's counter shakes (%d)" % [path, ore])
+			check_eq(battle.forge.counterOf(ore).isShaking(), ore == ores[path], "%s: only its own ore's counter shakes (%d)" % [path, ore])
 		var reach: float = 0.0
-		while counter.shaken > 0.0:
+		while counter.isShaking():
 			reach = maxf(reach, absf(counter.offset_transform_position.x))
 			check_eq(counter.position, at, "%s: its place in the row stays" % path)
 			await tree.process_frame
@@ -369,7 +369,7 @@ func test_continue_in_the_middle_leaves_nothing_behind() -> void:
 		# Names are freed at the end of the frame.
 		check(battle.forge.effects.names.get_children().all(func(shown: Node) -> bool: return shown.is_queued_for_deletion()), "%s: the names go" % label)
 		check_eq(_flying(battle), 0, "%s: so do the sparks" % label)
-		check_eq(battle.forge.ore_counter.shaken, 0.0, "%s: the counter is still" % label)
+		check(not battle.forge.ore_counter.isShaking(), "%s: the counter is still" % label)
 		var hand: HandCards = battle.player.cards
 		for card: Card in battle.player.getDeckCards():
 			_check_clean(card, label)

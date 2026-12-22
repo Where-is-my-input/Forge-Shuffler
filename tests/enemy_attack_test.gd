@@ -334,12 +334,12 @@ func test_the_bars_show_what_was_lost_and_a_card_beside_it() -> void:
 	battle.player.cards.previewCard(_first_card(battle, CardData.Kind.ATTACK, 10))
 	check_eq([enemy.hp_chunk.visible, enemy.hp_chunk.from_value, enemy.hp_chunk.to_value], [true, 35.0, 25.0], "what the card would take")
 	check_eq([enemy.hp_lag.visible, enemy.hp_lag.from_value, enemy.hp_lag.to_value], [true, 60.0, 35.0], "beside what the last one took")
-	check_near(enemy.hp_chunk.chunkRect().end.x, enemy.hp_lag.chunkRect().position.x, 0.01, "side by side")
+	check_near(enemy.hp_chunk.outline()[1].x, enemy.hp_lag.outline()[0].x, 0.01, "side by side")
 	check_lt(enemy.hp_lag.get_index(), enemy.hp_chunk.get_index(), "the card's on top")
 	battle.player.cards.clearPreview()
 	check(enemy.hp_lag.visible and not enemy.hp_chunk.visible, "each goes on its own")
 
-	await tree.create_timer(BarLag.HOLD_SECONDS * 0.5).timeout
+	await tree.create_timer(player.hp_lag.hold_seconds * 0.5).timeout
 	check_eq(player.hp_lag.from_value, 60.0, "it stays whole for a moment")
 	check(await wait_until(func() -> bool: return player.hp_lag.from_value < 59.0, 1.0), "then it drains")
 	check_ge(player.hp_lag.from_value, 40.0, "down to where the bar is")

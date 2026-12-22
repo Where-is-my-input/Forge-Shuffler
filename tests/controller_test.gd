@@ -321,7 +321,7 @@ func _forge(battle: BattleScene) -> void:
 	check(first.hold_timer.is_stopped(), "%s: nothing is held any more" % _name())
 	forge.ore_counter.still()
 	await _press("confirm")
-	check_gt(forge.ore_counter.shaken, 0.0, "%s: pressed while grey, its counter shakes" % _name())
+	check(forge.ore_counter.isShaking(), "%s: pressed while grey, its counter shakes" % _name())
 
 	# The other two, on the next card.
 	await _press("right")

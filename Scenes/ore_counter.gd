@@ -3,22 +3,10 @@ extends PanelContainer
 ## One of the forge's three stocks: the ore's picture, its name and how many
 ## you have. Pointing at it (or the focus on it) says where the ore comes from and what it pays for.
 
-## Shaken when there isn't enough: how far to each side, how often and how long.
-const SHAKE_REACH: float = 9.0
-const SHAKE_SWINGS: float = 3.5
-const SHAKE_SECONDS: float = 0.36
-const SHORT_COLOR: Color = Color("ff6a5a")
-
 @onready var icon: TextureRect = $row/icon
 @onready var lbl_name: Label = $row/texts/lblName
 @onready var lbl_count: Label = $row/texts/lblCount
 
-## How much of a shake is left, from 1 to 0: at rest. It only changes how the
-## counter is drawn, never its place in the row.
-var shaken: float = 0.0:
-	set = setShaken
-
-var _shaking: Tween
 var _ring: StyleBox = GameTheme.focus_ring()
 
 
@@ -44,27 +32,19 @@ func showCount(count: int) -> void:
 	lbl_count.text = tr("x%d") % count
 
 
-## There isn't enough of it: it shakes from side to side, its number red.
+## There isn't enough of it: it shakes from side to side, its number red. Only how the
+## counter is drawn changes, never its place in the row.
 func shake() -> void:
-	still()
-	shaken = 1.0
-	_shaking = create_tween()
-	_shaking.tween_property(self, "shaken", 0.0, SHAKE_SECONDS)
+	WimiShake.play(self, lbl_count)
 
 
 ## At rest, at once.
 func still() -> void:
-	if _shaking != null:
-		_shaking.kill()
-	_shaking = null
-	shaken = 0.0
+	WimiShake.stop(self)
 
 
-func setShaken(left: float) -> void:
-	shaken = left
-	offset_transform_enabled = left > 0.0
-	offset_transform_position = Vector2.RIGHT * sin((1.0 - left) * SHAKE_SWINGS * TAU) * SHAKE_REACH * left
-	lbl_count.self_modulate = Color.WHITE.lerp(SHORT_COLOR, minf(left * 2.0, 1.0))
+func isShaking() -> bool:
+	return WimiShake.is_playing(self)
 
 
 func _make_custom_tooltip(for_text: String) -> Object:

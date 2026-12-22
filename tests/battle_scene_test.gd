@@ -79,7 +79,7 @@ func _text(battle: Node, path: String) -> String:
 ## What pops on screen, the oldest first.
 func _pops(battle: BattleScene) -> Array[String]:
 	var texts: Array[String] = []
-	for pop: PopText in battle.pops.getPops():
+	for pop: WimiPopText in battle.pops.pops():
 		texts.append(pop.text)
 	return texts
 

@@ -38,8 +38,8 @@ var battle: BattleModel
 @onready var timer_draw_hand: Timer = $timerDrawHand
 @onready var lbl_bleed: Label = $Bleeding/lblBleed
 @onready var pause_menu: PauseMenu = $PauseMenu
-@onready var hp_chunk: BarChunk = $HP/Chunk
-@onready var hp_lag: BarLag = $HP/Lag
+@onready var hp_chunk: WimiBarChunk = $HP/Chunk
+@onready var hp_lag: WimiBarLag = $HP/Lag
 @onready var preview_panel: PanelContainer = $Preview
 @onready var lbl_preview_effect: Label = $Preview/Lines/lblEffect
 @onready var lbl_preview_buff: Label = $Preview/Lines/lblBuff
@@ -143,7 +143,7 @@ func showPreview(card: Card) -> void:
 	if hp_after > state.hp:
 		# A +MaxHP buff raises the max first: the bar takes that scale already.
 		hp.max_value = preview.info["max_hp_after"]
-		hp_chunk.showRange(state.hp, hp_after)
+		hp_chunk.show_range(state.hp, hp_after)
 	main.enemies.showPreview(preview.info)
 
 
@@ -268,7 +268,7 @@ func showHit(hit: Dictionary) -> bool:
 func showLoss() -> void:
 	var shown: float = hp.value
 	updateHUD()
-	hp_lag.fallFrom(shown)
+	hp_lag.fall_from(shown)
 
 
 ## Pops `words` beside your HP bar.
@@ -277,7 +277,7 @@ func pop(words: String, color: Color, font_size: int = HitPops.WORD_SIZE) -> voi
 
 
 func sizeFor(amount: int) -> int:
-	return HitPops.sizeFor(amount, battle.player.max_hp)
+	return WimiPops.size_for(amount, battle.player.max_hp)
 
 
 ## Shows a played card's buff (BattleRules.preview_card's keys), before the

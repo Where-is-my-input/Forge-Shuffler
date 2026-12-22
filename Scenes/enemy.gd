@@ -45,8 +45,8 @@ const FIGURE: PackedScene = preload("res://Scenes/enemy_figure.tscn")
 @onready var lbl_hit: Label = $Intent/Lines/Hit/lblHit
 @onready var lbl_trait: Label = $Intent/Lines/lblTrait
 @onready var hp_label: Label = $HP/hpLabel
-@onready var hp_chunk: BarChunk = $HP/Chunk
-@onready var hp_lag: BarLag = $HP/Lag
+@onready var hp_chunk: WimiBarChunk = $HP/Chunk
+@onready var hp_lag: WimiBarLag = $HP/Lag
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var damaged: AnimatedSprite2D = $AnimationPlayer/damaged
 ## Its figure, in the battle's room (BattleStage).
@@ -107,10 +107,10 @@ func showHit(played: Dictionary) -> void:
 	if damage > power:
 		var multiplier: float = played["magic_multiplier"]
 		pops().pop(tr("×%s!") % EnemyIntent.numberText(multiplier), middle() + WEAKNESS_POP, HitPops.WEAKNESS_COLOR, HitPops.WEAKNESS_SIZE)
-	pops().pop(tr("−%d") % damage, middle(), HitPops.ENEMY_DAMAGE_COLOR, HitPops.sizeFor(damage, data.max_hp))
+	pops().pop(tr("−%d") % damage, middle(), HitPops.ENEMY_DAMAGE_COLOR, WimiPops.size_for(damage, data.max_hp))
 	var shown: float = hp.value
 	updateHud()
-	hp_lag.fallFrom(shown)
+	hp_lag.fall_from(shown)
 	Sfx.play(BattleSounds.ENEMY_HIT)
 	if played["enemy_dies"]:
 		die()
@@ -289,7 +289,7 @@ func showIntent() -> void:
 ## take, or the healing it would steal, as a chunk on its HP bar.
 func showPreview(preview: Dictionary) -> void:
 	var hp_after: int = preview["enemy_hp_after"]
-	hp_chunk.showRange(data.hp, hp_after)
+	hp_chunk.show_range(data.hp, hp_after)
 
 
 func hidePreview() -> void:
@@ -331,7 +331,7 @@ func setup(enemy: EnemyData) -> void:
 func showHeal(played: Dictionary) -> void:
 	var gained: int = played["enemy_heal_gained"]
 	if gained > 0:
-		pops().pop(tr("+%d") % gained, middle(), HitPops.HEAL_COLOR, HitPops.sizeFor(gained, data.max_hp))
+		pops().pop(tr("+%d") % gained, middle(), HitPops.HEAL_COLOR, WimiPops.size_for(gained, data.max_hp))
 	updateHud()
 
 

@@ -46,7 +46,7 @@ const NAME_OUTLINE: int = 10
 @onready var names: Node2D = $Names
 
 ## The unlocks' names on screen, one for each card at most.
-var _nameOf: Dictionary[Card, PopText] = {}
+var _nameOf: Dictionary[Card, WimiPopText] = {}
 var _nextBurst: int = 0
 
 
@@ -100,7 +100,7 @@ func clear() -> void:
 
 
 ## The name on screen over `card`, or null.
-func nameOver(card: Card) -> PopText:
+func nameOver(card: Card) -> WimiPopText:
 	if !_nameOf.has(card) || !is_instance_valid(_nameOf[card]) || _nameOf[card].is_queued_for_deletion():
 		return null
 	return _nameOf[card]
@@ -115,16 +115,16 @@ func getBursts() -> Array[CPUParticles2D]:
 ## Pops the unlock's name over the card; one still up there says the new words
 ## and stays, so a held button counts up in one place.
 func sayName(card: Card, words: String) -> void:
-	var shown: PopText = nameOver(card)
+	var shown: WimiPopText = nameOver(card)
 	if shown != null:
-		shown.sayAgain(words)
+		shown.say_again(words)
 		return
-	shown = PopText.new()
+	shown = WimiPopText.new()
 	names.add_child(shown)
 	shown.add_theme_constant_override(&"outline_size", NAME_OUTLINE)
 	shown.say(words, HitPops.WEAKNESS_COLOR, NAME_SIZE)
 	shown.start = card.place + NAME_FROM - shown.size / 2.0
-	shown.rise()
+	shown.go()
 	_nameOf[card] = shown
 
 

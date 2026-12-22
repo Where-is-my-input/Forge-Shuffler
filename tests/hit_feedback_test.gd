@@ -89,16 +89,16 @@ func _enemy_hits(battle: BattleScene, roll: int) -> void:
 
 func _texts(battle: BattleScene) -> Array[String]:
 	var texts: Array[String] = []
-	for pop: PopText in battle.pops.getPops():
+	for pop: WimiPopText in battle.pops.pops():
 		texts.append(pop.text)
 	return texts
 
 
-func _font_size(pop: PopText) -> int:
+func _font_size(pop: WimiPopText) -> int:
 	return pop.get_theme_font_size(&"font_size")
 
 
-func _color(pop: PopText) -> Color:
+func _color(pop: WimiPopText) -> Color:
 	return pop.get_theme_color(&"font_color")
 
 
@@ -108,8 +108,8 @@ func _check_apart_until_gone(battle: BattleScene, label: String) -> void:
 	var view: Rect2 = battle.get_viewport_rect()
 	var touched: int = 0
 	var outside: int = 0
-	while not battle.pops.getPops().is_empty():
-		var pops: Array[PopText] = battle.pops.getPops()
+	while not battle.pops.pops().is_empty():
+		var pops: Array[WimiPopText] = battle.pops.pops()
 		for i: int in pops.size():
 			var rect: Rect2 = pops[i].get_global_rect()
 			if not view.encloses(rect):
@@ -158,10 +158,10 @@ func test_a_card_shows_its_hit_when_it_lands() -> void:
 		check_eq(WimiHitStop.is_active(), big, "%s: the game holds still for a big hit only" % label)
 		check_eq(Engine.time_scale < 1.0, big, "%s: by its clock" % label)
 		check_eq(battle.camera.shake.trauma > 0.0, big, "%s: which shakes a little too" % label)
-		var pops: Array[PopText] = battle.pops.getPops()
+		var pops: Array[WimiPopText] = battle.pops.pops()
 		check_gt(_font_size(pops[0]), _font_size(pops[1]), "%s: ×2! is the bigger one" % label)
 		sizes.append(_font_size(pops[1]))
-		check(pops.all(func(pop: PopText) -> bool: return pop.mouse_filter == Control.MOUSE_FILTER_IGNORE), "%s: they don't take the mouse" % label)
+		check(pops.all(func(pop: WimiPopText) -> bool: return pop.mouse_filter == Control.MOUSE_FILTER_IGNORE), "%s: they don't take the mouse" % label)
 
 		await _check_apart_until_gone(battle, label)
 		check_eq(Engine.time_scale, 1.0, "%s: the clock is back" % label)
@@ -220,7 +220,7 @@ func test_heals_and_block_pop_what_was_gained() -> void:
 	var battle: BattleScene = await _open_battle(EnemyData.Kind.CHUPA_CU, 1)
 	var expected: Dictionary = BattleRules.preview_card(_made(CardData.Kind.HEAL, 20), battle.battle.player, battle.battle.enemy)
 	await _land(_play(battle, CardData.Kind.HEAL, 20))
-	var pops: Array[PopText] = battle.pops.getPops()
+	var pops: Array[WimiPopText] = battle.pops.pops()
 	check_eq(_texts(battle), ["+%d" % expected["enemy_heal_gained"], "+%d" % expected["heal_gained"]] as Array[String], "what it stole, and what you got")
 	check_eq([_color(pops[0]), _color(pops[1])], [HitPops.HEAL_COLOR, HitPops.HEAL_COLOR], "both as heals")
 	check(pops[0].position.x > battle.enemies.current().middle().x - 100.0, "its own on it")
@@ -311,7 +311,7 @@ func test_a_bleed_tick_and_the_hit_after_it_pop_apart() -> void:
 	battle.player.bleed()
 	_enemy_hits(battle, 31)
 	check_eq(_texts(battle), ["Block +2", "−10", "−31"] as Array[String], "the block, the tick, the hit")
-	var pops: Array[PopText] = battle.pops.getPops()
+	var pops: Array[WimiPopText] = battle.pops.pops()
 	check_eq([_color(pops[1]), _color(pops[2])], [HitPops.BLEED_COLOR, HitPops.DAMAGE_COLOR], "the tick in the bleed's colour")
 	check_gt(_font_size(pops[2]), _font_size(pops[1]), "the harder one is bigger")
 	await _check_apart_until_gone(battle, "three at once")
