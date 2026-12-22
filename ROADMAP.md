@@ -164,7 +164,7 @@ quick, and N20 will build on those scenes.
   questions, respond them to keep going and I'll review them later during play testing"). Each is easy
   to undo if you answer otherwise.
   - A held forge button waits 0.3 s before it repeats, then repeats every 0.09 s as today, so a slow
-    click on Buff+ or Regenerate spends one ore (N8).
+    click on Upgrade or Buff+ spends one ore. (Regenerate never repeats.) (N8)
   - A new bleeding hit never shortens the bleeding you have: you keep the longer of the two (N7).
   - The Game Over panel comes 3 s after you die, not 5 (N15).
   - Each ore that lands on the counter ticks softly (N13).
