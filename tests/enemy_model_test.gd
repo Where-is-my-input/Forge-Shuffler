@@ -215,6 +215,25 @@ func test_the_greato_doggo_bites() -> void:
 	check_lt(rad_to_deg(skeleton.get_bone_pose_rotation(jaw).get_angle()), 6.0, "and is shut as the hit lands")
 
 
+## At rest its mouth is shut behind the grin, which is in front of the real teeth; the grin is out of
+## the way whenever the mouth is open.
+func test_the_greato_doggo_grins_at_rest() -> void:
+	var figure: EnemyFigure = _figure(EnemyData.Kind.GREATO_DOGGO)
+	var skeleton: Skeleton3D = figure.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var grin: int = skeleton.find_bone("grin")
+	var home: Vector3 = skeleton.get_bone_rest(grin).origin
+	var idle: Animation = figure.takes.get_animation(EnemyFigure.IDLE)
+	var strayed: float = 0.0
+	for look: int in LOOKS:
+		figure.play(EnemyFigure.IDLE, idle.length * look / LOOKS)
+		strayed = maxf(strayed, skeleton.get_bone_pose_position(grin).distance_to(home))
+	check_lt(strayed, 0.01, "at rest the grin stays in its place")
+	figure.play(EnemyFigure.STRIKE, Enemy.LUNGE_SECONDS * 0.5)
+	check_gt(skeleton.get_bone_pose_position(grin).distance_to(home), 0.3, "in the bite it is out of the way")
+	figure.play(EnemyFigure.STRIKE, figure.takes.get_animation(EnemyFigure.STRIKE).length)
+	check_lt(skeleton.get_bone_pose_position(grin).distance_to(home), 0.01, "and back when it is home")
+
+
 func test_the_idle_goes_round() -> void:
 	for kind: EnemyData.Kind in EnemyFigure.MODELS:
 		var figure: EnemyFigure = _figure(kind)

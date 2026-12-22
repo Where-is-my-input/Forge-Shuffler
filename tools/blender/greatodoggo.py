@@ -2,7 +2,7 @@
 
     "/i/Blender/blender.exe" -b --factory-startup -P tools/blender/greatodoggo.py
 
-writes assets/enemies/greatodoggo.glb: a mesh on 23 bones and the takes `idle`, `draw_back`,
+writes assets/enemies/greatodoggo.glb: a mesh on 24 bones and the takes `idle`, `draw_back`,
 `strike`, `hit` and `fall`. It is modelled over Art/GreatoDoggo.png, in units of 2268 by 1624
 (figurelib.py), and textured by tools/paint_enemies.gd, which has the patches below too:
 moving one means changing both.
@@ -10,7 +10,8 @@ moving one means changing both.
 It stands a little turned, its head nearer to you than its tail, and its feet are all on the
 floor: in the drawing the hind ones are higher. Its head is HEAD times as big as drawn.
 Its mouth is a real one: the upper teeth are the head's, the lower ones the jaw's, and it is
-red inside.
+red inside. At rest it is shut behind `grin`, five plain teeth with a gap between them that is a
+whole big pixel wide from where you stand; every pose with the mouth open puts that away (HIDDEN).
 
 `strike` is a bite: the jaw is at its widest halfway to you and shut STRIKE_LANDS seconds in,
 as Enemy.LUNGE_SECONDS says.
@@ -64,13 +65,13 @@ LEGS = {
     "fore_n": {"z": 0.36, "drop": 4, "shade": 1.0, "patch": FORE, "shift": (0, 0), "sides": 5, "turns": (930, 1240, 1480),
                "rings": [(820, 775, 82, 0.09), (960, 772, 100, 0.13), (1110, 748, 82, 0.11), (1240, 757, 54, 0.085),
                          (1345, 798, 54, 0.08), (1470, 830, 56, 0.085), (1545, 812, 100, 0.12), (1620, 800, 112, 0.13)]},
-    "fore_f": {"z": -0.12, "drop": 22, "shade": 0.72, "patch": FORE, "shift": (215, 0), "sides": 5, "turns": (930, 1240, 1480),
+    "fore_f": {"z": -0.12, "drop": 22, "shade": 0.72, "patch": FORE, "shift": (215, 0), "sides": 4, "turns": (930, 1240, 1480),
                "rings": [(800, 570, 60, 0.09), (940, 545, 80, 0.11), (1090, 540, 72, 0.10), (1240, 556, 47, 0.08), (1470, 537, 48, 0.08),
                          (1540, 545, 96, 0.11), (1602, 550, 126, 0.12)]},
     "hind_n": {"z": 0.02, "drop": 70, "shade": 1.0, "patch": HIND, "shift": (0, 0), "sides": 5, "turns": (800, 1230, 1455),
                "rings": [(700, 1610, 100, 0.12), (840, 1596, 132, 0.17), (970, 1590, 108, 0.17), (1110, 1668, 98, 0.13),
                          (1240, 1806, 76, 0.09), (1340, 1846, 48, 0.075), (1450, 1868, 56, 0.08), (1510, 1842, 88, 0.11), (1553, 1838, 98, 0.12)]},
-    "hind_f": {"z": -0.50, "drop": 62, "shade": 0.72, "patch": HIND, "shift": (330, 0), "sides": 5, "turns": (860, 1250, 1440),
+    "hind_f": {"z": -0.50, "drop": 62, "shade": 0.72, "patch": HIND, "shift": (330, 0), "sides": 4, "turns": (860, 1250, 1440),
                "rings": [(850, 1390, 95, 0.13), (1000, 1395, 100, 0.13), (1130, 1380, 78, 0.10), (1260, 1432, 48, 0.08),
                          (1430, 1420, 52, 0.08), (1495, 1385, 90, 0.10), (1561, 1370, 98, 0.12)]},
 }
@@ -100,6 +101,7 @@ BONES = {
     "neck": ("chest", D.at(690, 680, leans(690))),
     "head": ("neck", head_at(430, 540, 0.05)),
     "jaw": ("head", head_at(418, 645, 0.20)),
+    "grin": ("head", head_at(418, 740, 0.45)),
     "ear_l": ("head", head_at(195, 320, 0.12)),
     "ear_r": ("head", head_at(645, 320, 0.12)),
     "tail_a": ("hips", D.at(1680, 690, leans(1680))),
@@ -439,6 +441,27 @@ def mouth(body):
     body.skin(jaw_bones, 1.7, 0.6)
     teeth(LOWER, UPPER, 6, lambda i: (0.80, 1.5), 0.03)
 
+    # The grin as it is seen at rest: five teeth side by side, with a gap a big pixel wide between
+    # them, in front of the real ones. It ducks into the skull when the mouth opens (HIDDEN).
+    hinge_at, shut = Vector(BONES["jaw"][1]), figure.turned({"pitch": SHUT})
+
+    def across(line, x):
+        for a, b in zip(line, line[1:]):
+            if x <= b[0]:
+                break
+        return tuple(p + (q - p) * (x - a[0]) / (b[0] - a[0]) for p, q in zip(a, b))
+    first, last, gap = 278, 560, 14
+    wide = (last - first - 4 * gap) / 5
+    cuts = [UPPER[0][0], first]
+    for i in range(5):
+        cuts += [cuts[-1] + wide, cuts[-1] + wide + gap] if i < 4 else [last, UPPER[-1][0]]
+    body.skin("grin", 2.0, 0.6)
+    out = Vector((0, 0, 0.035))
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        top = [head_at(*across(UPPER, x)) + out for x in (a, b)]
+        low = [hinge_at + shut @ (head_at(*across(LOWER, x)) - hinge_at) + out for x in (b, a)]
+        body.tidy(top + low, [(tx + tw / 2, ty + 3) if i % 2 else dark] * 4, (0, 0, 1))
+
 
 # --- What it does -----------------------------------------------------------------------
 
@@ -455,8 +478,8 @@ def idle():
             "hips": {"move": (0.010 * wave(0.4), -0.012 + 0.012 * wave(0, 2), 0), "yaw": 1.5 * wave(0.5)},
             "chest": {"roll": 1.6 * wave(0.4, 2), "yaw": 2.5 * wave(0.9), "move": (0, 0.012 * wave(0.3, 2), 0)},
             "neck": {"roll": 2.5 * wave(0.9, 2), "yaw": 4.0 * wave(1.3)},
-            "head": {"roll": 5.0 * wave(1.6), "yaw": 5.0 * wave(2.2), "pitch": 2.0 + 3.0 * wave(1.4, 2)},
-            "jaw": {"pitch": 3.0 + 3.0 * wave(2.0, 2)},
+            "head": {"roll": 5.0 * wave(1.6), "yaw": REST["head"]["yaw"] + 3.0 * wave(2.2), "pitch": 2.0 + 3.0 * wave(1.4, 2)},
+            "jaw": {"pitch": SHUT + 1.0 + 1.0 * wave(2.0, 2)},
             "ear_l": {"roll": 4.0 * wave(0.5, 3) + 16.0 * flick, "pitch": -14.0 * flick},
             "ear_r": {"roll": 4.0 * wave(1.7, 3), "pitch": 3.0 * wave(0.2, 2)},
             "tail_a": {"roll": 4.0 * wave(0.2, 2), "yaw": 7.0 * wave(0.0)},
@@ -465,20 +488,30 @@ def idle():
     return keys
 
 
+# At rest its face is turned to where you stand, not straight ahead, and its mouth is shut tight.
+SHUT = -8.0
+REST = {"head": {"yaw": 14}, "jaw": {"pitch": SHUT}}
+# The grin of its rest, out of the way of the open mouth.
+HIDDEN = {"move": (0, 0.32, -0.40)}
+
+
 # Down on its hind legs, its head low between its paws, the mouth opening.
 CROUCHED = {
+    "grin": HIDDEN,
     "hips": {"move": (0.16, -0.40, -0.10), "roll": 2, "yaw": 16}, "chest": {"roll": 9, "yaw": 10, "move": (0.05, 0, 0)}, "neck": {"roll": 14, "yaw": 4},
     "head": {"pitch": 14, "roll": 5, "yaw": 3}, "jaw": {"pitch": 38}, "ear_l": {"roll": 28, "pitch": -20}, "ear_r": {"roll": -28, "pitch": -20},
     "tail_a": {"roll": 22, "yaw": -10}, "tail_b": {"roll": 14, "yaw": -8}, "tail_c": {"roll": 16},
     "fore_n": {"foot": (-0.10, 0, 0.12)}, "fore_f": {"foot": (-0.06, 0, 0.02)}}
 # In the air: the mouth as wide as it goes, the upper half of it thrown back.
 GAPING = {
+    "grin": HIDDEN,
     "hips": {"move": (-0.08, -0.10, 0.30), "roll": -14, "yaw": 34}, "chest": {"roll": -8, "yaw": 16}, "neck": {"roll": -6, "yaw": 8, "move": (-0.02, 0.04, 0.06)},
     "head": {"pitch": -24, "roll": -4, "yaw": 0}, "jaw": {"pitch": 66, "move": (0, -0.03, 0)}, "ear_l": {"roll": 34, "pitch": -40}, "ear_r": {"roll": -34, "pitch": -40},
     "tail_a": {"roll": -14, "yaw": -16}, "tail_b": {"roll": -10, "yaw": -12}, "tail_c": {"roll": -14},
     "fore_n": {"foot": (0.12, 0.34, 0.26), "held": 0.9, "pitch": -30}, "fore_f": {"foot": (-0.26, 0.26, 0.02), "held": 0.9, "pitch": -30}}
 # Shut on you.
 BITTEN = {
+    "grin": HIDDEN,
     "hips": {"move": (-0.14, -0.06, 0.38), "roll": -11, "yaw": 40}, "chest": {"roll": -3, "yaw": 20}, "neck": {"roll": -2, "yaw": 10, "move": (-0.03, 0.04, 0.12)},
     "head": {"pitch": 3, "roll": 4, "yaw": 0}, "jaw": {"pitch": -2}, "ear_l": {"roll": 14, "pitch": -30}, "ear_r": {"roll": -14, "pitch": -30},
     "tail_a": {"roll": -8, "yaw": -20}, "tail_b": {"roll": -14, "yaw": -16}, "tail_c": {"roll": -20, "yaw": -8},
@@ -487,18 +520,21 @@ BITTEN = {
 SHAKEN = dict(BITTEN, head={"pitch": 8, "roll": -20, "yaw": -14}, hips={"move": (-0.10, -0.12, 0.36), "roll": -4, "yaw": 16}, chest={"roll": 2, "yaw": 6},
               neck={"roll": 6, "yaw": 0, "move": (0.02, 0, 0.10)}, jaw={"pitch": 12})
 STRUCK = {
+    "grin": HIDDEN,
     "hips": {"move": (0.10, -0.08, -0.12), "roll": -4, "yaw": -8}, "chest": {"roll": -7, "yaw": -9, "pitch": -5}, "neck": {"roll": -10, "yaw": -4, "move": (-0.10, 0.02, 0.14)},
     "head": {"pitch": -14, "roll": -24, "yaw": 36}, "jaw": {"pitch": 30}, "ear_l": {"roll": 26, "pitch": -34}, "ear_r": {"roll": -20, "pitch": -34},
     "tail_a": {"roll": -16, "yaw": 14}, "tail_b": {"roll": -18, "yaw": 10}, "tail_c": {"roll": -24}}
 SWAYED = {
-    "hips": {"move": (0.03, -0.06, -0.03), "yaw": 2}, "chest": {"roll": 3, "yaw": 2}, "neck": {"roll": 5}, "head": {"pitch": 12, "roll": 8, "yaw": -8}, "jaw": {"pitch": 6},
+    "hips": {"move": (0.03, -0.06, -0.03), "yaw": 2}, "chest": {"roll": 3, "yaw": 2}, "neck": {"roll": 5}, "head": {"pitch": 12, "roll": 8, "yaw": 4}, "jaw": {"pitch": -2},
     "ear_l": {"roll": -6}, "ear_r": {"roll": 6}, "tail_a": {"roll": 5, "yaw": -4}, "tail_b": {"roll": 8}, "tail_c": {"roll": 12}}
 # Its legs go from under it, front first.
 BUCKLED = {
+    "grin": HIDDEN,
     "hips": {"move": (0.02, -0.36, 0), "roll": 6}, "chest": {"roll": 12, "pitch": 4}, "neck": {"roll": 12}, "head": {"pitch": 14, "roll": 16, "yaw": 14}, "jaw": {"pitch": 18},
     "ear_l": {"roll": 18, "pitch": -10}, "ear_r": {"roll": -24, "pitch": -10}, "tail_a": {"roll": -10}, "tail_b": {"roll": -14}, "tail_c": {"roll": -10},
     "fore_n": {"foot": (-0.20, 0, 0.10)}, "fore_f": {"foot": (-0.24, 0, 0)}, "hind_n": {"foot": (0.12, 0, 0.08)}, "hind_f": {"foot": (0.10, 0, 0)}}
 LYING = {
+    "grin": HIDDEN,
     "hips": {"move": (0.02, -0.95, 0.02), "roll": 1, "pitch": 12}, "chest": {"roll": 6, "pitch": 8}, "neck": {"roll": 10, "move": (-0.04, 0.02, 0.10)},
     "head": {"pitch": -6, "roll": 20, "yaw": 10}, "jaw": {"pitch": 14}, "ear_l": {"roll": 34, "pitch": 10}, "ear_r": {"roll": -34, "pitch": 6},
     "tail_a": {"roll": -46}, "tail_b": {"roll": -26}, "tail_c": {"roll": -12},
@@ -522,10 +558,10 @@ def main():
     stance = figure.Stance(BONES, FEET, ("head",))
     for name, keys in {
             "idle": idle(),
-            "draw_back": {0.0: {}, 0.24: (CROUCHED, "out"), 0.32: CROUCHED},
+            "draw_back": {0.0: REST, 0.24: (CROUCHED, "out"), 0.32: CROUCHED},
             "strike": {0.0: CROUCHED, 0.0667: (GAPING, "out"), 0.10: (GAPING, "line"), 0.1333: (BITTEN, "line"), STRIKE_LANDS: BITTEN, 0.21: BITTEN,
-                       0.30: (SHAKEN, "line"), 0.53: {}},
-            "hit": {0.0: STRUCK, 0.05: STRUCK, 0.22: (SWAYED, "out"), 0.4: {}},
+                       0.30: (SHAKEN, "line"), 16 / 30: REST},
+            "hit": {0.0: STRUCK, 0.05: STRUCK, 0.22: (SWAYED, "out"), 0.4: REST},
             # Down by the middle of Enemy.FALL_SECONDS: the dots that take it come late.
             "fall": {0.0: STRUCK, 0.05: STRUCK, 0.20: (BUCKLED, "both"), 0.40: (LYING, "in"), 0.9: (SPENT, "out")}}.items():
         rig.take(name, stance.play(keys), "LINEAR")
