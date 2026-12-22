@@ -162,26 +162,10 @@ taken in. So save, then say so.
   - Esc on an open pile now closes the pile instead of pausing over it. Fine?
     - **Claude's choice (22 December 2026):** Fine: Esc leaves what is in front, as in the menus.
 
-- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). Its first phase, the
-  [room](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look), is in the game since 0.9.0:
-  [a turn of battle](build/questions/n20a/battle.mp4), [the 12 enemies](build/questions/n20a/enemies.png).
-  - Is this the look you want? A yes starts the next phase, Samara as a 3D model; a no takes the room back out.
-  - The movement was only checked in pictures: does the slow drift of the view, the wobble of the corners or the
-    flicker of the torches tire the eyes? Each has its own strength and can be halved.
-  - The cards, bars and words stay sharp in front of the chunky 3D picture. Is that the look you want, or
-    should they be chunky too, and harder to read?
-    - **Claude's choice (22 December 2026):** Sharp. The words on the cards can't be read at the 3D
-      picture's size.
-  - How chunky: 384×216 (A: big pixels, closest to a PS1) or 576×324 (B: finer, faces survive better)?
-    [Both](build/questions/n20a/size-a-b.png).
-    - **Claude's choice (22 December 2026):** 384×216 (A). It is in the game now, and it is one
-      number to change.
-  - Should the enemies become 3D models made from the drawings, or stay as cardboard drawings?
-    - **Claude's choice (22 December 2026):** Models, but only Samara first (phase 2). Choose the rest
-      after seeing her.
+- [N20](ROADMAP.md#n20) (the game in PS1-style 3D). The room is in the game, and the enemies are next as 3D
+  models. Two choices are left:
   - Laying @Makaai_'s and @Ikkisoad's drawings over models changes how their art is seen. Do you want to
-    show them before the other three are made? (Suggested: yes, with phase 2's pictures. Phase 3 waits for
-    your answer.)
+    show them Samara's pictures before a build with the models goes out?
   - The forge's 15 card panels hide most of a 3D forge. Leave the screen as it is, or rearrange it?
     - **Claude's choice (22 December 2026):** Leave it. Seeing all 15 cards is worth more, and the menu
       shows the forge whole.

@@ -67,7 +67,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, is built; N20b, Samara as a 3D model, waits for your yes to the look
+- N20 (L) - the game in 3D, in the style of the PS1: the room is built; now the enemies as 3D models, N20b, Samara, first (N20b being built: Claude)
 
 **Tier D**
 
@@ -172,13 +172,15 @@ quick, and N20 will build on those scenes.
     PS1 game: low resolution, few polygons, small textures without smoothing, wobbling corners, dithered
     colours and a dark fog.
   - The rules, the words on screen and the controls stay as they are.
+  - **Your answer (22 December 2026),** after seeing the room: "It looks perfect, the mobs should also be in 3D with
+    the PS1 look". So the room stays as it is, and all four enemies become 3D models.
   - **The study** ([docs/analysis/n20-ps1-look.md](docs/analysis/n20-ps1-look.md), 22 December 2026): the room
     and the enemies are drawn in 3D at 384×216 and blown up into big pixels, behind today's cards, bars and
     words, which stay sharp. Six phases, each landing as a playable game:
     1. **N20a, the room (M).** ✅ Built 22 December 2026
        ([notes](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look)). This is where you say yes or no.
-    2. **N20b, Samara as a 3D model (M).**
-    3. **N20c, the other three enemies (L),** or S if they stay drawings.
+    2. **N20b, Samara as a 3D model (M).** She comes first because she is the hardest to keep recognisable.
+    3. **N20c, the other three enemies (L):** the Greato Doggo, the Orc and the Chupa-Cu, one landing each.
     4. **N20d, the card table with real stacks (M).**
     5. **N20e, the forge and the main menu (M).**
     6. **N20f, the web pass (S).**
