@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N14 (M) - forge effects: sparks, ticks and unlocks (after N8) (being built: Claude)
 - N15 (S) - a game over screen worth reading (after N13)
 - N16 (M) - keyboard and controller play (after N10, N14)
 
@@ -149,15 +148,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n12-the-enemys-attack-you-can-see-coming-and-feel)).
 - N13. Floor cleared: the enemy falls, the ore pours in. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n13-floor-cleared-the-enemy-falls-the-ore-pours-in)).
-- <a id="n14"></a>N14. **Forge effects: sparks, ticks and unlocks (M).** Added 9 December 2026,
-  from "with more satisfying effects".
-  - Each upgrade strikes: sparks fly from the card, it bounces and its number ticks up, with
-    the hammer sounds it has today.
-  - A buff unlocking flashes the card with its buff's name; a regenerate flips the card over
-    into the new one.
-  - Trying to spend ore you don't have shakes the counter with a dull sound.
-  - **Done when:** a test upgrades, unlocks a buff, regenerates and runs out of ore, and checks
-    the effect started each time; a windowed capture looks right.
+- N14. Forge effects: sparks, ticks and unlocks. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n14-forge-effects-sparks-ticks-and-unlocks)).
 - <a id="n15"></a>N15. **A game over screen worth reading (S).** Added 9 December 2026, from
   "with more satisfying effects".
   - The panel fades in over the battle with the floor you reached, your record, "New record!"

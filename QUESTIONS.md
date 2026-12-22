@@ -82,6 +82,12 @@ taken in. So save, then say so.
   - The ore lands on the counter without a sound. Should it tick as it counts up?
   - Regenerate and buff ore are only named in the banner, since the battle has no counter for them (the
     forge does). Fine, or do you want to see them in battle too?
+- [N14](docs/roadmap-built.md#n14-forge-effects-sparks-ticks-and-unlocks) (forge effects).
+  Forge a few cards with the sound on and say what to change:
+  - The sparks at each upgrade, and the gold glow when a buff comes on. Too much, too little?
+  - Three new sounds: a small bell for a buff, a card turning over for Regenerate, a dull knock when you
+    can't pay. Do they fit?
+  - Buff+ rings the bell but has no hammer (it was silent before). Should it strike too?
 
 **Tier D**
 

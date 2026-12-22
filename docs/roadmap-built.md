@@ -697,6 +697,52 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** a sound for the ore as it lands, and where the special ores show
       ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N14. Forge effects: sparks, ticks and unlocks
+
+- <a id="n14"></a>N14. **Forge effects: sparks, ticks and unlocks (M).** Added 9 December 2026,
+  from "with more satisfying effects".
+  - Each upgrade strikes: sparks fly from the card, it bounces and its number ticks up, with
+    the hammer sounds it has today.
+  - A buff unlocking flashes the card with its buff's name; a regenerate flips the card over
+    into the new one.
+  - Trying to spend ore you don't have shakes the counter with a dull sound.
+  - **Done when:** a test upgrades, unlocks a buff, regenerates and runs out of ore, and checks
+    the effect started each time; a windowed capture looks right.
+  - ✅ **Built (21 December 2026).** What the forge does now shows on the card.
+    - **Upgrade:** the card is knocked and springs back, sparks fly off it, and its power jumps in gold
+      to the new number, with the same hammer sounds.
+    - **A buff that comes on or goes up a level** (by Upgrade or Buff+): the card lights up in gold with
+      the buff's name over it ("+Block Lvl 2") and a small bell. Held, the gold stays up without
+      flickering and the name counts up in its place.
+    - **Regenerate:** the old card turns over, shows its back and comes round as the new one, in 0.5 s,
+      with a card sound.
+    - **Not enough ore** (a greyed button pressed, or a hold that runs out): that ore's counter shakes,
+      its number red, with one dull knock per press.
+    - Continue ends all of it at once; a pause holds it. The numbers and buttons are right from the
+      click: nothing waits for an effect.
+    - For later items: `ForgeEffects` (`Scenes/forge_effects.gd`) has one function per outcome and the
+      signal `effectPlayed`; `Card.placeForged()` is the only thing that moves a forged card;
+      `ForgeButton` says `refused` (pressed while grey) and `letGo` (Godot also sends `button_up` when a
+      held button goes grey); `tools/shot.gd` has `--forge-do`, `--slot` and `--crop`.
+    - **The numbers:** a held Upgrade costs 0.1 to 0.2 ms more a frame (about 1.2 ms instead of 1.1,
+      windowed, no vsync, three runs of 8 s each way) and still strikes 11 times a second; at most 6
+      bursts of 14 sparks. 16 suites, 137 tests, 70 s; the new one takes 14 s.
+    - **Tests:** `tests/forge_effects_test.gd` (8 tests, about 2,390 checks): the effect that plays for
+      an upgrade, a buff by each way, a regenerate and a press you can't pay with each ore; a hold to
+      zero; Continue at six moments, through to the next hand and the next forge; a pause.
+      `battle_sounds_test` checks the three new sounds sit with the hammers.
+    - **Screenshots** (windowed, as contact sheets): an upgrade, an unlock, a held Upgrade and Buff+, a
+      card turning over, a refused press, and the whole forge at rest.
+    - **Not checked:** how the three new sounds sound (only their levels), a run played by hand, and the
+      web build.
+    - **Try by hand:** hold Upgrade until the ore runs out; hold Buff+; click Regenerate twice quickly;
+      press Continue while a card turns; click a greyed button for each ore.
+    - **Modules:** `wimi_ui` brought to 1.10.0; the sounds are `wimi_audio` recipes. The counter's shake
+      and the button that hears a press while grey could suit other games.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** the glow and the sparks, the three new sounds, and a hammer for Buff+
+      ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now
