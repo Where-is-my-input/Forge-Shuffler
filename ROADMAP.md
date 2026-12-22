@@ -67,7 +67,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: the room, Samara and the Greato Doggo are built; the Orc and the Chupa-Cu are left of N20c (the Orc being built: Claude)
+- N20 (L) - the game in 3D, in the style of the PS1: the room, Samara, the Greato Doggo and the Orc are built; the Chupa-Cu is what is left of N20c (N20c being built: Claude)
 
 **Tier D**
 
@@ -181,8 +181,8 @@ quick, and N20 will build on those scenes.
        ([notes](docs/roadmap-built.md#n20a-the-3d-room-in-the-ps1-look)). This is where you say yes or no.
     2. **N20b, Samara as a 3D model (M).** ✅ Built 22 December 2026
        ([notes](docs/roadmap-built.md#n20b-samara-as-a-3d-model)).
-    3. **N20c, the other three enemies (L),** one landing each: the Greato Doggo ✅ built 22 December 2026
-       ([notes](docs/roadmap-built.md#n20c-the-other-three-enemies-as-3d-models)), then the Orc and the Chupa-Cu.
+    3. **N20c, the other three enemies (L),** one landing each: the Greato Doggo and the Orc ✅ built 22 December 2026
+       ([notes](docs/roadmap-built.md#n20c-the-other-three-enemies-as-3d-models)), then the Chupa-Cu.
     4. **N20d, the card table with real stacks (M).**
     5. **N20e, the forge and the main menu (M).**
     6. **N20f, the web pass (S).**

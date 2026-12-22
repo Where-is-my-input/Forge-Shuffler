@@ -964,6 +964,18 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the head is 14% bigger than drawn and the mouth a little wider, so that the grin reads. As
       the bite lands, its ears go over the top of the screen.
     - **Built by** Claude Opus 5.6, high effort.
+  - ✅ **The Orc, built (22 December 2026).** All three colours are a real 3D runner with the drawing laid over it.
+    - It bounds on the spot in the drawing's stride, with both fires burning. The torch goes back over its shoulder,
+      then comes down at you with a burst of fire as the number pops. A hit blows its fires sideways. As it dies it
+      drops to its knees and over, and the fires go out.
+    - **The numbers:** 787 triangles on 20 bones, and three 128×128 textures.
+    - **Tests:** `tests/enemy_model_test.gd` goes over it like the others, and checks that the torch is behind it in the
+      wind-up and down in front as the hit lands, and that both fires move until it is down. All 21 suites pass.
+    - **Not checked:** the web build (it is made once all four enemies are in), a real controller, a weaker PC, a phone.
+    - **Try by hand:** its blow and its miss, and a kill.
+    - **For you to decide:** its head is 1.2 times the drawn size and its bone 1.3 times, its fires burn hotter than drawn, and its
+      torch is held a little further out, so that all of it reads in the big pixels. Is it still the Orc?
+    - **Built by** Claude Opus 5.6, high effort.
 
 ## D. New features (last)
 
