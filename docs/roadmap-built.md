@@ -614,6 +614,49 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the shake's and hit stop's strength, and where your numbers pop
       ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N12. The enemy's attack you can see coming and feel
+
+- <a id="n12"></a>N12. **The enemy's attack you can see coming and feel (M).** Added 9 December
+  2026, from "with more satisfying effects".
+  - The enemy winds up and lunges toward you with a slash across the screen; the screen edge
+    flashes red when you're hurt; a block hit shows the shield taking it, a block break
+    shatters it, a bleed starts dripping.
+  - HP bars drain with a lighter lagging chunk, so the size of a hit stays readable.
+  - **Done when:** a test runs an enemy turn for each outcome (miss, blocked, halved, block
+    break, bleed) and checks the effect played for each; a windowed capture looks right.
+  - ✅ **Built (21 December 2026).** About half a second after you play, once your card has landed, the
+    enemy draws back, then lunges at you and grows; the hit lands as it reaches you. A hit that hurts
+    draws a red slash across the view, wider with the damage, and the edges of the view turn red for
+    0.44 s. A miss goes on past you with a thin pale stroke. A hit your block takes makes the shield
+    jump and light up; if the block takes all of it, the slash is blue and the enemy bounces off. A
+    broken block shatters the shield into six pieces, and it is whole again within a second. A wound
+    makes the blood drop jump and drip, and it drips a little at each tick. The HP bars keep what was
+    just lost in a lighter colour for 0.3 s, then drain it.
+    - The timing is the jam's: the hit at 1 s, the next hand 2 s after it. The hit is only rolled as it
+      lands, so the wind-up gives nothing away. An enemy your card killed winds nothing up.
+    - The red edge is soft and never two at a time. A pause holds all of it; the forge, Game Over and
+      Restart end it at once.
+    - The slash is drawn by the game, not `Art/slash.png`, so it can sweep and change width and colour.
+    - For later items: `HitEffects` (`Scenes/hit_effects.gd`) has one function per outcome and the
+      signal `effectPlayed`; `Enemy.place()` is the only thing that moves the enemy's picture;
+      `BattleRules.preview_hit` also says `halved` and `wounds`; `tools/shot.gd --hit=<roll>` picks
+      the enemy's roll.
+    - **The numbers:** 14 suites, 119 tests, 60 s; the new one takes 8 s.
+    - **Tests:** `tests/enemy_attack_test.gd` (12 tests, 190 checks): every way a hit can go with the
+      effects it plays and the enemy back in its exact place, the timings, the lighter piece with and
+      without a card pointed at, and the forge, Game Over, Restart, a pause and the main menu in the
+      middle of a hit. `rules_test` covers the two new keys.
+    - **Screenshots** (windowed, as contact sheets): a hurting hit, a broken block, a bleed starting, a
+      miss and a blocked hit (the last two from before a fix to the slash's tips).
+    - **Not checked:** a run played by hand, how the sounds feel with the lunge, and the web build.
+    - **Try by hand:** take a big hit and press Esc during the slash; fight an Orc III with block up; let
+      a Samara make you bleed.
+    - **Modules:** `wimi_audio` brought to 1.6.0. `BarChunk` with `BarLag`, and `HurtEdge`, could suit
+      other games.
+    - **Built by** an Opus 5.6 agent at high effort, reviewed by Claude.
+    - **For you to decide:** how strong the red edge is, how far the enemy lunges, and the shield
+      shattering when a blocked hit takes your last block ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now

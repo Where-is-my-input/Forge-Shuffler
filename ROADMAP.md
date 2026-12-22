@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N12 (M) - the enemy's attack you can see coming and feel (after N11) (being built: Claude)
 - N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11)
 - N14 (M) - forge effects: sparks, ticks and unlocks (after N8)
 - N15 (S) - a game over screen worth reading (after N13)
@@ -147,14 +146,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n10-cards-that-deal-lift-fly-and-shuffle)).
 - N11. Hits that land: numbers, flashes, hit stop, shake. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n11-hits-that-land-numbers-flashes-hit-stop-shake)).
-- <a id="n12"></a>N12. **The enemy's attack you can see coming and feel (M).** Added 9 December
-  2026, from "with more satisfying effects".
-  - The enemy winds up and lunges toward you with a slash across the screen; the screen edge
-    flashes red when you're hurt; a block hit shows the shield taking it, a block break
-    shatters it, a bleed starts dripping.
-  - HP bars drain with a lighter lagging chunk, so the size of a hit stays readable.
-  - **Done when:** a test runs an enemy turn for each outcome (miss, blocked, halved, block
-    break, bleed) and checks the effect played for each; a windowed capture looks right.
+- N12. The enemy's attack you can see coming and feel. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n12-the-enemys-attack-you-can-see-coming-and-feel)).
 - <a id="n13"></a>N13. **Floor cleared: the enemy falls, the ore pours in (S).** Added 9
   December 2026, from "with more satisfying effects".
   - The enemy fades and sinks (today it fades in 0.1 s steps and is cut off), a "Floor 3
@@ -217,6 +210,9 @@ Bugs and gaps found while building something else, not fixed on the way.
 - Found while building N10: if a pile is open when the forge or Game Over arrives, its viewer is still
   open, and empty, on the next floor or after Restart, until you press "close"
   (`Player.viewingCards` is never reset). Goes with N16, which reworks the piles.
+- Found while building N12 (read in the code): if the bleed tick kills you, the enemy still lands its
+  hit in the same instant, and Game Over is signalled a second time if that leaves you at 0 HP or
+  less. Goes with N15, the game over screen.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

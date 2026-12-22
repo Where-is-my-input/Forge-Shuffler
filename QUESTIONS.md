@@ -69,6 +69,14 @@ taken in. So save, then say so.
     too little?
   - A Heal at full HP pops "+0" and a Block at the max "Block +0" (what you really gained). Fine?
   - Your numbers pop just right of your HP bar, and the enemy's in its middle. Fine there?
+- [N12](docs/roadmap-built.md#n12-the-enemys-attack-you-can-see-coming-and-feel) (the enemy's attack).
+  Fight a few enemies and say what to change:
+  - The edges of the view turn red when you are hurt, softly, stronger with the damage. Too much, too
+    little?
+  - The enemy draws back for about a third of a second, then comes at you at 1.4 times its size. Closer,
+    or less?
+  - A blocked hit that takes your last block shatters the shield, as the break sound already plays there,
+    while the words still say "Blocked". Fine, or only for hits that break the block?
 
 **Tier D**
 
