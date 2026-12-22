@@ -200,6 +200,21 @@ func test_the_bones_move_in_every_take() -> void:
 			check_gt(furthest, 0.02 if take == EnemyFigure.IDLE else 0.2, "%s, %s: some of it moves (%.2f m)" % [KINDS[kind], take, furthest])
 
 
+## The Greato Doggo's own: its blow is a bite. The jaw is wide open on the way to you, and shut as
+## the hit lands.
+func test_the_greato_doggo_bites() -> void:
+	var figure: EnemyFigure = _figure(EnemyData.Kind.GREATO_DOGGO)
+	var skeleton: Skeleton3D = figure.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var jaw: int = skeleton.find_bone("jaw")
+	var widest: float = 0.0
+	for look: int in LOOKS:
+		figure.play(EnemyFigure.STRIKE, Enemy.LUNGE_SECONDS * look / LOOKS)
+		widest = maxf(widest, rad_to_deg(skeleton.get_bone_pose_rotation(jaw).get_angle()))
+	check_gt(widest, 50.0, "its jaw opens wide as it springs (%.0f degrees)" % widest)
+	figure.play(EnemyFigure.STRIKE, Enemy.LUNGE_SECONDS)
+	check_lt(rad_to_deg(skeleton.get_bone_pose_rotation(jaw).get_angle()), 6.0, "and is shut as the hit lands")
+
+
 func test_the_idle_goes_round() -> void:
 	for kind: EnemyData.Kind in EnemyFigure.MODELS:
 		var figure: EnemyFigure = _figure(kind)

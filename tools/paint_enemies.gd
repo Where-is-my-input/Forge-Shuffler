@@ -201,7 +201,7 @@ func _doggo_face(line: Color, core: Color) -> Array[Stroke]:
 			Vector2(533, 665), Vector2(573, 618), Vector2(612, 548)], 1.6, line),
 		_on_face([Vector2(264, 628), Vector2(300, 722), Vector2(346, 774), Vector2(418, 794), Vector2(490, 783), Vector2(537, 719),
 			Vector2(573, 618)], 1.6, line),
-		Stroke.new([Vector2(88.5, 32), Vector2(96, 48), Vector2(103.5, 32)], 2.0, Color8(150, 142, 146))]
+		Stroke.new([Vector2(88.5, 32), Vector2(96, 48), Vector2(103.5, 32)], 1.7, Color8(154, 144, 148))]
 
 
 func _on_face(along: PackedVector2Array, wide: float, painted: Color) -> Stroke:

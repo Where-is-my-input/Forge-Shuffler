@@ -61,13 +61,13 @@ def leans(x):
 # width, half its depth), how far out it stands, how much lower than drawn its foot is, how
 # lit it is, and the patch with the piece of the drawing it shows.
 LEGS = {
-    "fore_n": {"z": 0.36, "drop": 4, "shade": 1.0, "patch": FORE, "shift": (0, 0), "sides": 6, "turns": (930, 1240, 1480),
+    "fore_n": {"z": 0.36, "drop": 4, "shade": 1.0, "patch": FORE, "shift": (0, 0), "sides": 5, "turns": (930, 1240, 1480),
                "rings": [(820, 775, 82, 0.09), (960, 772, 100, 0.13), (1110, 748, 82, 0.11), (1240, 757, 54, 0.085),
                          (1345, 798, 54, 0.08), (1470, 830, 56, 0.085), (1545, 812, 100, 0.12), (1620, 800, 112, 0.13)]},
     "fore_f": {"z": -0.12, "drop": 22, "shade": 0.72, "patch": FORE, "shift": (215, 0), "sides": 5, "turns": (930, 1240, 1480),
-               "rings": [(900, 540, 80, 0.10), (1090, 540, 72, 0.10), (1240, 556, 47, 0.08), (1470, 537, 48, 0.08),
+               "rings": [(800, 570, 60, 0.09), (940, 545, 80, 0.11), (1090, 540, 72, 0.10), (1240, 556, 47, 0.08), (1470, 537, 48, 0.08),
                          (1540, 545, 96, 0.11), (1602, 550, 126, 0.12)]},
-    "hind_n": {"z": 0.02, "drop": 70, "shade": 1.0, "patch": HIND, "shift": (0, 0), "sides": 6, "turns": (800, 1230, 1455),
+    "hind_n": {"z": 0.02, "drop": 70, "shade": 1.0, "patch": HIND, "shift": (0, 0), "sides": 5, "turns": (800, 1230, 1455),
                "rings": [(700, 1610, 100, 0.12), (840, 1596, 132, 0.17), (970, 1590, 108, 0.17), (1110, 1668, 98, 0.13),
                          (1240, 1806, 76, 0.09), (1340, 1846, 48, 0.075), (1450, 1868, 56, 0.08), (1510, 1842, 88, 0.11), (1553, 1838, 98, 0.12)]},
     "hind_f": {"z": -0.50, "drop": 62, "shade": 0.72, "patch": HIND, "shift": (330, 0), "sides": 5, "turns": (860, 1250, 1440),
@@ -117,9 +117,10 @@ for name, leg in LEGS.items():
 
 # --- Its parts --------------------------------------------------------------------------
 
-def thorn(body, at, patch, left, right, tip, z, fat=0.05, back=None, uv=None):
-    """A tuft of fur, from two places of the drawing to its tip: a ridge in front, flat
-    behind. `z`: how far out its root is, and its tip."""
+def thorn(body, at, patch, left, right, tip, z, fat=0.05, uv=None, back=False):
+    """A tuft of fur, from two places of the drawing to its tip: a ridge in front, and
+    nothing behind, where nobody sees it, unless it says `back`. `z`: how far out its root
+    is, and its tip."""
     out, end = z
     a, b, t = at(left[0], left[1], out), at(right[0], right[1], out), at(tip[0], tip[1], end)
     m = ((left[0] + right[0]) / 2, (left[1] + right[1]) / 2)
@@ -130,12 +131,11 @@ def thorn(body, at, patch, left, right, tip, z, fat=0.05, back=None, uv=None):
 
     def near(p):
         return show(p[0] + (c[0] - p[0]) * 0.18, p[1] + (c[1] - p[1]) * 0.18)
-    up = (t - (a + b) / 2)
     side = (b - a)
     body.face([a, ridge, t], [near(left), near(m), near(tip)], Vector((0, 0, 1)) - side.normalized() * 0.5)
     body.face([ridge, b, t], [near(m), near(right), near(tip)], Vector((0, 0, 1)) + side.normalized() * 0.5)
-    body.face([a, b, t], [near(left), near(right), near(tip)], (0, 0, -1))
-    return up
+    if back:
+        body.face([a, b, t], [near(left), near(right), near(tip)], (0, 0, -1))
 
 
 def trunk_bones(p):
@@ -191,10 +191,12 @@ def fur(body):
     body.skin(trunk_bones, 0.78)
     for left, right, y, tip in ((775, 935, 440, (878, 312)), (880, 1030, 430, (948, 255)), (1030, 1175, 420, (1132, 205)),
                                 (1150, 1245, 420, (1188, 230)), (1205, 1330, 420, (1290, 230)), (1310, 1440, 430, (1405, 203))):
+        left, right = left - 22, right + 22
         thorn(body, D.at, BODY, (left, y), (right, y), tip, (leans(left) - 0.06, leans(left) - 0.12))
     body.skin(trunk_bones, 1.06)
     for left, right, y, tip in ((690, 805, 510, (766, 338)), (800, 905, 470, (850, 372)), (850, 1045, 470, (962, 282)), (1030, 1150, 455, (1105, 368)),
                                 (1115, 1275, 460, (1222, 262)), (1260, 1385, 455, (1345, 312)), (1360, 1500, 460, (1476, 225)), (1480, 1580, 490, (1552, 322))):
+        left, right = left - 26, right + 26
         thorn(body, D.at, BODY, (left, y), (right, y), tip, (leans(left) + 0.17, leans(left) + 0.10), 0.07)
     body.skin("chest", 1.0)
     for a, b, tip in (((400, 780), (440, 900), (326, 912)), ((410, 860), (480, 960), (322, 976)), ((430, 920), (520, 1000), (385, 1016)),
@@ -216,11 +218,13 @@ def leg(body, name):
     body.skin(bones, spec["shade"])
     sides, patch, shift = spec["sides"], spec["patch"], spec["shift"]
     rows = []
-    for y, x, wide, deep in spec["rings"]:
+    for i, (y, x, wide, deep) in enumerate(spec["rings"]):
         row = []
+        # Its top goes in under the flank: whichever way the leg swings, no end of it shows.
+        z = spec["z"] if i else spec["z"] * 0.35 + leans(x) * 0.65
         for k in range(sides):
             a = math.tau * (k + (0.0 if sides % 2 else 0.5)) / sides
-            row.append((x + math.sin(a) * wide * 1.06, y, spec["z"] + math.cos(a) * deep, x + math.sin(a) * wide * 0.86))
+            row.append((x + math.sin(a) * wide * 1.06, y, z + math.cos(a) * deep, x + math.sin(a) * wide * 0.86))
         rows.append(row)
 
     def placed(p):
@@ -242,6 +246,8 @@ def leg(body, name):
     body.skin(bones, spec["shade"] * 1.05)
     low, high = 1160, 1430
     for a, b, tip in tufts[name]:
+        # Wider at its root than drawn: thinner than a big pixel, it would come and go.
+        a, b = (a[0], a[1] - 18), (b[0], b[1] + 18)
         def shown(x, y, a=a, tip=tip):
             # The same tuft on all of them: its root, and out to its tip.
             s = max(0.0, min(1.0, (x - a[0]) / (tip[0] - a[0])))
@@ -252,7 +258,7 @@ def leg(body, name):
 def tail(body):
     """A flame: a fat root, and tongues that leave it on either side."""
     z = leans(1680) - 0.05
-    spine = [(1655, 690, 205, 0.12), (1800, 640, 250, 0.17), (1955, 480, 205, 0.15), (2085, 330, 140, 0.11), (2165, 185, 82, 0.07), (2256, 2, 6, 0.01)]
+    spine = [(1655, 690, 200, 0.12), (1800, 640, 215, 0.17), (1955, 485, 160, 0.15), (2090, 335, 102, 0.11), (2160, 180, 66, 0.07), (2256, -4, 6, 0.01)]
     joints = [D.x(1680), D.x(1930), D.x(2110)]
 
     def bones(p):
@@ -278,8 +284,8 @@ def tail(body):
             def shown(p):
                 return TAIL.uv(p[0] + (middle[0] - p[0]) * 0.08, p[1] + (middle[1] - p[1]) * 0.08)
             body.tidy(points, [shown(p) for p in four], sum(points, Vector()) / 4 - centre)
-    for a, b, tip in (((1760, 440), (1880, 380), (1858, 238)), ((1970, 330), (2080, 270), (2046, 205)), ((2175, 300), (2200, 430), (2266, 188)),
-                      ((2050, 520), (2010, 680), (2234, 570)), ((1880, 740), (1810, 850), (1950, 826)), ((1760, 860), (1690, 800), (1830, 945))):
+    for a, b, tip in (((1735, 520), (1905, 420), (1856, 212)), ((1930, 400), (2090, 280), (2042, 176)), ((2150, 330), (2170, 480), (2286, 170)),
+                      ((2070, 440), (1990, 680), (2262, 562)), ((1930, 640), (1790, 850), (1972, 836)), ((1800, 800), (1680, 780), (1850, 968))):
         thorn(body, D.at, TAIL, a, b, tip, (z, z - 0.03), 0.09)
 
 
@@ -346,7 +352,6 @@ def head(body):
         across = 780 + 45 * (i % 6)
         uvs = [BODY.uv(across, 480), BODY.uv(across + 45, 480), BODY.uv(across + 45, 620), BODY.uv(across, 620)]
         quad(four, sum((head_at(*p) for p in four), Vector()) / 4 - centre, uvs)
-        body.face([head_at(*back[i]), head_at(*back[k]), head_at(425, 430, -0.27)], [BODY.uv(across, 620), BODY.uv(across + 45, 620), BODY.uv(900, 760)], (0, 0, -1))
 
     # The eyes, over the mask and as bright as their paint, wherever the light is.
     body.skin("head", 4.0, 0.0)
@@ -374,7 +379,7 @@ def head(body):
             for z, looks in ((0.13, 1), (0.06, -1)):
                 body.face([head_at(x, y, z) for x, y in three], [patch.uv(x, y) for x, y in three], (0, 0, looks))
         for left, right, tip in tongues:
-            thorn(body, head_at, patch, left, right, tip, (0.11, 0.05), 0.06)
+            thorn(body, head_at, patch, left, right, tip, (0.11, 0.05), 0.06, back=True)
 
 
 def mouth(body):
@@ -428,11 +433,11 @@ def mouth(body):
             body.face([a, ridge, tip], [left, top, end], (-0.4, 0, 1))
             body.face([ridge, b, tip], [top, right, end], (0.4, 0, 1))
             body.face([a, b, tip], [left, right, end], (0, 0, -1))
-    # Seven over, the second from either end its fangs, and eight under, between them.
+    # Five over, the second from either end its fangs, and six under, between them.
     body.skin("head", 2.0, 0.6)
-    teeth(UPPER, LOWER, 7, lambda i: (1.0, 1.5) if i in (1, 5) else (0.88, 1.6), 0.012)
+    teeth(UPPER, LOWER, 5, lambda i: (1.0, 1.35) if i in (1, 3) else (0.80, 1.5), 0.012)
     body.skin(jaw_bones, 1.7, 0.6)
-    teeth(LOWER, UPPER, 8, lambda i: (0.92, 1.6) if i in (2, 5) else (0.78, 1.6), 0.03)
+    teeth(LOWER, UPPER, 6, lambda i: (0.80, 1.5), 0.03)
 
 
 # --- What it does -----------------------------------------------------------------------
@@ -463,7 +468,7 @@ def idle():
 # Down on its hind legs, its head low between its paws, the mouth opening.
 CROUCHED = {
     "hips": {"move": (0.16, -0.40, -0.10), "roll": 2, "yaw": 16}, "chest": {"roll": 9, "yaw": 10, "move": (0.05, 0, 0)}, "neck": {"roll": 14, "yaw": 4},
-    "head": {"pitch": 16, "roll": 5, "yaw": 3}, "jaw": {"pitch": 24}, "ear_l": {"roll": 28, "pitch": -20}, "ear_r": {"roll": -28, "pitch": -20},
+    "head": {"pitch": 14, "roll": 5, "yaw": 3}, "jaw": {"pitch": 38}, "ear_l": {"roll": 28, "pitch": -20}, "ear_r": {"roll": -28, "pitch": -20},
     "tail_a": {"roll": 22, "yaw": -10}, "tail_b": {"roll": 14, "yaw": -8}, "tail_c": {"roll": 16},
     "fore_n": {"foot": (-0.10, 0, 0.12)}, "fore_f": {"foot": (-0.06, 0, 0.02)}}
 # In the air: the mouth as wide as it goes, the upper half of it thrown back.
@@ -471,19 +476,19 @@ GAPING = {
     "hips": {"move": (-0.08, -0.10, 0.30), "roll": -14, "yaw": 34}, "chest": {"roll": -8, "yaw": 16}, "neck": {"roll": -6, "yaw": 8, "move": (-0.02, 0.04, 0.06)},
     "head": {"pitch": -24, "roll": -4, "yaw": 0}, "jaw": {"pitch": 66, "move": (0, -0.03, 0)}, "ear_l": {"roll": 34, "pitch": -40}, "ear_r": {"roll": -34, "pitch": -40},
     "tail_a": {"roll": -14, "yaw": -16}, "tail_b": {"roll": -10, "yaw": -12}, "tail_c": {"roll": -14},
-    "fore_n": {"foot": (-0.10, 0.34, 0.18), "held": 0.9, "pitch": -30}, "fore_f": {"foot": (-0.12, 0.26, 0.20), "held": 0.9, "pitch": -30}}
+    "fore_n": {"foot": (0.12, 0.34, 0.26), "held": 0.9, "pitch": -30}, "fore_f": {"foot": (-0.26, 0.26, 0.02), "held": 0.9, "pitch": -30}}
 # Shut on you.
 BITTEN = {
-    "hips": {"move": (-0.16, -0.16, 0.42), "roll": -6, "yaw": 42}, "chest": {"roll": 2, "yaw": 20}, "neck": {"roll": 4, "yaw": 10, "move": (-0.03, 0.02, 0.16)},
-    "head": {"pitch": 13, "roll": 3, "yaw": 0}, "jaw": {"pitch": -2}, "ear_l": {"roll": 14, "pitch": -30}, "ear_r": {"roll": -14, "pitch": -30},
+    "hips": {"move": (-0.14, -0.06, 0.38), "roll": -11, "yaw": 40}, "chest": {"roll": -3, "yaw": 20}, "neck": {"roll": -2, "yaw": 10, "move": (-0.03, 0.04, 0.12)},
+    "head": {"pitch": 3, "roll": 4, "yaw": 0}, "jaw": {"pitch": -2}, "ear_l": {"roll": 14, "pitch": -30}, "ear_r": {"roll": -14, "pitch": -30},
     "tail_a": {"roll": -8, "yaw": -20}, "tail_b": {"roll": -14, "yaw": -16}, "tail_c": {"roll": -20, "yaw": -8},
-    "fore_n": {"foot": (-0.10, 0.22, 0.16), "held": 0.8, "pitch": -14}, "fore_f": {"foot": (-0.12, 0.14, 0.16), "held": 0.8, "pitch": -14}}
+    "fore_n": {"foot": (0.10, 0.22, 0.24), "held": 0.8, "pitch": -14}, "fore_f": {"foot": (-0.24, 0.14, 0.00), "held": 0.8, "pitch": -14}}
 # It worries what it has, and goes on by.
 SHAKEN = dict(BITTEN, head={"pitch": 8, "roll": -20, "yaw": -14}, hips={"move": (-0.10, -0.12, 0.36), "roll": -4, "yaw": 16}, chest={"roll": 2, "yaw": 6},
               neck={"roll": 6, "yaw": 0, "move": (0.02, 0, 0.10)}, jaw={"pitch": 12})
 STRUCK = {
-    "hips": {"move": (0.10, -0.08, -0.12), "roll": -4, "yaw": -8}, "chest": {"roll": -7, "yaw": -9, "pitch": -5}, "neck": {"roll": -10, "yaw": -8},
-    "head": {"pitch": -16, "roll": -24, "yaw": 40}, "jaw": {"pitch": 30}, "ear_l": {"roll": 26, "pitch": -34}, "ear_r": {"roll": -20, "pitch": -34},
+    "hips": {"move": (0.10, -0.08, -0.12), "roll": -4, "yaw": -8}, "chest": {"roll": -7, "yaw": -9, "pitch": -5}, "neck": {"roll": -10, "yaw": -4, "move": (-0.10, 0.02, 0.14)},
+    "head": {"pitch": -14, "roll": -24, "yaw": 36}, "jaw": {"pitch": 30}, "ear_l": {"roll": 26, "pitch": -34}, "ear_r": {"roll": -20, "pitch": -34},
     "tail_a": {"roll": -16, "yaw": 14}, "tail_b": {"roll": -18, "yaw": 10}, "tail_c": {"roll": -24}}
 SWAYED = {
     "hips": {"move": (0.03, -0.06, -0.03), "yaw": 2}, "chest": {"roll": 3, "yaw": 2}, "neck": {"roll": 5}, "head": {"pitch": 12, "roll": 8, "yaw": -8}, "jaw": {"pitch": 6},
@@ -494,11 +499,11 @@ BUCKLED = {
     "ear_l": {"roll": 18, "pitch": -10}, "ear_r": {"roll": -24, "pitch": -10}, "tail_a": {"roll": -10}, "tail_b": {"roll": -14}, "tail_c": {"roll": -10},
     "fore_n": {"foot": (-0.20, 0, 0.10)}, "fore_f": {"foot": (-0.24, 0, 0)}, "hind_n": {"foot": (0.12, 0, 0.08)}, "hind_f": {"foot": (0.10, 0, 0)}}
 LYING = {
-    "hips": {"move": (0.02, -0.95, 0.02), "roll": 1, "pitch": 12}, "chest": {"roll": 6, "pitch": 8}, "neck": {"roll": 20, "move": (0, -0.05, 0)},
-    "head": {"pitch": 10, "roll": 40, "yaw": 16}, "jaw": {"pitch": 14}, "ear_l": {"roll": 34, "pitch": 10}, "ear_r": {"roll": -34, "pitch": 6},
+    "hips": {"move": (0.02, -0.95, 0.02), "roll": 1, "pitch": 12}, "chest": {"roll": 6, "pitch": 8}, "neck": {"roll": 10, "move": (-0.04, 0.02, 0.10)},
+    "head": {"pitch": -6, "roll": 20, "yaw": 10}, "jaw": {"pitch": 14}, "ear_l": {"roll": 34, "pitch": 10}, "ear_r": {"roll": -34, "pitch": 6},
     "tail_a": {"roll": -46}, "tail_b": {"roll": -26}, "tail_c": {"roll": -12},
     "fore_n": {"foot": (-0.50, 0.03, 0.34), "pitch": 30}, "fore_f": {"foot": (-0.62, 0.03, 0.10)}, "hind_n": {"foot": (0.36, 0.03, 0.44), "pitch": 30}, "hind_f": {"foot": (0.30, 0.03, 0.06)}}
-SPENT = dict(LYING, hips={"move": (0.02, -0.99, 0.02), "roll": 1, "pitch": 14}, head={"pitch": 12, "roll": 46, "yaw": 16}, jaw={"pitch": 20},
+SPENT = dict(LYING, hips={"move": (0.02, -0.99, 0.02), "roll": 1, "pitch": 14}, head={"pitch": -4, "roll": 26, "yaw": 12}, jaw={"pitch": 18},
              tail_a={"roll": -52}, tail_b={"roll": -30}, tail_c={"roll": -16})
 
 

@@ -215,14 +215,16 @@ func _save_look(battle: BattleScene) -> int:
 	var columns: int = 3
 	if _option("look", "") == "variants":
 		columns = 6
+		# As wide as the widest of them needs: a beast on four legs is wider than it is tall.
+		var cell: Vector2i = Vector2i(maxi(330, _shown(enemy.data).get_width() + 28), 430)
 		for variant: int in 3:
 			enemy.data.variant = variant
 			enemy.setup(enemy.data)
 			_hold(enemy, EnemyFigure.IDLE, 0.3)
 			var number: String = ["I", "II", "III"][variant]
-			images.append(_drawing(enemy.data, Vector2i(330, 430)))
+			images.append(_drawing(enemy.data, cell))
 			labels.append("%s: the drawing" % number)
-			images.append_array(await WimiShot.capture(_tree.root, 1, 0.0, 0.2, Rect2i(407, 0, 330, 430)))
+			images.append_array(await WimiShot.capture(_tree.root, 1, 0.0, 0.2, Rect2i(Vector2i(roundi(Enemy.REST_FEET.x - cell.x * 0.5), 0), cell)))
 			labels.append("%s: in the game" % number)
 	else:
 		var moments: Array[Array] = [[EnemyFigure.IDLE, 0.4, "idle"], [EnemyFigure.DRAW_BACK, 0.3, "draw_back"],
@@ -244,14 +246,20 @@ func _save_look(battle: BattleScene) -> int:
 	return 0 if saved == OK else 1
 
 
-## The drawing of this enemy as the battle showed it when it was flat, on a plain ground.
-func _drawing(data: EnemyData, cell: Vector2i) -> Image:
+## The drawing of this enemy as the battle showed it when it was flat.
+func _shown(data: EnemyData) -> Image:
 	var drawing: Image = Image.load_from_file(ProjectSettings.globalize_path("res://Art/%s.png" % DRAWINGS[data.kind][data.variant]))
 	drawing.convert(Image.FORMAT_RGBA8)
 	drawing.fix_alpha_edges()
 	var tall: int = roundi(EnemyFigure.TALL[data.kind])
 	# It was shown a third taller than it was drawn.
 	drawing.resize(roundi(tall * 0.7619 * drawing.get_width() / drawing.get_height()), tall, Image.INTERPOLATE_LANCZOS)
+	return drawing
+
+
+## The same on a plain ground.
+func _drawing(data: EnemyData, cell: Vector2i) -> Image:
+	var drawing: Image = _shown(data)
 	var ground: Image = Image.create_empty(cell.x, cell.y, false, Image.FORMAT_RGBA8)
 	ground.fill(Color8(58, 62, 74))
 	ground.blend_rect(drawing, Rect2i(Vector2i.ZERO, drawing.get_size()), Vector2i(floori((cell.x - drawing.get_width()) / 2.0), 2))
