@@ -69,7 +69,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier C**
 
-- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first
+- N20 (L) - the game in 3D, in the style of the PS1: N20a, the room, first (N20a being built: Claude)
 
 **Tier D**
 
