@@ -26,12 +26,15 @@ down, and so is every "÷" and "/" below.
    the **forge** opens with every card of your deck.
 5. At 0 HP the run is over, even if the enemy died in the same turn: when your card
    kills it and the bleed tick then kills you, no floor is cleared, there is no ore and
-   no forge. Five seconds later the Game Over panel offers
-   **Restart** (back to floor 0, keeping your forged deck, ore, max HP, max
-   block and the record) or **Main Menu** (a new deck; "all progress will be
-   lost").
+   no forge. If the bleed tick kills you, the enemy doesn't hit back. Five seconds later the
+   Game Over panel offers **Restart** (back to floor 0, keeping your forged deck, ore, max HP,
+   max block and the record) or **Main menu** (all of that is lost; Play then starts with a
+   new deck).
 6. **Record** is the best floor reached since you pressed Play: Restart keeps
    it, going back to the main menu starts it again from 0.
+   A run is a **new record** when it got higher than every run before it since you pressed
+   Play: reaching the record again isn't one, and the first run needs floor 1 or more
+   (`BattleModel.beat_record`).
 
 **On screen:** each time a hand is dealt, a "Your turn" banner shows over it for
 about a second (`TurnBanner`). It is gone sooner if you play or pause, and takes no
@@ -94,6 +97,13 @@ what the floor gave under it, each ore with its icon: "+4 ore", "+1 regenerate o
 ore". Up to six ores fly from where the enemy fell to your ore counter, which jumps and counts
 up as they land. With no ore, the banner is alone. The banner fades just before the forge
 opens. Pausing holds all of it, out of sight under the menu.
+
+**Game over** (`GameOverMenu`): the panel fades in over the battle, which stays in view behind
+it, darkened and at rest. It says the floor you reached, "New record!" if this run beat it,
+your record, and beside each button what it keeps or loses. The buttons work a quarter of a
+second in, with Restart focused, so a click meant for a card can't press one. Until you
+choose, nothing of the battle can be clicked or pointed at, a pile that was open is put away,
+and Esc does nothing.
 
 **The HP bars** go to their new value at once. What a hit, a card or a bleed tick took stays
 beside it in a lighter colour for a moment, then drains (`BarLag`); what a card you point at

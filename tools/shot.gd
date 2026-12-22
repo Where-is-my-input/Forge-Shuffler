@@ -38,6 +38,8 @@ extends SceneTree
 ##                      upgrade that brings the card's buff on); hold-upgrade, hold-buff and
 ##                      hold-unlock keep it down. With no ore left it shows that.
 ##   --slot=<i>         forge only: ... under this card (0-14, default 0)
+##   --game-over=<n>    battle only: then die, on --floor, with floor n the record of the runs
+##                      before (a higher --floor is a new record): the Game Over panel
 ##   --pause=1          battle only: then pause
 ##   --press=<path>     then press this button (a node path from the scene's root)
 ##   --hover=<path>     point the mouse at this Control (a node path from the

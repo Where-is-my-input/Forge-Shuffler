@@ -68,6 +68,8 @@ func test_game_over_main_menu_play_resets_run_stocks() -> void:
 	check_eq(Global.ores, 0, "new game starts with no ore")
 	check_eq(Global.regenerateOres, 3, "new game replenishes regenerate ore")
 	check_eq(Global.buffLvlOres, 5, "new game replenishes buff ore")
+	var model: BattleModel = (tree.current_scene as BattleScene).battle
+	check_eq([model.current_floor, model.record, model.beat_record()], [0, 0, false], "from floor 0, with no record yet")
 
 
 func test_restart_after_game_over_keeps_stocks_and_deck() -> void:

@@ -320,11 +320,7 @@ func endFloor() -> void:
 
 func viewCards(pile: Array[Card]) -> void:
 	if viewingCards:
-		viewingCards = false
-		view_cards.visible = false
-		for c: Card in pile:
-			c.hideCard()
-		cards.refreshPreview()
+		closePile()
 		return
 	viewingCards = true
 	# No card is left half way under the viewer, or taken from it in flight.
@@ -341,6 +337,17 @@ func viewCards(pile: Array[Card]) -> void:
 		if at.x >= viewportSize.x:
 			at.x = initialX
 			at.y += offset.y
+
+
+## The pile being looked through is put away, if there is one.
+func closePile() -> void:
+	if !viewingCards:
+		return
+	viewingCards = false
+	view_cards.visible = false
+	for c: Card in deck.getCards() + cemetery.getCards():
+		c.hideCard()
+	cards.refreshPreview()
 
 
 func _on_button_pressed() -> void:
@@ -366,8 +373,9 @@ func hideCards() -> void:
 	deck.hideCards()
 
 
+## Not once the Game Over panel is up: there is nothing left to pause.
 func PauseGame() -> void:
-	if Input.is_action_just_pressed("Pause_Exit") && !pause_menu.visible:
+	if Input.is_action_just_pressed("Pause_Exit") && !pause_menu.visible && !main.game_over_menu.visible:
 		Engine.time_scale = 0
 		pause_menu.visible = true
 

@@ -607,7 +607,7 @@ func _fight(seed_value: int) -> PackedStringArray:
 		lines.append("play %s: %s" % [card.to_dict(), model.play_card(card)])
 		model.discard_hand()
 		lines.append("bleed %s" % model.bleed_tick())
-		if model.enemy.hp > 0:
+		if model.enemy_can_hit():
 			lines.append("hit %s" % model.enemy_turn())
 		if model.player.hp <= 0:
 			model.game_over()

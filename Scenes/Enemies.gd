@@ -37,6 +37,11 @@ func playTurn() -> void:
 	current().playTurn()
 
 
+## You died before its hit landed: it goes back to its place.
+func standDown() -> void:
+	current().standDown()
+
+
 ## Where a killed enemy falls to.
 func fallenAt() -> Vector2:
 	return current().fallenAt()

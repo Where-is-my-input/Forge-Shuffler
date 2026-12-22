@@ -38,7 +38,6 @@ animations = [{
 script = ExtResource("1_v77yw")
 
 [node name="GameOverMenu" parent="." instance=ExtResource("2_h4oo5")]
-visible = false
 
 [node name="GameScene" type="Node2D" parent="."]
 
@@ -204,10 +203,8 @@ script = ExtResource("9_camera")
 script = ExtResource("10_shake")
 decay = 2.5
 
-[connection signal="pressed" from="GameOverMenu/btnRestart" to="." method="_on_btn_restart_pressed"]
-[connection signal="pressed" from="GameOverMenu/btnMainMenu" to="." method="_on_btn_main_menu_pressed"]
+[connection signal="restartPressed" from="GameOverMenu" to="." method="_on_btn_restart_pressed"]
+[connection signal="mainMenuPressed" from="GameOverMenu" to="." method="_on_btn_main_menu_pressed"]
 [connection signal="finished" from="BackgroundSong" to="." method="_on_background_song_finished"]
 [connection signal="timeout" from="timerFloorEnd" to="." method="_on_timer_floor_end_timeout"]
 [connection signal="timeout" from="timerGameOver" to="." method="_on_timer_game_over_timeout"]
-
-[editable path="GameOverMenu"]

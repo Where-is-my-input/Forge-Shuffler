@@ -8,7 +8,7 @@ extends RefCounted
 ## The jam build's order of steps (and of random draws), with its timings:
 ## - The battle opens: new_deck(), draw(), new_enemy().
 ## - A turn: play_card() and discard_hand(); 1 s later bleed_tick() and, if
-##   the enemy lives, enemy_turn(); 2 s after that, draw().
+##   you both live (enemy_can_hit()), enemy_turn(); 2 s after that, draw().
 ## - The enemy dies: 1 s later bleed_tick() and, if you live, end_floor(); 2 s
 ##   after that the forge (upgrade(), buff_up(), regenerate()); Continue:
 ##   new_enemy(), then draw().
@@ -28,6 +28,9 @@ var current_floor: int = 0
 ## The best floor reached in this battle scene: Restart keeps it, the main
 ## menu loses it.
 var record: int = 0
+## The record as this run began: what it has to beat. A run is from Play or Restart
+## to Game Over.
+var record_before: int = 0
 ## Cards to draw from. Drawing takes a random one; the order is kept otherwise.
 var draw_pile: Array[CardData] = []
 ## This turn's cards, in the order they were drawn.
@@ -110,6 +113,11 @@ func enemy_trait() -> Dictionary:
 	return BattleRules.enemy_trait(enemy)
 
 
+## Whether the enemy gets to hit back: not once either of you is dead.
+func enemy_can_hit() -> bool:
+	return enemy.hp > 0 and player.hp > 0
+
+
 ## The enemy rolls its hit and it lands (BattleRules.resolve_enemy_hit).
 func enemy_turn() -> Dictionary:
 	var roll: int = BattleRules.roll_enemy_hit(rng, enemy)
@@ -148,9 +156,17 @@ func game_over() -> void:
 	gather_cards()
 
 
+## Whether this run went higher than every one before it since Play. Reaching the
+## record again is not beating it, and the first run beats it from floor 1 on.
+func beat_record() -> bool:
+	return record > record_before
+
+
 ## Game Over, Restart: like the jam build, the floor goes back to −1 so the
 ## end_floor() that follows lands on floor 0 (rolling floor 0's ore: none).
+## What the next run has to beat is the record as it is now.
 func prepare_restart() -> void:
+	record_before = record
 	current_floor = -1
 
 

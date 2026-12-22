@@ -18,7 +18,7 @@ const FORGE_SECONDS: float = 3.0
 @onready var enemies: Enemies = $GameScene/Enemies
 @onready var player: Player = $GameScene/Player
 @onready var floor_number: Label = $GameScene/lblFloor/floorNumber
-@onready var game_over_menu: Panel = $GameOverMenu
+@onready var game_over_menu: GameOverMenu = $GameOverMenu
 @onready var lbl_floor_record: Label = $GameScene/lblRecord/lblFloorRecord
 @onready var game_scene: Node2D = $GameScene
 @onready var forge: Forge = $Forge
@@ -46,15 +46,14 @@ func _ready() -> void:
 	Global.enemyDead.connect(startFloorEndTimer)
 	Global.gameOver.connect(startGameOverTimer)
 	enemies.newEnemy()
-	game_over_menu.visible = false
 	updateHUD()
 	Engine.time_scale = 1
 
 
 ## A card from the hand was played: the model does it all at once, and the card
 ## flies to its target, where cardLanded() shows it. A second after the click,
-## the enemy's turn, which it winds up for just before; or, if the card killed it
-## and the bleed tick didn't kill you, the floor is cleared.
+## the enemy's turn, which it winds up for just before; or, if the card killed it,
+## the floor is cleared. If the bleed tick killed you there is neither.
 func cardAction(card: Card) -> void:
 	var played: Dictionary = battle.play_card(card.data)
 	player.endTurn(card, cardLanded.bind(played))
@@ -66,7 +65,10 @@ func cardAction(card: Card) -> void:
 	# Still counting down to the forge: you live, and it has not opened early.
 	if !timer_floor_end.is_stopped():
 		clearFloor()
-	enemies.playTurn()
+	if battle.enemy_can_hit():
+		enemies.playTurn()
+	elif flGameOver:
+		enemies.standDown()
 
 
 ## The card reached its target: its buff, then its effect (`played`, from
@@ -155,11 +157,13 @@ func clearEffects() -> void:
 	floor_clear.clear()
 
 
+## The Game Over panel, over the battle: that stays in view, at rest.
 func gameOver() -> void:
-	game_over_menu.visible = true
 	camera.still()
 	clearEffects()
-	game_scene.visible = false
+	pops.clear()
+	player.closePile()
+	game_over_menu.open(battle)
 	# Which jingle is a sound choice, not a rule: Godot's global generator.
 	match randi_range(0, 1):
 		0:
@@ -173,7 +177,7 @@ func _on_btn_restart_pressed() -> void:
 	floorEnded = {}
 	endFloor(false)
 	flGameOver = false
-	game_over_menu.visible = false
+	game_over_menu.close()
 	clearEffects()
 	enemies.restart()
 	player.restart()
@@ -188,7 +192,7 @@ func openForge() -> void:
 	clearEffects()
 	pops.clear()
 	game_scene.visible = false
-	game_over_menu.visible = false
+	game_over_menu.close()
 	forge.visible = true
 	forge.viewCards(player.getDeckCards())
 

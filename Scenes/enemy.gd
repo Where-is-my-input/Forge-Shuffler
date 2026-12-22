@@ -162,6 +162,13 @@ func lungePast() -> void:
 	attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
 
 
+## It has no hit to land after all: back home from where it is.
+func standDown() -> void:
+	stopAttack()
+	_attack = create_tween()
+	attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
+
+
 ## The moment the hit lands, on the way to wherever it goes next.
 func reach() -> void:
 	stopAttack()

@@ -58,6 +58,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 		if _options.has("forge-do"):
 			await _tree.process_frame
 			_forge_do(battle, _option("forge-do", ""), _option("slot", "0").to_int())
+	if battle != null and _options.has("game-over"):
+		_end_run(battle, _option("game-over", "0").to_int())
 	if battle != null and _options.has("pause"):
 		Engine.time_scale = 0.0
 		battle.player.pause_menu.visible = true
@@ -178,6 +180,17 @@ func _open_forge(battle: BattleScene) -> void:
 			BattleRules.upgrade_card(card)
 		cards[i].showData()
 	battle.forge.refresh()
+
+
+## You die on the floor the battle is on, the best floor of the runs before being `before`.
+func _end_run(battle: BattleScene, before: int) -> void:
+	battle.battle.record_before = before
+	battle.battle.record = maxi(before, battle.battle.current_floor)
+	battle.battle.player.hp = 0
+	battle.updateHUD()
+	battle.player.updateHUD()
+	battle.player.gameOver()
+	battle.gameOver()
 
 
 ## Presses one of the buttons under the forge's card `index`; "hold-..." keeps it down.

@@ -1,57 +1,119 @@
-[gd_scene load_steps=2 format=3 uid="uid://d0w85578udiun"]
+[gd_scene format=3 uid="uid://d0w85578udiun"]
 
-[ext_resource type="Texture2D" uid="uid://cta0lh5p13852" path="res://Art/forge.png" id="3_xjx6y"]
+[ext_resource type="Script" path="res://Scenes/game_over_menu.gd" id="1_menu"]
 
-[node name="GameOverMenu" type="Panel"]
-z_index = 50
-offset_left = 304.0
-offset_top = 102.0
-offset_right = 882.0
-offset_bottom = 501.0
+[node name="GameOverMenu" type="CanvasLayer"]
+visible = false
+script = ExtResource("1_menu")
 
-[node name="lblGameOver" type="Label" parent="."]
-layout_mode = 0
-offset_left = 88.0
-offset_top = 10.0
-offset_right = 374.0
-offset_bottom = 79.0
-scale = Vector2(1.44631, 1.55412)
-theme_override_font_sizes/font_size = 50
-text = "GAME OVER"
+[node name="Page" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="Page"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.02, 0.62)
+
+[node name="Middle" type="CenterContainer" parent="Page"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Page/Middle"]
+custom_minimum_size = Vector2(660, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Margin" type="MarginContainer" parent="Page/Middle/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Rows" type="VBoxContainer" parent="Page/Middle/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="lblTitle" type="Label" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 56
+text = "Game over"
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="btnRestart" type="Button" parent="."]
-layout_mode = 0
-offset_left = 176.0
-offset_top = 154.0
-offset_right = 360.0
-offset_bottom = 231.0
-scale = Vector2(1.25577, 1.24736)
-theme_override_font_sizes/font_size = 50
+[node name="lblFloor" type="Label" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 30
+text = "You reached floor 0"
+horizontal_alignment = 1
+
+[node name="lblNewRecord" type="Label" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_colors/font_color = Color(0.909804, 0.690196, 0.290196, 1)
+theme_override_font_sizes/font_size = 30
+text = "New record!"
+horizontal_alignment = 1
+
+[node name="lblRecord" type="Label" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 20
+text = "Your record: floor 0"
+horizontal_alignment = 1
+
+[node name="Line" type="HSeparator" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Choices" type="GridContainer" parent="Page/Middle/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="btnRestart" type="Button" parent="Page/Middle/Panel/Margin/Rows/Choices"]
+custom_minimum_size = Vector2(180, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 24
 text = "Restart"
 
-[node name="btnMainMenu" type="Button" parent="."]
-layout_mode = 0
-offset_left = 395.0
-offset_top = 342.0
-offset_right = 703.0
-offset_bottom = 419.0
-scale = Vector2(0.255208, 0.255208)
-theme_override_font_sizes/font_size = 50
-text = "Main Menu*"
+[node name="lblRestart" type="Label" parent="Page/Middle/Panel/Margin/Rows/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Back to floor 0. You keep your forged deck, your ore, your max HP, your max block and your record."
+autowrap_mode = 3
 
-[node name="lblMainMenu" type="Label" parent="."]
-layout_mode = 0
-offset_left = 292.0
-offset_top = 361.0
-offset_right = 875.0
-offset_bottom = 430.0
-scale = Vector2(0.481818, 0.481818)
-theme_override_font_sizes/font_size = 50
-text = "*All progress will be lost"
+[node name="btnMainMenu" type="Button" parent="Page/Middle/Panel/Margin/Rows/Choices"]
+custom_minimum_size = Vector2(180, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 24
+text = "Main menu"
 
-[node name="sprBackground" type="Sprite2D" parent="."]
-z_index = -15
-position = Vector2(272, 258)
-texture = ExtResource("3_xjx6y")
+[node name="lblMainMenu" type="Label" parent="Page/Middle/Panel/Margin/Rows/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "You lose all of that, your record too. The next game starts with a new deck."
+autowrap_mode = 3
+
+[connection signal="pressed" from="Page/Middle/Panel/Margin/Rows/Choices/btnRestart" to="." method="_on_btn_restart_pressed"]
+[connection signal="pressed" from="Page/Middle/Panel/Margin/Rows/Choices/btnMainMenu" to="." method="_on_btn_main_menu_pressed"]
