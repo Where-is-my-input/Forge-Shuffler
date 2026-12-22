@@ -16,7 +16,9 @@ or the script that makes it. The in-game credits screen is `Scenes/credits.tscn`
 | `assets/stage/wall.png`, `assets/stage/floor.png`, `assets/stage/trim.png`, `assets/stage/flame.png` | Its textures and the torches' flame | generated: `tools/paint_stage.gd` | the team's own |
 | `assets/enemies/samara.glb` | Samara, the 3D model | generated: `tools/blender/samara.py`, run by Blender, after `Art/samara.png` by @Makaai_ and @Ikkisoad | the team's own |
 | `assets/enemies/samara_1.png`, `assets/enemies/samara_2.png`, `assets/enemies/samara_3.png` | Her textures, one a variant | made by `tools/paint_enemies.gd` from the drawings in `Art/` by @Makaai_ and @Ikkisoad | the team's own |
-| `assets/enemies/chupa_cu*.png`, `assets/enemies/greatodoggo*.png`, `assets/enemies/orc*.png` | The other 9 enemy drawings, 256 pixels on their longer side | made by `tools/shrink_enemies.gd` from the drawings in `Art/` by @Makaai_ and @Ikkisoad | the team's own |
+| `assets/enemies/greatodoggo.glb` | The Greato Doggo, the 3D model | generated: `tools/blender/greatodoggo.py`, run by Blender, after `Art/GreatoDoggo.png` by @Makaai_ and @Ikkisoad | the team's own |
+| `assets/enemies/greatodoggo_1.png`, `assets/enemies/greatodoggo_2.png`, `assets/enemies/greatodoggo_3.png` | Its textures, one a variant | made by `tools/paint_enemies.gd` from the drawings in `Art/` by @Makaai_ and @Ikkisoad | the team's own |
+| `assets/enemies/chupa_cu*.png`, `assets/enemies/orc*.png` | The other 6 enemy drawings, 256 pixels on their longer side | made by `tools/shrink_enemies.gd` from the drawings in `Art/` by @Makaai_ and @Ikkisoad | the team's own |
 
 ## Music
 

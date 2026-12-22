@@ -14,8 +14,9 @@ turn them into Blender's only when the mesh is made, so their numbers are the sc
 |---|---|---|---|
 | `stagelib.py` | the helpers: textured faces, painted light, export (from Babelteca's `bablib.py`) | | the others |
 | `dungeon_room.py` | `assets/stage/room.glb`: meshes `Wall`, `Floor` and `Trim`, one per texture, and the places `FlameA` (left) and `FlameB` (right) | 1330 (394, 228 and 708) | `Scenes/battle_stage.tscn` |
-| `figurelib.py` | the enemies' helpers: a drawing and its patches, a body of faces on bones, the rig and its takes, the light painted on it | | the enemies |
+| `figurelib.py` | the enemies' helpers: a drawing and its patches, a body of faces on bones, the rig and its takes, feet that stay planted (`Stance`), the light painted on it | | the enemies |
 | `samara.py` | `assets/enemies/samara.glb`: a mesh on 11 bones, with the takes `idle`, `draw_back`, `strike`, `hit` and `fall` | 639 | `Scenes/enemy_figure.gd` |
+| `greatodoggo.py` | `assets/enemies/greatodoggo.glb`: a mesh on 24 bones, with the same five takes | 782 | `Scenes/enemy_figure.gd` |
 
 **Light is painted into the corners.** The vertex colour is the still light and the second UV how much
 of each torch reaches the corner (x the left one, y the right one), which is what
@@ -60,3 +61,29 @@ command is run from the project's root, in Git Bash, and Godot with its `--log-f
    `MODELS`: nothing to add but what only this one does.
 8. **Clear up.** Its three drawings in `assets/enemies/` with their `.import`, their names in
    `tools/shrink_enemies.gd`, its rows in `CREDITS.md`, the table above, and `docs/how-it-plays.md`.
+
+**Tools the Greato Doggo added:**
+
+- `figure.Stance(bones, legs, steady)`, for anything with feet on the floor: a pose moves the hips and
+  the chest, and it bends the knees so the feet stay where they are. `foot` moves one on purpose, `held`
+  lifts it along with the body. A bone in `steady` (the head) is turned from the room, not from the neck.
+  `rig.take(name, stance.play(keys), "LINEAR")` works out every frame.
+- In `paint_enemies.gd`, `Patch.outside` leaves a part of the drawing out of a patch (the drawn grin, where
+  the model has real teeth), and the last argument of `paint(...)`, `blocks`, fills rectangles with one
+  plain colour (teeth, the inside of a mouth).
+
+**What cost time, so do it first:**
+
+- **The face is what you look at.** A head that isn't in the middle of the screen has to be turned to the
+  camera (the Doggo's: 14 degrees), or one eye is squeezed. Do that in a `REST` pose that `idle` goes round and
+  the other takes start from or end in. Put the head well out in front of the chest, which hides a cheek otherwise.
+- **One big pixel is about 0.017 m** where the enemies stand. Anything thinner turns to specks: few teeth, big,
+  with gaps that wide. What reads close up in the strike may not at rest: the Doggo has a plain grin for its
+  rest, on a bone of its own that ducks into the skull when the mouth opens.
+- **Keys that matter fall on a frame**, 30 a second (`4 / 30`, not 0.14). A take whose last key is between two
+  frames never quite gets there.
+- Eyes that glow need a darker face round them: light the skin less than the body. Fur and flames are drawn too
+  thin for the big pixels: make them wider at the root. Begin a far leg well up inside the body, or its open
+  end shows when the body turns.
+- Look at `--take=strike:0.0667` as well as `:0.14`, at `--turn=-40` and `--turn=40`, and at the takes in motion:
+  Godot with `--fixed-fps 60`, and `--frames=12 --every=0.0167`.

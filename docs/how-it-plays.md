@@ -116,8 +116,10 @@ would do shows next to it as usual. Heals fill the bar without a delay.
 bars, numbers and text are flat and sharp, over it. Samara is a 3D model, in all three of her
 variants: she sways as she stands, draws her blades up over her head before her hit and brings
 them round as it lands, flinches at yours, and folds down when she dies, before the dots take
-her. A big hit and a pause hold her as she is. The other three enemies are the team's drawings,
-standing in the room as flat figures. Each has a shadow at its feet, and the torches light it.
+her. So is the Greato Doggo: it stands side-on with its grin to you, crouches before its hit,
+springs with its mouth wide open and bites as it lands, flinches at yours, and lies down when it
+dies. A big hit and a pause hold them as they are. The Orc and the Chupa-Cu are the team's
+drawings, standing in the room as flat figures. Each has a shadow at its feet, and the torches light it.
 The two torches flicker and the view drifts a little. The room is drawn at most 30 times a
 second, goes on being drawn while a big hit holds the game still, and isn't drawn while the
 forge covers it. `BattleStage.pixelSize` is how big its pixels are: 3, or 2
