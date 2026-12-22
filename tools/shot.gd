@@ -50,6 +50,9 @@ extends SceneTree
 ##                      and wait for its tooltip
 ##   --shuffle=1        battle only: open on the turn whose hand needs a reshuffle,
 ##                      just dealt
+##   --take=<name:s>    battle only: hold a 3D enemy in this take, s seconds in (idle, draw_back,
+##                      strike, hit, fall), and where its attack has it
+##   --turn=<degrees>   battle only: ... its front turned this far to your right
 ##   --roster=1         battle only: every enemy at rest, all 12 in one picture
 ##   --pixel=<n>        battle only: the view's pixels to one of the 3D picture (3: 384x216, 2: 576x324)
 ##   --frames=<n>       save n frames side by side in one picture (a contact sheet), of

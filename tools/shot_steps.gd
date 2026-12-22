@@ -49,6 +49,8 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 			_deal_after_reshuffle(battle)
 		elif _options.has("play") or not _options.has("frames"):
 			battle.player.cards.finishMotion()
+	if battle != null and _options.has("take"):
+		_pose(battle)
 	if battle != null and _options.has("card"):
 		_lift_card(battle, _option("card", "0").to_int())
 	if battle != null and _options.has("play"):
@@ -148,6 +150,22 @@ func _save_roster(battle: BattleScene) -> int:
 	var saved: Error = WimiShot.save_image(WimiShot.grid(images, 3, 640), path)
 	print("shot: %s (%d enemies, %s)" % [ProjectSettings.globalize_path(path), images.size(), error_string(saved)])
 	return 0 if saved == OK else 1
+
+
+## Holds the enemy in --take=<name>:<seconds>, turned by --turn, where its attack has it then.
+func _pose(battle: BattleScene) -> void:
+	var enemy: Enemy = battle.enemies.current()
+	var take: PackedStringArray = _option("take", "idle:0").split(":")
+	if take[0] == "draw_back":
+		enemy.lungeSize = Enemy.DRAWN_BACK_SIZE
+		enemy.lunge = Enemy.DRAWN_BACK
+		enemy.lean = Enemy.DRAWN_BACK_LEAN
+	elif take[0] == "strike":
+		enemy.reach()
+	enemy.figure.play(StringName(take[0]), take[1].to_float())
+	enemy.figure.set_process(false)
+	if enemy.figure.model != null:
+		enemy.figure.model.rotation_degrees.y = _option("turn", "0").to_float()
 
 
 ## Sets the HP, block and bleeding the options give, and shows them.

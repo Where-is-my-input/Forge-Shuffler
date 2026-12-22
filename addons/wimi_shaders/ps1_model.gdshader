@@ -25,6 +25,9 @@ uniform sampler2D albedo_texture : source_color, filter_nearest_mipmap, repeat_e
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
+// Under 0 the texture is sharper than its size on the picture asks for, down to a sparkle:
+// the console had no smaller copies of a texture for what is far away.
+uniform float mip_bias : hint_range(-4.0, 4.0) = 0.0;
 
 group_uniforms console;
 // How far a corner goes to the nearest step, and how many pixels a step is.
@@ -40,6 +43,9 @@ uniform float light_strength : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 light_color = vec3(1.0);
 uniform vec3 lamp_a = vec3(0.0);
 uniform vec3 lamp_b = vec3(0.0);
+// What a lamp leaves on a surface whatever its colour, of its light: black cloth has nothing
+// to multiply, and without this it stays a hole in the picture right beside a fire.
+uniform float lamp_sheen : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms fog;
 uniform vec4 fog_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -71,6 +77,7 @@ const float DOTS[16] = {
 // other in fragment() undoes the correction the graphics card makes.
 varying vec3 bent_uv;
 varying vec3 shade;
+varying vec3 sheen;
 varying float haze;
 
 void vertex() {
@@ -83,21 +90,23 @@ void vertex() {
 	POSITION = clip;
 	float away = mix(1.0, max(clip.w, 0.05), affine);
 	bent_uv = vec3((UV * uv_scale + uv_offset) * away, away);
-	shade = mix(vec3(1.0), COLOR.rgb * light_color + UV2.x * lamp_a + UV2.y * lamp_b, light_strength);
+	vec3 lamps = UV2.x * lamp_a + UV2.y * lamp_b;
+	shade = mix(vec3(1.0), COLOR.rgb * light_color + lamps, light_strength);
+	sheen = lamps * lamp_sheen * light_strength;
 	float depth = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
 	haze = clamp((depth - fog_near) / max(fog_far - fog_near, 0.001), 0.0, 1.0) * fog_strength;
 }
 
 void fragment() {
 	vec2 uv = bent_uv.xy / bent_uv.z;
-	vec4 texel = texture(albedo_texture, uv) * albedo_color;
+	vec4 texel = texture(albedo_texture, uv, mip_bias) * albedo_color;
 	ivec2 dot_at = ivec2(FRAGCOORD.xy) & ivec2(3);
 	float dots = (DOTS[dot_at.y * 4 + dot_at.x] + 0.5) / 16.0;
 	// The dots thin out from the cut down: what is over it is solid.
 	if (texel.a < mix(alpha_cut, dots * alpha_cut, soft_alpha) || vanish > dots) {
 		discard;
 	}
-	vec3 lit = texel.rgb * shade;
+	vec3 lit = texel.rgb * shade + sheen;
 	if (lamp_rim > 0.0) {
 		vec2 reach = vec2(rim_texels / float(textureSize(albedo_texture, 0).x), 0.0);
 		float left = step(texture(albedo_texture, uv - reach).a, alpha_cut);

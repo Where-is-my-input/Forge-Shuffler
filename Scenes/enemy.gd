@@ -122,6 +122,9 @@ func flash() -> void:
 		_reaction.kill()
 	setFlash(1.0)
 	recoil = RECOIL
+	# Its own attack goes on through a hit.
+	if figure.doing() not in [EnemyFigure.DRAW_BACK, EnemyFigure.STRIKE]:
+		figure.play(EnemyFigure.HIT)
 	stage().redrawNow()
 	_reaction = create_tween()
 	_reaction.tween_property(self, "recoil", Vector2.ZERO, RECOIL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -151,7 +154,9 @@ func windUp(seconds: float) -> void:
 	stopAttack()
 	_attack = create_tween()
 	_attack.tween_interval(maxf(seconds - DRAW_BACK_SECONDS - LUNGE_SECONDS, 0.0))
+	_attack.tween_callback(figure.play.bind(EnemyFigure.DRAW_BACK, 0.0, EnemyFigure.BLEND_SECONDS))
 	attackTo(DRAWN_BACK, DRAWN_BACK_SIZE, DRAWN_BACK_LEAN, DRAW_BACK_SECONDS, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_attack.tween_callback(figure.play.bind(EnemyFigure.STRIKE))
 	attackTo(REACH, REACH_SIZE, REACH_LEAN, LUNGE_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN)
 
 
@@ -175,6 +180,7 @@ func lungePast() -> void:
 ## It has no hit to land after all: back home from where it is.
 func standDown() -> void:
 	stopAttack()
+	figure.play(EnemyFigure.IDLE, 0.0, EnemyFigure.HOME_BLEND_SECONDS)
 	_attack = create_tween()
 	attackTo(Vector2.ZERO, 1.0, 0.0, HOME_SECONDS, Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
 
@@ -185,6 +191,7 @@ func reach() -> void:
 	lunge = REACH
 	lungeSize = REACH_SIZE
 	lean = REACH_LEAN
+	figure.play(EnemyFigure.STRIKE, LUNGE_SECONDS)
 	stage().redrawNow()
 	_attack = create_tween()
 
@@ -211,6 +218,7 @@ func rest() -> void:
 	lunge = Vector2.ZERO
 	lungeSize = 1.0
 	lean = 0.0
+	figure.play(EnemyFigure.IDLE)
 	hp_lag.reset()
 
 
@@ -284,6 +292,7 @@ func hidePreview() -> void:
 ## Killed: it sinks and fades away, slowly at first, so the hit still shows. (The
 ## floor has ended already: BattleScene.cardAction.)
 func die() -> void:
+	figure.play(EnemyFigure.FALL)
 	_fall = create_tween()
 	_fall.tween_property(self, "fall", 1.0, FALL_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
