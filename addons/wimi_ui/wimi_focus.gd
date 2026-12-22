@@ -22,6 +22,10 @@ extends Node
 ##   - focus_next / focus_previous to the next / previous in tree order
 ##     (wrapping with `wrap_cycle`), which Tab and the shoulders follow.
 ## Controls inside a SpinBox or a SubViewportContainer stay internal.
+## A list in a ScrollContainer longer than what shows is walked row by row, its
+## rows out of sight included, before the focus leaves it, and entered from above
+## at its first row and from below at its last (set the ScrollContainer's
+## follow_focus, so it scrolls along).
 ##
 ## It wires again by itself when `root` is shown, a control under it is shown
 ## or hidden, added or removed, or `tabs` changes tab. Enabling or disabling
@@ -67,6 +71,10 @@ signal tab_switched(index: int)
 ## A TabContainer or TabBar whose tabs the shoulders switch. Null: the
 ## shoulders walk the page's controls instead.
 @export var tabs: Control = null
+## With `tabs` a TabContainer whose tab bar shows: the bar is one of the page's
+## controls (Left / Right on it switch tabs, Up / Down leave it), so the tabs
+## can be found without knowing the shoulders switch them.
+@export var tab_bar_in_page: bool = false
 ## Wire on ready and again whenever the page changes (see the class doc).
 @export var auto_wire: bool = true
 ## focus_next of the last control is the first, and back.
@@ -144,7 +152,10 @@ func wire() -> Array[Control]:
 		controls.clear()
 		return controls
 	controls = collect(root, _watch if auto_wire else Callable())
+	_add_tab_bar()
 	wire_controls(controls, wrap_cycle, row_tolerance)
+	if tab_bar_in_page and tabs is TabContainer and controls.has((tabs as TabContainer).get_tab_bar()):
+		_link_beside_tab_bar((tabs as TabContainer).get_tab_bar())
 	wired.emit(controls)
 	if grab_focus and root.is_visible_in_tree():
 		var owner := get_viewport().gui_get_focus_owner()
@@ -154,14 +165,29 @@ func wire() -> Array[Control]:
 
 
 ## wire() once, after this frame's layout: several changes in a frame wire
-## once.
+## once. Rows added or removed as the frame ends are laid out only in the next one,
+## so it wires again while the page is still moving.
 func wire_later() -> void:
 	if _pending or not is_inside_tree():
 		return
 	_pending = true
 	await get_tree().process_frame
-	if _pending and is_inside_tree():
+	if not _pending or not is_inside_tree():
+		return
+	wire()
+	for _again in 3:
+		var laid_out := _layout()
+		await get_tree().process_frame
+		if _pending or not is_inside_tree() or _layout() == laid_out:
+			return
 		wire()
+
+
+func _layout() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for control: Variant in controls:
+		rects.append((control as Control).get_global_rect() if is_instance_valid(control) else Rect2())
+	return rects
 
 
 ## Focuses `preferred`, else the control focused last on this page, else the
@@ -325,15 +351,19 @@ static func wire_controls(list: Array[Control], wrap: bool = true, tolerance: fl
 ## Vector2), or `control` itself when there is none. Left/right only reach
 ## controls whose rows are within `tolerance` pixels of this one's.
 static func neighbor(control: Control, candidates: Array[Control], direction: Vector2, tolerance: float = 16.0) -> Control:
-	var rect := control.get_global_rect()
-	var center := rect.get_center()
+	var list := _overflowing_scroll(control)
 	var best := control
 	var best_score := INF
+	var best_here := false
 	for candidate in candidates:
 		if candidate == control:
 			continue
-		var other := candidate.get_global_rect()
-		var offset := other.get_center() - center
+		var here := list != null and list.is_ancestor_of(candidate)
+		if best_here and not here:
+			continue
+		var rect := _rect_seen_from(control, candidate)
+		var other := _rect_seen_from(candidate, control)
+		var offset := other.get_center() - rect.get_center()
 		var along := offset.dot(direction)
 		var across := absf(offset.cross(direction))
 		if along < 8.0:
@@ -343,10 +373,53 @@ static func neighbor(control: Control, candidates: Array[Control], direction: Ve
 		if direction.x != 0.0 and gap > tolerance:
 			continue
 		var score := along + gap * 3.0 + across * 0.05
-		if score < best_score:
+		if score < best_score or (here and not best_here):
 			best = candidate
 			best_score = score
+			best_here = here
 	return best
+
+
+## The innermost ScrollContainer around `control` with more in it than it shows,
+## or null.
+static func _overflowing_scroll(control: Control) -> ScrollContainer:
+	var node := control.get_parent()
+	while node != null:
+		if node is ScrollContainer and _overflows(node as ScrollContainer):
+			return node as ScrollContainer
+		node = node.get_parent()
+	return null
+
+
+static func _overflows(scroll: ScrollContainer) -> bool:
+	var down := scroll.get_v_scroll_bar()
+	var across := scroll.get_h_scroll_bar()
+	return down.max_value > down.page + 0.5 or across.max_value > across.page + 0.5
+
+
+## `control`'s rect for finding the way between it and `other`. In a scrolled
+## list `other` is outside of, the rows scrolled out of sight lie over whatever is
+## above and below the list: there the whole list counts as squeezed into the part
+## that shows, so it is entered at its first or last row, wherever it is scrolled.
+static func _rect_seen_from(control: Control, other: Control) -> Rect2:
+	var rect := control.get_global_rect()
+	var scroll: ScrollContainer = null
+	var list: Control = null
+	var inner := control
+	var node := control.get_parent()
+	while node != null and not node.is_ancestor_of(other):
+		if node is ScrollContainer and _overflows(node as ScrollContainer):
+			scroll = node as ScrollContainer
+			list = inner
+		if node is Control:
+			inner = node as Control
+		node = node.get_parent()
+	if scroll == null:
+		return rect
+	var area := scroll.get_global_rect()
+	var squeeze := (area.size / list.size.max(Vector2.ONE)).min(Vector2.ONE)
+	var at := rect.position - list.global_position
+	return Rect2(area.position + at * squeeze, rect.size * squeeze)
 
 
 ## Sets `from`'s focus neighbour on `side` to `to`.
@@ -474,6 +547,44 @@ func _on_tab_changed(_index: int) -> void:
 	wire_later()
 
 
+## Puts the TabContainer's own bar among the page's controls (tab_bar_in_page),
+## before the first control of the tab.
+func _add_tab_bar() -> void:
+	var container := tabs as TabContainer
+	if not tab_bar_in_page or container == null or not container.tabs_visible:
+		return
+	var bar := container.get_tab_bar()
+	if bar.focus_mode != Control.FOCUS_ALL or not bar.is_visible_in_tree():
+		return
+	var at := 0
+	while at < controls.size() and not container.is_ancestor_of(controls[at]) \
+			and controls[at].global_position.y <= bar.global_position.y:
+		at += 1
+	controls.insert(at, bar)
+
+
+## Left / Right are the bar's own, to switch tabs: at its first and last tab they
+## stay on it, and from the row right under it they don't lead onto it.
+func _link_beside_tab_bar(bar: TabBar) -> void:
+	var others := controls.duplicate()
+	others.erase(bar)
+	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
+		link(bar, side, bar)
+		var direction := Vector2.LEFT if side == SIDE_LEFT else Vector2.RIGHT
+		for control in others:
+			link(control, side, neighbor(control, others, direction, row_tolerance))
+
+
+## Focuses the first control in the current tab; the page's if it has none.
+func _focus_tab() -> void:
+	var shown: Control = (tabs as TabContainer).get_current_tab_control() if tabs is TabContainer else null
+	for control in controls:
+		if shown != null and shown.is_ancestor_of(control):
+			_give_focus(control)
+			return
+	focus_first()
+
+
 func _tab_count() -> int:
 	if tabs is TabContainer:
 		return (tabs as TabContainer).get_tab_count()
@@ -498,7 +609,9 @@ func _switch_tab(direction: int) -> void:
 	preferred = null
 	wire()
 	preferred = keep
-	focus_first()
+	_focus_tab()
+	# Again once the tab just shown is laid out.
+	wire_later()
 	tab_switched.emit(index)
 
 

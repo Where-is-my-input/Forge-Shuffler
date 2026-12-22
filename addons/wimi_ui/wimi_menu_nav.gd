@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ##   WimiMenuNav.cycle_keys($Quality)       # Left / Right step the list
 ##   WimiMenuNav.toggle_keys($Vsync)        # Left off, Right on
+##   WimiMenuNav.number_keys($Rounds)       # Left / Right step a SpinBox
 ##   WimiMenuNav.text_row($NameEdit)        # Accept edits; Up/Down/Esc end it
 ##   WimiMenuNav.adopt_tooltips(self)       # tooltips -> footer help
 ##   WimiMenuNav.focus($JoinButton)         # focus without starting to edit
@@ -16,7 +17,7 @@ extends RefCounted
 ## editing it, but grab_focus() does, and so do Enter and a click. Each call
 ## wires a control once, however often it is made. All static.
 
-## Meta set on a control once wired, by what: "cycle", "toggle", "text".
+## Meta set on a control once wired, by what: "cycle", "toggle", "number", "text".
 const WIRED_META := &"wimi_menu_nav"
 ## Meta holding a control's help text.
 const HELP_META := &"wimi_help"
@@ -26,6 +27,39 @@ const SKIP_META := &"wimi_menu_skip"
 ## Left / Right (two buttons side by side).
 const ROW_META := &"wimi_menu_row"
 const PAD_CANCELS_META := &"wimi_pad_cancels"
+
+## A pad holds a direction down without repeating it, as keys do: this steps a
+## SpinBox on while Left or Right stays held on it (see number_keys).
+class HeldStep extends Node:
+	## The first repeat comes after this long, the next ones this far apart (s).
+	const DELAY := 0.4
+	const INTERVAL := 0.06
+
+	var spin: SpinBox = null
+	var _step: int = 0
+	var _wait: float = 0.0
+
+
+	func _ready() -> void:
+		set_process(_step != 0)
+
+
+	func hold(step: int) -> void:
+		_step = step
+		_wait = DELAY
+		set_process(true)
+
+
+	func _process(delta: float) -> void:
+		var action := &"ui_left" if _step < 0 else &"ui_right"
+		if not spin.has_focus() or not spin.editable or not Input.is_action_pressed(action):
+			_step = 0
+			set_process(false)
+			return
+		_wait -= delta
+		while _wait <= 0.0:
+			_wait += INTERVAL
+			spin.value += spin.step * _step
 
 
 ## Left / Right step `option` to the previous / next item it can show -
@@ -81,6 +115,81 @@ static func toggle_keys(button: BaseButton) -> void:
 		button.accept_event()
 		if not button.disabled:
 			button.button_pressed = step > 0)
+
+
+## A plain SpinBox as a row of a menu, looking as it did. The box takes the
+## focus rather than its text (which would swallow the d-pad), drawn with the
+## field's own focus frame, and:
+##   Left / Right           step the value; held on a pad they repeat, as keys do
+##   Up / Down              go on to the next control
+##   Accept on a pad        steps up
+##   Accept on the keyboard, a digit, a sign or a point, a click on the number
+##                          type into it; Enter or Esc goes back to the row
+## WimiNumberRow is the same row drawn like a cycler, for whole numbers.
+static func number_keys(spin: SpinBox) -> void:
+	if not _wire(spin, "number"):
+		return
+	var field := spin.get_line_edit()
+	spin.focus_mode = Control.FOCUS_ALL
+	field.focus_mode = Control.FOCUS_CLICK
+	field.draw.connect(func() -> void:
+		if spin.has_focus():
+			field.draw_style_box(_frame_only(field.get_theme_stylebox(&"focus")), Rect2(Vector2.ZERO, field.size)))
+	spin.focus_entered.connect(field.queue_redraw)
+	spin.focus_exited.connect(field.queue_redraw)
+	field.editing_toggled.connect(func(typing: bool) -> void:
+		if not typing and field.has_focus():
+			spin.grab_focus.call_deferred())
+	var held := HeldStep.new()
+	held.spin = spin
+	spin.add_child(held, false, Node.INTERNAL_MODE_BACK)
+	spin.gui_input.connect(func(event: InputEvent) -> void:
+		if not spin.editable or not spin.has_focus():
+			return
+		var step := WimiFocus.horizontal_step(event)
+		var typed := event as InputEventKey
+		if step != 0:
+			spin.accept_event()
+			spin.value += spin.step * step
+			if typed == null:
+				held.hold(step)
+		elif event.is_action_pressed(&"ui_left", true) or event.is_action_pressed(&"ui_right", true):
+			spin.accept_event()  # a held stick: stepped already
+		elif event.is_action_pressed(&"ui_accept"):
+			spin.accept_event()
+			if typed == null:
+				spin.value += spin.step
+			else:
+				_type_in(field, "")
+		elif typed != null and typed.pressed and typed.unicode > 0 and "0123456789.,-".contains(String.chr(typed.unicode)):
+			spin.accept_event()
+			_type_in(field, String.chr(typed.unicode)))
+
+
+## Starts typing in `field`: over the whole of it, or with `start` in its place.
+static func _type_in(field: LineEdit, start: String) -> void:
+	field.grab_focus()
+	if not field.is_editing():
+		field.edit()
+	if start.is_empty():
+		field.select_all()
+		return
+	# Later this frame: as it starts being typed in, the box writes its value there
+	# again and selects it.
+	(func() -> void:
+		field.text = start
+		field.caret_column = start.length()
+		field.deselect()).call_deferred()
+
+
+## A field's focus box without its fill, to draw over the text.
+static func _frame_only(box: StyleBox) -> StyleBox:
+	var flat := box as StyleBoxFlat
+	if flat == null or not flat.draw_center:
+		return box
+	var frame := flat.duplicate() as StyleBoxFlat
+	frame.draw_center = false
+	return frame
 
 
 ## A text field in a list of rows. Moving onto it never starts typing, and:

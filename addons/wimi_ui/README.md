@@ -65,7 +65,12 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   re-wires when the page changes (`wire_later()` after enable/disable), and
   focuses the page when nothing is focused (`focus_first()`, `preferred`).
   LB / RB (or `previous_action` / `next_action`) walk the page, or switch
-  `tabs` (TabContainer / TabBar; `tab_switched`). ItemLists keep Up / Down
+  `tabs` (TabContainer / TabBar; `tab_switched`), focusing the tab's first control.
+  `tab_bar_in_page` (off by default): a TabContainer's own bar is one of the
+  controls, so the tabs are found with the d-pad too (left / right on it only switch
+  tabs). A ScrollContainer's list longer
+  than what shows is walked row by row before the focus leaves it (give it
+  `follow_focus`). ItemLists keep Up / Down
   until their ends. Statics: `horizontal_step(event)`, `page_step(event)`,
   `link()`, `ensure_pad_actions()`. With `handles_input` off it reads no
   input: the game passes events to `handle_input(event) -> bool` where its
@@ -235,6 +240,8 @@ A held stick steps a row once per push; held keys repeat as usual (inside a
   `back_requested`, `chained`. Meta `WimiMenuNav.ROW_META` on a container
   makes a Left / Right row group; `SKIP_META` leaves a control out.
 - `WimiMenuNav` (static): `cycle_keys(option)`, `toggle_keys(button)`,
+  `number_keys(spin)` (a plain SpinBox, decimals too: Left / Right step it, held on a
+  pad they repeat, digits and Enter type into it, the look unchanged),
   `cycle_callable()`, `text_row(line_edit)`, `adopt_tooltips(root)`,
   `set_help()`, `help_of()`, `focus()` (no edit), `pad_cancels(dialog)`.
 - `WimiMenuFooter` (VBoxContainer): Status / Help / Hints lines;

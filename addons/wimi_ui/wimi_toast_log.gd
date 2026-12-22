@@ -92,6 +92,9 @@ func push(text: String, color: Color = Color(0, 0, 0, 0), hold_for: float = -1.0
 	# A restyle after push (the panel's padding, the label's font) fits it again.
 	entry.theme_changed.connect(fit.bind(entry))
 	label.theme_changed.connect(fit.bind(entry))
+	if not entry.is_inside_tree():
+		# Shown later, perhaps under a theme set in code: fitted once it has that theme.
+		entry.ready.connect(func() -> void: fit.call_deferred(entry), CONNECT_ONE_SHOT)
 	var tween := entry.create_tween()
 	if fade_in > 0.0:
 		entry.modulate.a = 0.0

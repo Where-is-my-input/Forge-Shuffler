@@ -287,3 +287,129 @@ func test_a_stick_push_steps_once() -> void:
 	await stick(JOY_AXIS_LEFT_X, 0.9)
 	await stick(JOY_AXIS_LEFT_X, 0.0)
 	check_eq(steps, [1], "one push is one step, however many events a frame brings")
+
+
+## A bar over a TabContainer of two tabs, with a button above it and one below.
+func test_tab_bar_in_page() -> void:
+	var root := page()
+	var above := put(root, Button.new(), Rect2(40, 20, 200, 40)) as Button
+	above.name = "Above"
+	var tabs := TabContainer.new()
+	put(root, tabs, Rect2(40, 80, 700, 300))
+	for t in 2:
+		var column := VBoxContainer.new()
+		column.name = "Tab%d" % t
+		tabs.add_child(column)
+		for i in 2:
+			var button := Button.new()
+			button.name = "T%dB%d" % [t, i]
+			button.text = button.name
+			column.add_child(button)
+	var below := put(root, Button.new(), Rect2(40, 400, 200, 40)) as Button
+	below.name = "Below"
+	var focus := WimiFocus.new()
+	focus.tabs = tabs
+	root.add_child(focus)
+	await frames(3)
+	var bar := tabs.get_tab_bar()
+	check(not focus.controls.has(bar), "the bar is left out unless asked for")
+	focus.tab_bar_in_page = true
+	focus.wire()
+	check_eq(focus.controls.find(bar), 1, "asked for, it comes between the control above it and the tab's first")
+	above.grab_focus()
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check(focused() == bar, "down from above reaches the bar (%s)" % focused_name())
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	await frames(2)
+	check_eq(tabs.current_tab, 1, "right on it switches the tab")
+	check(focused() == bar, "and stays on the bar (%s)" % focused_name())
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	check(focused() == bar and tabs.current_tab == 1, "so does right on the last tab")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check_eq(focused_name(), "T1B0", "down enters the tab shown")
+	await pad(JOY_BUTTON_DPAD_UP)
+	check(focused() == bar, "up leaves it for the bar")
+	var row := HBoxContainer.new()
+	var first := tabs.get_child(1).get_child(0) as Button
+	first.add_sibling(row)
+	row.get_parent().move_child(row, 0)
+	for side: String in ["West", "East"]:
+		var button := Button.new()
+		button.name = side
+		button.text = side
+		row.add_child(button)
+	await frames(4)
+	check_eq(_neighbor(row.get_child(0), SIDE_RIGHT), "East", "in a row right under the bar, right goes along the row")
+	check_ne(_neighbor(row.get_child(1), SIDE_RIGHT), String(bar.name), "and never up onto the bar")
+	await pad(JOY_BUTTON_LEFT_SHOULDER)
+	check_eq(focused_name(), "T0B0", "LB focuses the tab's first control, not the first of the page")
+	await frames(2)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check_eq(focused_name(), "Below", "and the tab leads on down out of it")
+
+
+## Ten rows in a list that shows three, a button above and below.
+func test_scrolled_list_is_walked_row_by_row() -> void:
+	var root := page()
+	var above := put(root, Button.new(), Rect2(40, 20, 200, 40)) as Button
+	above.name = "Above"
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	put(root, scroll, Rect2(40, 80, 300, 150))
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
+	for i in 10:
+		var row := Button.new()
+		row.name = "Row%d" % i
+		row.custom_minimum_size = Vector2(0, 46)
+		column.add_child(row)
+	var below := put(root, Button.new(), Rect2(40, 250, 200, 40)) as Button
+	below.name = "Below"
+	root.add_child(WimiFocus.new())
+	await frames(4)
+	above.grab_focus()
+	var walked: Array[String] = []
+	for i in 11:
+		await pad(JOY_BUTTON_DPAD_DOWN)
+		walked.append(focused_name())
+	check_eq(walked, ["Row0", "Row1", "Row2", "Row3", "Row4", "Row5", "Row6", "Row7", "Row8", "Row9", "Below"],
+		"down goes through every row, those out of sight too, before it leaves the list")
+	check_gt(scroll.scroll_vertical, 0, "the list scrolled along (follow_focus)")
+	await pad(JOY_BUTTON_DPAD_UP)
+	check_eq(focused_name(), "Row9", "up from below enters it at its last row")
+	for i in 10:
+		await pad(JOY_BUTTON_DPAD_UP)
+	check_eq(focused_name(), "Above", "and up walks back out at the top")
+	scroll.scroll_vertical = 300
+	(root.get_child(-1) as WimiFocus).wire()
+	check_eq(_neighbor(above, SIDE_BOTTOM), "Row0", "scrolled down, it is still entered at its first row from above")
+	check_eq(_neighbor(below, SIDE_TOP), "Row9", "and at its last from below")
+
+
+## A list whose rows are replaced (the old ones queue_free'd as the new come in), as
+## a refreshed list of lobbies does: the page is still moving when it is wired.
+func test_rows_replaced_in_one_go_are_wired_where_they_end_up() -> void:
+	var root := page()
+	var column := put(root, VBoxContainer.new(), Rect2(40, 20, 300, 600)) as VBoxContainer
+	var list := VBoxContainer.new()
+	column.add_child(list)
+	var after := Button.new()
+	after.name = "After"
+	after.text = "After"
+	column.add_child(after)
+	root.add_child(WimiFocus.new())
+	for count: int in [3, 6]:
+		for old in list.get_children():
+			old.queue_free()
+		for i in count:
+			var row := Button.new()
+			row.text = "Row"
+			row.set_meta("row", i)
+			list.add_child(row)
+		await frames(6)
+		check_eq(list.get_child_count(), count, "%d rows" % count)
+		for i in count:
+			var below := list.get_child(i).get_node((list.get_child(i) as Control).get_focus_neighbor(SIDE_BOTTOM))
+			check_eq(below, list.get_child(i + 1) if i < count - 1 else after, "row %d of %d leads down to the next" % [i, count])

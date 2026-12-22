@@ -551,3 +551,62 @@ func test_icons() -> void:
 	check_eq(cell.caption_label.text, "No energy", "a status replaces the caption")
 	check(cell.is_unavailable() and cell.modulate.a < 1.0, "unavailable dims it")
 	check_has(cell._get_tooltip(Vector2.ZERO), "Start [A]", "the tooltip names it and its key")
+
+
+func test_number_keys_on_a_plain_spin_box() -> void:
+	var root := page()
+	var spin := put(root, SpinBox.new(), Rect2(100, 100, 160, 40)) as SpinBox
+	spin.name = "Rate"
+	spin.max_value = 5.0
+	spin.step = 0.05
+	spin.value = 0.35
+	var next := put(root, Button.new(), Rect2(100, 180, 160, 40)) as Button
+	next.name = "Next"
+	WimiMenuNav.number_keys(spin)
+	WimiMenuNav.number_keys(spin)
+	root.add_child(WimiFocus.new())
+	await frames(3)
+	var field := spin.get_line_edit()
+	check(focused() == spin, "the box takes the focus, not its text (%s)" % focused_name())
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	check_near(spin.value, 0.40, 0.0001, "right on the d-pad steps up, by the box's own step")
+	check(focused() == spin, "and stays on the row")
+	await stick(JOY_AXIS_LEFT_X, -1.0)
+	await stick(JOY_AXIS_LEFT_X, -0.9)
+	await stick(JOY_AXIS_LEFT_X, 0.0)
+	check_near(spin.value, 0.35, 0.0001, "a push of the stick steps down once")
+	await pad(JOY_BUTTON_A)
+	check_near(spin.value, 0.40, 0.0001, "A steps up")
+	check(not field.is_editing(), "and starts no typing a pad can't do")
+	var down := InputEventJoypadButton.new()
+	down.device = PAD_DEVICE
+	down.button_index = JOY_BUTTON_DPAD_RIGHT
+	down.pressed = true
+	send(down)
+	check(await wait_until(func() -> bool: return spin.value > 0.6, 3.0), "held on a pad it goes on stepping")
+	var up := down.duplicate() as InputEventJoypadButton
+	up.pressed = false
+	send(up)
+	await frames(2)
+	var stopped := spin.value
+	await frames(20)
+	check_near(spin.value, stopped, 0.0001, "until it is let go")
+	await key(KEY_1, "1".unicode_at(0))
+	check(field.is_editing(), "a digit starts typing")
+	await key(KEY_PERIOD, ".".unicode_at(0))
+	await key(KEY_5, "5".unicode_at(0))
+	await key(KEY_ENTER)
+	await frames(1)
+	check_near(spin.value, 1.5, 0.0001, "what was typed is the value, decimals too")
+	check(focused() == spin and not field.is_editing(), "and Enter goes back to the row (%s)" % focused_name())
+	await key(KEY_ENTER)
+	check(field.is_editing(), "Enter types over the number")
+	await key(KEY_ESCAPE)
+	await frames(1)
+	check(focused() == spin, "Esc goes back to the row")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check_eq(focused_name(), "Next", "down goes on to the next control")
+	spin.editable = false
+	spin.grab_focus()
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	check_near(spin.value, 1.5, 0.0001, "a read-only box isn't stepped")
