@@ -5,7 +5,6 @@ extends Node2D
 ## battle scene's BattleModel; this node moves the card nodes the way the model
 ## moves its cards, and shows and plays what each step returns.
 
-const CardBase: PackedScene = preload("res://Scenes/card.tscn")
 ## The hand lies on an oval under the bottom centre of the screen: the first
 ## card drawn at this angle, each next one HAND_ANGLE_STEP further.
 const HAND_ANGLE_STEP: float = 0.3
@@ -162,11 +161,6 @@ func hidePreview() -> void:
 	hp_chunk.clear()
 	hp.max_value = battle.player.max_hp
 	main.enemies.hidePreview()
-
-
-func createCard() -> void:
-	var newCard: Card = CardBase.instantiate() as Card
-	cards.add_child(newCard)
 
 
 ## Moves the discard pile's nodes under the draw pile, as BattleModel.reshuffle()
