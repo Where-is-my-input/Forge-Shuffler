@@ -110,6 +110,10 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Back" type="Sprite2D" parent="."]
+visible = false
+z_index = 2
+
 [node name="ForgingSounds" type="Node" parent="."]
 
 [node name="audForging" type="AudioStreamPlayer2D" parent="ForgingSounds"]

@@ -14,11 +14,16 @@ const GROW_SECONDS: float = 0.07
 const SETTLE_SECONDS: float = 0.12
 const FADE_SECONDS: float = 0.3
 const OUTLINE: int = 14
+## Saying something new while it's still up, it only nudges up to this size.
+const NUDGE: float = 1.12
 
 ## Where it started from: the others keep off that, not off where it is by now,
 ## since a later one rises as far.
 var start: Vector2 = Vector2.ZERO:
 	set = setStart
+
+var _jump: Tween
+var _way: Tween
 
 
 func _init() -> void:
@@ -51,10 +56,31 @@ func box() -> Rect2:
 ## Jumps in, goes up, fades and is gone.
 func rise() -> void:
 	scale = Vector2.ONE * START
-	var jump: Tween = create_tween()
-	jump.tween_property(self, "scale", Vector2.ONE * PEAK, GROW_SECONDS)
-	jump.tween_property(self, "scale", Vector2.ONE, SETTLE_SECONDS)
-	var way: Tween = create_tween()
-	way.tween_property(self, "position:y", start.y - RISE, SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	way.parallel().tween_property(self, "modulate:a", 0.0, FADE_SECONDS).set_delay(SECONDS - FADE_SECONDS)
-	way.tween_callback(queue_free)
+	_jump = create_tween()
+	_jump.tween_property(self, "scale", Vector2.ONE * PEAK, GROW_SECONDS)
+	_jump.tween_property(self, "scale", Vector2.ONE, SETTLE_SECONDS)
+	goUp()
+
+
+## New words while it's still up: from where it is, and as long again.
+func sayAgain(words: String) -> void:
+	var middle: Vector2 = position + size / 2.0
+	text = words
+	size = get_minimum_size()
+	pivot_offset = size / 2.0
+	position = middle - size / 2.0
+	modulate.a = 1.0
+	_jump.kill()
+	_way.kill()
+	scale = Vector2.ONE * NUDGE
+	_jump = create_tween()
+	_jump.tween_property(self, "scale", Vector2.ONE, SETTLE_SECONDS)
+	goUp()
+
+
+## On up to RISE over its start, from wherever it is; then it's gone.
+func goUp() -> void:
+	_way = create_tween()
+	_way.tween_property(self, "position:y", start.y - RISE, SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_way.parallel().tween_property(self, "modulate:a", 0.0, FADE_SECONDS).set_delay(SECONDS - FADE_SECONDS)
+	_way.tween_callback(queue_free)

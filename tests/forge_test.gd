@@ -230,7 +230,7 @@ func test_buff_ore_and_regenerate_ore_spent_to_nothing() -> void:
 	_click(_button(slot, REGENERATE))
 	check(not card.buff_active and card.level == 1, "Regenerate drops the buff and the level")
 	check_eq(Global.stock.regenerate_ores, 1, "once a press")
-	check(not (slot.card.get_node("lblBuff") as Label).visible, "the card's own buff label goes too")
+	check(await wait_until(func() -> bool: return not (slot.card.get_node("lblBuff") as Label).visible), "the card's own buff label goes too, as it turns over")
 	_check_shown(battle, "one regenerate ore left")
 	_click(_button(slot, REGENERATE))
 	_check_shown(battle, "regenerate ore gone")

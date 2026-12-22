@@ -18,6 +18,8 @@ const REPEAT_SECONDS: float = 0.09
 @onready var hold_timer: Timer = $holdTimer
 
 var card: Card
+## Plays what the buttons do. The forge gives it.
+var effects: ForgeEffects
 ## What the held button does: returns whether it was done. One timer repeats
 ## it, so pressing again starts the wait over and never adds a second loop.
 var heldAction: Callable
@@ -53,32 +55,39 @@ func showButton(button: ForgeButton, caption: String, tip: String, payable: bool
 	button.disabled = !payable
 
 
-## One Upgrade, if the stock pays for it.
+## One Upgrade, if the stock pays for it. If not (a greyed button pressed, or a held
+## one that ran out), the ore's counter says so; the same for the other two.
 func upgrade() -> bool:
 	var forged: Dictionary = BattleRules.forge_upgrade(card.data, Global.stock)
 	if !forged["done"]:
+		effects.cantPay(GameTheme.Ore.ORE)
 		return false
-	card.playForgingSfx()
 	card.showData()
 	Global.oreSpent.emit()
+	effects.upgraded(card)
+	if forged["buff_level_up"]:
+		effects.unlocked(card)
 	return true
 
 
 ## One Buff+, if the stock pays for it.
 func buffLevelUp() -> bool:
 	if !BattleRules.forge_buff_up(card.data, Global.stock)["done"]:
+		effects.cantPay(GameTheme.Ore.BUFF)
 		return false
 	card.showData()
 	Global.buffLvlOreSpent.emit()
+	effects.unlocked(card)
 	return true
 
 
 ## Rerolls the card, if the stock pays for it.
 func regenerate() -> bool:
 	if !BattleRules.forge_regenerate(card.data, Global.stock, Global.rng)["done"]:
+		effects.cantPay(GameTheme.Ore.REGENERATE)
 		return false
-	card.showData()
 	Global.regenerateOreSpent.emit()
+	effects.regenerated(card)
 	return true
 
 

@@ -55,6 +55,9 @@ func run(tree: SceneTree, options: Dictionary) -> int:
 			_seed_hit(battle, _option("hit", "0").to_int())
 	if battle != null and _options.has("forge"):
 		_open_forge(battle)
+		if _options.has("forge-do"):
+			await _tree.process_frame
+			_forge_do(battle, _option("forge-do", ""), _option("slot", "0").to_int())
 	if battle != null and _options.has("pause"):
 		Engine.time_scale = 0.0
 		battle.player.pause_menu.visible = true
@@ -105,6 +108,9 @@ func _save_sheet(seed_value: int) -> int:
 			clock += _tree.root.get_process_delta_time()
 		await RenderingServer.frame_post_draw
 		var frame: Image = _tree.root.get_texture().get_image()
+		var crop: PackedStringArray = _option("crop", "").split("/")
+		if crop.size() == 4:
+			frame = frame.get_region(Rect2i(crop[0].to_int(), crop[1].to_int(), crop[2].to_int(), crop[3].to_int()))
 		if sheet == null:
 			cell = Vector2i(SHEET_FRAME_WIDTH, roundi(float(SHEET_FRAME_WIDTH) * frame.get_height() / frame.get_width()))
 			var rows: int = ceili(float(count) / SHEET_COLUMNS)
@@ -172,6 +178,26 @@ func _open_forge(battle: BattleScene) -> void:
 			BattleRules.upgrade_card(card)
 		cards[i].showData()
 	battle.forge.refresh()
+
+
+## Presses one of the buttons under the forge's card `index`; "hold-..." keeps it down.
+func _forge_do(battle: BattleScene, what: String, index: int) -> void:
+	var slot: ForgeSlot = battle.forge.getSlots()[index]
+	var card: CardData = slot.card.data
+	match what.trim_prefix("hold-"):
+		"unlock":
+			while BattleRules.next_buff_level(card) > card.level + 1:
+				BattleRules.upgrade_card(card)
+			slot.card.showData()
+			slot.hold(slot.upgrade)
+		"upgrade":
+			slot.hold(slot.upgrade)
+		"buff":
+			slot.hold(slot.buffLevelUp)
+		"regenerate":
+			slot.regenerate()
+	if not what.begins_with("hold-"):
+		slot.stopHolding()
 
 
 ## The option "6/10" as (6, 10), or `default`.

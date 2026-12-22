@@ -71,8 +71,11 @@ min_font_size = 12
 [node name="holdTimer" type="Timer" parent="."]
 
 [connection signal="button_down" from="btnUpgrade" to="." method="_on_btn_upgrade_button_down"]
-[connection signal="button_up" from="btnUpgrade" to="." method="stopHolding"]
+[connection signal="letGo" from="btnUpgrade" to="." method="stopHolding"]
+[connection signal="refused" from="btnUpgrade" to="." method="upgrade"]
 [connection signal="button_down" from="btnBuffLvlUp" to="." method="_on_btn_buff_lvl_up_button_down"]
-[connection signal="button_up" from="btnBuffLvlUp" to="." method="stopHolding"]
+[connection signal="letGo" from="btnBuffLvlUp" to="." method="stopHolding"]
+[connection signal="refused" from="btnBuffLvlUp" to="." method="buffLevelUp"]
 [connection signal="button_down" from="btnRegenerate" to="." method="_on_btn_regenerate_button_down"]
+[connection signal="refused" from="btnRegenerate" to="." method="regenerate"]
 [connection signal="timeout" from="holdTimer" to="." method="_on_hold_timer_timeout"]

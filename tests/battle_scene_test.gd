@@ -258,6 +258,7 @@ func test_forge_buttons_follow_the_rules() -> void:
 	check_eq(other.data.to_dict(), expected.to_dict(), "Regenerate rolls the card from the game's generator")
 	check_eq(Global.regenerateOres, 2, "for 1 regenerate ore")
 	var animations: Array[String] = ["attack", "heal", "magic", "block"]
+	check(await wait_until(func() -> bool: return not other.oldFace), "it turns over")
 	check_eq(String((other.get_node("cardSprite") as AnimatedSprite2D).animation), animations[other.data.kind], "the frame follows the new kind")
 	check(not _shown(other, "lblBuff"), "a regenerated card's buff is off")
 	Global.ores = 0

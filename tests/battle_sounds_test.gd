@@ -7,6 +7,8 @@ extends WimiTestCase
 
 ## Every hit is louder than any card by at least this much.
 const CARDS_UNDER_HITS_DB := 6.0
+## The forge's sounds are this close to its hammers.
+const FORGE_NEAR_HAMMERS_DB := 3.0
 
 ## How many sounds each event picks from.
 const VARIANTS := {
@@ -19,6 +21,9 @@ const VARIANTS := {
 	BattleSounds.CARD_DEAL: 3,
 	BattleSounds.CARD_PLAY: 2,
 	BattleSounds.SHUFFLE: 1,
+	BattleSounds.UNLOCK: 1,
+	BattleSounds.FLIP: 2,
+	BattleSounds.REFUSE: 1,
 	BattleSounds.GAME_OVER: 1,
 	BattleSounds.GAME_OVER_VOICE: 1,
 }
@@ -160,6 +165,24 @@ func test_the_cards_are_quieter_than_the_hits() -> void:
 			var card_level: float = BattleSounds.LEVEL_DB[card_event]
 			var hit_level: float = BattleSounds.LEVEL_DB[hit]
 			check(card_level <= hit_level - CARDS_UNDER_HITS_DB + 0.01, "%s (%.1f dB) is well under %s (%.1f dB)" % [card_event, card_level, hit, hit_level])
+
+
+## The hammers are the forge cards' own players, at the view's corner: as loud as
+## their files, less the player's volume and the way to the middle of the view.
+func test_the_forges_sounds_sit_with_its_hammers() -> void:
+	var card: Card = add_node((load("res://Scenes/card.tscn") as PackedScene).instantiate()) as Card
+	var total: float = 0.0
+	var hammers: Array[AudioStreamPlayer2D] = [card.aud_forging, card.aud_forging_2, card.aud_forging_3, card.aud_forging_4]
+	for hammer: AudioStreamPlayer2D in hammers:
+		var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(hammer.stream.resource_path))
+		var level: Dictionary = WimiSynth.analyze(wav)
+		var loudness: float = level["loudness_db"]
+		var far: float = pow(1.0 - Vector2(576, 324).length() / hammer.max_distance, hammer.attenuation)
+		total += loudness + hammer.volume_db + linear_to_db(far)
+	var hammers_db: float = total / hammers.size()
+	for event: StringName in [BattleSounds.UNLOCK, BattleSounds.FLIP, BattleSounds.REFUSE]:
+		var level_db: float = BattleSounds.LEVEL_DB[event]
+		check_near(level_db, hammers_db, FORGE_NEAR_HAMMERS_DB, "%s sits with the hammers" % event)
 
 
 func test_each_battle_moment_plays_its_sound() -> void:

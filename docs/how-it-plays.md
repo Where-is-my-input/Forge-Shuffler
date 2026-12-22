@@ -225,6 +225,22 @@ numbers on them, which stop at 0.
   Its buff becomes +Block Lvl 1."), and at the buff line what the buff does.
   `ForgePreview` (`scripts/model/forge_preview.gd`) words all of it from the rules.
 
+**What the forge does shows on the card** (`ForgeEffects`, `Card.placeForged`), over in
+half a second or so (a buff's name in one); the numbers and the buttons are already right,
+and nothing waits for it:
+
+- Upgrade: a hammer blow. The card is knocked and springs back, sparks fly off it, and its
+  power jumps, in gold, to the new number. A held button strikes 11 times a second: each
+  blow starts the bounce over.
+- A buff that comes on or goes up a level, by Upgrade or by Buff+: the card lights up in
+  gold with the buff's name over it ("+Block Lvl 2"), and a small bell rings. Held, the
+  gold stays up and the name counts up in its place.
+- Regenerate: the old card turns over, shows its back, and comes round as the new one. The
+  buff line under it is the new card's at once.
+- Asking for ore you don't have (pressing a greyed button, or holding one until the ore
+  runs out) shakes that ore's counter, its number red, with one dull knock per press.
+- Continue ends all of it at once; pausing holds it.
+
 ## Controls
 
 Mouse only: point at a card in the hand to see what it will do, click it to play

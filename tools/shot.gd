@@ -34,6 +34,10 @@ extends SceneTree
 ##                      floor n (default 1)
 ##   --forged=<n>       forge only: ... with the first n cards upgraded until their buff is
 ##                      on, some of them further
+##   --forge-do=<what>  forge only: ... then press upgrade, buff or regenerate, or unlock (an
+##                      upgrade that brings the card's buff on); hold-upgrade, hold-buff and
+##                      hold-unlock keep it down. With no ore left it shows that.
+##   --slot=<i>         forge only: ... under this card (0-14, default 0)
 ##   --pause=1          battle only: then pause
 ##   --press=<path>     then press this button (a node path from the scene's root)
 ##   --hover=<path>     point the mouse at this Control (a node path from the
@@ -42,7 +46,8 @@ extends SceneTree
 ##   --shuffle=1        battle only: open on the turn whose hand needs a reshuffle,
 ##                      just dealt
 ##   --frames=<n>       save n frames side by side in one picture (a contact sheet), of
-##                      the opening deal, or of what --play or --shuffle starts
+##                      the opening deal, or of what --play, --shuffle or --forge-do starts
+##   --crop=<x/y/w/h>   ... only this part of the view
 ##   --every=<seconds>  ... this far apart (default 0.08); run Godot with --fixed-fps 60
 ##                      so that slow frames don't skip any of it
 ##   --from=<seconds>   ... the first one this long after it started (default 0; the enemy hits

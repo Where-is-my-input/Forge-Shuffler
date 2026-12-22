@@ -18,6 +18,27 @@ const FADE_SHARE: float = 0.2
 ## The level label's scale in the forge: 13 px on screen.
 const FORGE_LEVEL_SCALE: float = 0.28
 
+## Struck in the forge: this much smaller, pushed down and leaning by turns, then
+## it springs back.
+const STRIKE_SQUASH: float = 0.09
+const STRIKE_PUSH: Vector2 = Vector2(0, 5)
+const STRIKE_LEAN: float = 0.035
+const STRIKE_SECONDS: float = 0.24
+## Its power jumps to this much bigger, in gold, and settles.
+const TICK_SCALE: float = 1.6
+const TICK_SECONDS: float = 0.3
+## Regenerated: once round, face to back to the new face. Never thinner than this
+## share of its width, edge on.
+const TURN_SECONDS: float = 0.5
+const THINNEST: float = 0.02
+## A buff unlocked: this much of the gold covers it, kept up for a little longer
+## than a held button takes to come round again (so it glows, and doesn't flicker),
+## then fading.
+const GILT: float = 0.7
+const GILT_HOLD: float = 0.14
+const GILT_SECONDS: float = 0.4
+const GILT_SHADER: Shader = preload("res://Scenes/hit_flash.gdshader")
+
 var defaultZ: int = z_index
 ## What the card is. The deck gives each node its data before adding it.
 var data: CardData = CardData.new()
@@ -32,6 +53,11 @@ var data: CardData = CardData.new()
 @onready var aud_forging_3: AudioStreamPlayer2D = $ForgingSounds/audForging3
 @onready var aud_forging_4: AudioStreamPlayer2D = $ForgingSounds/audForging4
 @onready var hit_shape: CollisionShape2D = $Area2D/CollisionShape2D
+## Its back, over all of it: only seen as it turns over.
+@onready var back: Sprite2D = $Back
+## Where its power is written, from the scene.
+@onready var restPowerPlace: Vector2 = text_edit.position
+@onready var restPowerScale: Vector2 = text_edit.scale
 
 ## 1 while in the hand (clickable), 0 elsewhere.
 var state: int = 0
@@ -57,11 +83,36 @@ var restLevelScale: float = 1.0
 ## In its place in the forge.
 var inForge: bool = false
 
+## What the forge's effects do to it, each from 1 (just started) to 0 (at rest),
+## and how far round it has turned, from 0 to 1. placeForged() adds them up.
+var strike: float = 0.0:
+	set(value):
+		strike = value
+		placeForged()
+var turned: float = 0.0:
+	set = setTurned
+## How much of the jump its power still has to settle, and of the gold to fade.
+var tick: float = 0.0:
+	set = setTick
+var gilt: float = 0.0:
+	set = setGilt
+## It is turning over, and the old card's face is still on this side.
+var oldFace: bool = false
+
 var _flight: Tween
 var _lifting: Tween
+var _striking: Tween
+var _turning: Tween
+var _gilding: Tween
+var _strikeSide: float = 1.0
+var _giltMaterial: ShaderMaterial
 
 
 func _ready() -> void:
+	back.texture = ReshuffleFlight.DECK_ART
+	back.region_enabled = true
+	back.region_rect = ReshuffleFlight.BACK_REGION
+	back.scale = facePicture() * card_sprite.scale / ReshuffleFlight.BACK_REGION.size
 	restHitHeight = hitRect().size.y
 	restLevelScale = lbl_lvl.scale.x
 	updateBuff()
@@ -146,9 +197,14 @@ func hitRect() -> RectangleShape2D:
 	return hit_shape.shape as RectangleShape2D
 
 
+## The size of its art.
+func facePicture() -> Vector2:
+	return card_sprite.sprite_frames.get_frame_texture(card_sprite.animation, 0).get_size()
+
+
 ## The upright box around the card's picture on screen now.
 func drawnRect() -> Rect2:
-	var picture: Vector2 = card_sprite.sprite_frames.get_frame_texture(card_sprite.animation, 0).get_size()
+	var picture: Vector2 = facePicture()
 	return card_sprite.global_transform * Rect2(-picture / 2.0, picture)
 
 
@@ -254,8 +310,10 @@ func startLeaving() -> void:
 
 
 ## Ends any motion where it is and undoes what it left on the card: upright,
-## full size, solid, not lifted. Every way to put a card somewhere starts here.
+## full size, solid, not lifted, and nothing of the forge's effects. Every way to
+## put a card somewhere starts here.
 func still() -> void:
+	endForging()
 	if _flight != null:
 		_flight.kill()
 	_flight = null
@@ -271,8 +329,11 @@ func updateHUD() -> void:
 	lbl_lvl.text = tr("Lvl %d") % data.level if inForge else str(data.level)
 
 
-## Shows everything the card is now, after the forge changed it.
+## Shows everything the card is now, after the forge changed it. While it turns over
+## the old face stays until it's out of sight (setTurned).
 func showData() -> void:
+	if oldFace:
+		return
 	setSprite()
 	updateBuff()
 	updateHUD()
@@ -307,8 +368,112 @@ func hideCard() -> void:
 ## there counts, is spelled out and larger.
 func setForgeLook(on: bool) -> void:
 	inForge = on
-	scale = Vector2.ONE * (ForgeSlot.CARD_SCALE if on else 1.0)
+	if on:
+		placeForged()
+	else:
+		scale = Vector2.ONE
 	lbl_lvl.scale = Vector2.ONE * (FORGE_LEVEL_SCALE if on else restLevelScale)
+
+
+## Puts the card where the forge's effects have it now: in its place, upright and at
+## its size there when nothing plays. The only thing that moves a forged card.
+func placeForged() -> void:
+	if !inForge:
+		return
+	var height: float = ForgeSlot.CARD_SCALE * (1.0 - STRIKE_SQUASH * strike)
+	scale = Vector2(height * maxf(absf(cos(TAU * turned)), THINNEST), height)
+	rotation = STRIKE_LEAN * _strikeSide * strike
+	position = place + STRIKE_PUSH * strike
+
+
+## The hammer hit it: it bounces and its power ticks up. Struck again before it's
+## at rest, it starts over.
+func strikeIt() -> void:
+	if _striking != null:
+		_striking.kill()
+	_strikeSide = -_strikeSide
+	strike = 1.0
+	tick = 1.0
+	_striking = create_tween().set_parallel()
+	_striking.tween_property(self, "strike", 0.0, STRIKE_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_striking.tween_property(self, "tick", 0.0, TICK_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+func setTick(left: float) -> void:
+	tick = left
+	text_edit.scale = restPowerScale * lerpf(1.0, TICK_SCALE, left)
+	# Bigger from its middle.
+	text_edit.position = restPowerPlace + text_edit.size * (restPowerScale - text_edit.scale) / 2.0
+	colourPower()
+
+
+## Its power is gold as it jumps, but not on a card that is gold itself.
+func colourPower() -> void:
+	text_edit.self_modulate = Color.WHITE.lerp(HitPops.WEAKNESS_COLOR, minf(tick * 2.0, 1.0) * (1.0 - gilt))
+
+
+## Its data is a new card's already: it turns once round, the old face, its back,
+## then the new one. Asked again on the way it goes on, back the way it came if it
+## was past its back, so the last one is what it ends on.
+func turnOver() -> void:
+	if _turning != null:
+		_turning.kill()
+	if turned >= 0.5:
+		turned = 1.0 - turned
+	oldFace = true
+	_turning = create_tween()
+	_turning.tween_property(self, "turned", 1.0, TURN_SECONDS * (1.0 - turned))
+	_turning.tween_property(self, "turned", 0.0, 0.0)
+
+
+func setTurned(value: float) -> void:
+	turned = value
+	if oldFace && turned >= 0.5:
+		oldFace = false
+		showData()
+	back.visible = turned > 0.25 && turned < 0.75
+	placeForged()
+
+
+## Its buff came on or went up: it lights up in gold.
+func gild() -> void:
+	if _gilding != null:
+		_gilding.kill()
+	gilt = 1.0
+	_gilding = create_tween()
+	_gilding.tween_property(self, "gilt", 0.0, GILT_SECONDS).set_delay(GILT_HOLD)
+
+
+func setGilt(left: float) -> void:
+	gilt = left
+	colourPower()
+	if left <= 0.0:
+		card_sprite.material = null
+		return
+	if _giltMaterial == null:
+		_giltMaterial = ShaderMaterial.new()
+		_giltMaterial.shader = GILT_SHADER
+		_giltMaterial.set_shader_parameter(&"tint", HitPops.WEAKNESS_COLOR)
+	_giltMaterial.set_shader_parameter(&"flash", GILT * left)
+	card_sprite.material = _giltMaterial
+
+
+## Ends the forge's effects on it at once: it is in its place as if nothing had
+## played, showing what it is now.
+func endForging() -> void:
+	for playing: Tween in [_striking, _turning, _gilding] as Array[Tween]:
+		if playing != null:
+			playing.kill()
+	_striking = null
+	_turning = null
+	_gilding = null
+	if oldFace:
+		oldFace = false
+		showData()
+	strike = 0.0
+	turned = 0.0
+	tick = 0.0
+	gilt = 0.0
 
 
 ## A random hammer sound (Godot's global generator: not a game rule).

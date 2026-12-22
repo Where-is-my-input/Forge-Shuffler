@@ -28,6 +28,12 @@ const CARD_DEAL := &"card_deal"
 const CARD_PLAY := &"card_play"
 ## The discard pile goes back into the deck.
 const SHUFFLE := &"shuffle"
+## The forge: a buff comes on or goes up a level.
+const UNLOCK := &"unlock"
+## A card is regenerated: it turns over.
+const FLIP := &"flip"
+## You can't pay for it.
+const REFUSE := &"refuse"
 ## Game over: the forge going cold...
 const GAME_OVER := &"game_over"
 ## ...or, one time in two, the voice clip.
@@ -39,6 +45,7 @@ const GAME_OVER_VOICE := &"game_over_voice"
 ## of the screen their players sat at), the heal a little tamer. The game over
 ## sounds are as quiet as the jam build's two, under the music that plays on.
 ## The cards are soft, under every hit: they are heard every turn.
+## The forge's three sit with its hammers, which play at about -26.
 const LEVEL_DB := {
 	HURT: -17.5,
 	ENEMY_HIT: -19.0,
@@ -49,6 +56,9 @@ const LEVEL_DB := {
 	CARD_DEAL: -27.0,
 	CARD_PLAY: -26.0,
 	SHUFFLE: -27.0,
+	UNLOCK: -24.0,
+	FLIP: -26.0,
+	REFUSE: -24.0,
 	GAME_OVER: -31.0,
 	GAME_OVER_VOICE: -32.0,
 }
@@ -68,6 +78,7 @@ const TAKES := {
 	MISS: 3,
 	CARD_DEAL: 3,
 	CARD_PLAY: 2,
+	FLIP: 2,
 }
 
 ## A blade biting: a bright swish falling through a band, a short steel
@@ -169,6 +180,46 @@ const CARD_PLAY_RECIPE := {
 	],
 }
 
+## A small bell struck twice, a fifth up: bright over the hammers, and short.
+const UNLOCK_RECIPE := {
+	"loudness_db": -24.0,
+	"layers": [
+		{"wave": "sine", "notes": [880.0, 1318.51], "step": 0.08, "length": 0.5, "decay": 8.0, "volume": 0.4,
+			"attack": 0.001},
+		{"wave": "sine", "notes": [2428.8, 3639.1], "step": 0.08, "length": 0.25, "decay": 18.0, "volume": 0.14,
+			"attack": 0.001},
+		{"wave": "sine", "notes": [4752.0, 7120.0], "step": 0.08, "length": 0.12, "decay": 34.0, "volume": 0.06,
+			"attack": 0.001},
+	],
+}
+
+## A stiff card turned over: the air it moves, up and down again as it goes round,
+## then the snap of it on the table.
+const FLIP_RECIPE := {
+	"loudness_db": -26.0,
+	"seed": 101,
+	"layers": [
+		{"wave": "noise", "length": 0.24, "adsr": [0.1, 0.0, 1.0, 0.12], "bandpass": [700.0, 2400.0, 1.1],
+			"volume": 0.7},
+		{"wave": "noise", "at": 0.22, "length": 0.22, "adsr": [0.08, 0.0, 1.0, 0.12], "bandpass": [2400.0, 800.0, 1.1],
+			"volume": 0.6},
+		{"wave": "noise", "at": 0.42, "length": 0.05, "bandpass": [1700.0, 1.0], "decay": 90.0, "volume": 0.7,
+			"attack": 0.0005},
+	],
+}
+
+## A knuckle on a thick plank: low, dry and over at once. No ring, so it's not
+## taken for the hammer.
+const REFUSE_RECIPE := {
+	"loudness_db": -24.0,
+	"seed": 121,
+	"layers": [
+		{"wave": "sine", "freq": [150.0, 72.0], "length": 0.2, "decay": 20.0, "volume": 0.8, "attack": 0.002},
+		{"wave": "triangle", "freq": [230.0, 120.0], "length": 0.1, "decay": 36.0, "volume": 0.25, "attack": 0.002},
+		{"wave": "noise", "length": 0.09, "lowpass": [600.0, 150.0], "decay": 40.0, "volume": 0.8, "attack": 0.001},
+	],
+}
+
 ## Three falling notes in D minor on a dark, muffled reed, then a long low D
 ## that sinks and wavers out over a deep boom: the forge going cold.
 const GAME_OVER_RECIPE := {
@@ -209,6 +260,10 @@ static func bank() -> Dictionary:
 		CARD_DEAL: {"set": [SYNTH_DIR + "/card_deal_%d.wav", TAKES[CARD_DEAL]], "jitter": 0.06, "voices": 3},
 		CARD_PLAY: {"set": [SYNTH_DIR + "/card_play_%d.wav", TAKES[CARD_PLAY]], "jitter": 0.05, "voices": 1},
 		SHUFFLE: {"files": [SYNTH_DIR + "/shuffle.wav"], "jitter": 0.03, "voices": 1},
+		# A held button unlocks up to 11 times a second: the bell rings at a third of that.
+		UNLOCK: {"files": [SYNTH_DIR + "/unlock.wav"], "jitter": 0.02, "voices": 2, "cooldown": 0.25},
+		FLIP: {"set": [SYNTH_DIR + "/flip_%d.wav", TAKES[FLIP]], "jitter": 0.05, "voices": 2},
+		REFUSE: {"files": [SYNTH_DIR + "/refuse.wav"], "jitter": 0.03, "voices": 1},
 		GAME_OVER: {"files": [SYNTH_DIR + "/game_over.wav"], "fixed": true, "important": true, "voices": 1},
 		GAME_OVER_VOICE: {"files": ["res://sfx/GameOverMarine.wav"], "db": GAME_OVER_VOICE_DB, "fixed": true,
 			"important": true, "voices": 1},
@@ -242,6 +297,7 @@ static func all() -> Dictionary:
 		MISS: MISS_RECIPE,
 		CARD_DEAL: CARD_DEAL_RECIPE,
 		CARD_PLAY: CARD_PLAY_RECIPE,
+		FLIP: FLIP_RECIPE,
 	}
 	for event: StringName in by_event:
 		var recipe: Dictionary = by_event[event]
@@ -253,6 +309,8 @@ static func all() -> Dictionary:
 			out[StringName("%s_%d" % [event, take + 1])] = made
 	out[&"heal_c"] = HEAL_C_RECIPE
 	out[&"heal_g"] = HEAL_G_RECIPE
+	out[&"unlock"] = UNLOCK_RECIPE
+	out[&"refuse"] = REFUSE_RECIPE
 	out[&"game_over"] = GAME_OVER_RECIPE
 	out[&"shuffle"] = shuffle_recipe()
 	return out

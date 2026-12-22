@@ -29,6 +29,9 @@ or the script that makes it. The in-game credits screen is `Scenes/credits.tscn`
 | `sfx/synth/card_deal_1.wav`, `sfx/synth/card_deal_2.wav`, `sfx/synth/card_deal_3.wav` | A card dealt into the hand | generated, as above | the team's own |
 | `sfx/synth/card_play_1.wav`, `sfx/synth/card_play_2.wav` | A card played | generated, as above | the team's own |
 | `sfx/synth/shuffle.wav` | The discard pile goes back into the deck | generated, as above | the team's own |
+| `sfx/synth/unlock.wav` | The forge: a buff comes on or goes up | generated, as above | the team's own |
+| `sfx/synth/flip_1.wav`, `sfx/synth/flip_2.wav` | The forge: a card is regenerated | generated, as above | the team's own |
+| `sfx/synth/refuse.wav` | The forge: not enough ore | generated, as above | the team's own |
 | `sfx/synth/game_over.wav` | Game over | generated, as above | the team's own |
 
 `sfx/synth/baked.cfg` holds the baked recipes' fingerprints (see `tools/bake_sounds.gd`).
