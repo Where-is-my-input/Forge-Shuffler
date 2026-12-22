@@ -63,7 +63,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier A**
 
-- N22 (S) - what a release has to carry, and what it should not
+- N22 (S) - what a release has to carry, and what it should not (being built: Claude, on the branch `n22`)
 
 **Tier B**
 
