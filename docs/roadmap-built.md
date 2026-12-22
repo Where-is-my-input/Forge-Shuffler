@@ -743,6 +743,43 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** the glow and the sparks, the three new sounds, and a hammer for Buff+
       ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N15. A game over screen worth reading
+
+- <a id="n15"></a>N15. **A game over screen worth reading (S).** Added 9 December 2026, from
+  "with more satisfying effects".
+  - The panel fades in over the battle with the floor you reached, your record, "New record!"
+    when you beat it, and what Restart keeps (your deck and ore).
+  - **Done when:** a test ends a run that beats the record and one that doesn't and reads the
+    panel; a windowed screenshot shows it.
+  - ✅ **Built (21 December 2026).** Five seconds after you die, as before, the panel fades in over the
+    battle, which stays in view behind it, darkened and at rest, instead of the still picture. It says
+    "You reached floor 3", "New record!" in gold when this run beat it, and "Your record: floor 3".
+    **Restart** is the big button, with what it keeps beside it (your forged deck, ore, max HP, max
+    block and record), and **Main menu** has beside it that all of that is lost.
+    - The buttons work from 0.25 s into the fade, when Restart gets the focus, so a click meant for a
+      card can't press one. Behind the panel nothing can be clicked or pointed at, an open pile is put
+      away, a hover tip goes away, and Esc does nothing.
+    - **A new record** is a run that got higher than every run before it since Play. Reaching the record
+      again isn't one, and the first run needs floor 1 or more. The model decides it
+      (`BattleModel.beat_record()`).
+    - Loose end gone: every time bleeding killed you with the enemy alive, the enemy still took its turn
+      and Game Over was signalled twice. Now the enemy, already on its way, goes back to its place, and
+      nothing is rolled.
+    - For later items: `GameOverMenu` (`Scenes/game_over_menu.gd`) has real buttons wired for the arrows;
+      `Player.closePile()` puts an open pile away; `tools/shot.gd --game-over=<record before>`.
+    - **The numbers:** 17 suites, 145 tests, 87 s; the new one takes 21 s.
+    - **Tests:** `tests/game_over_test.gd` (8 tests, 319 checks): five runs in a row with Restart between
+      them (no record, new, lower, a tie, new), the texts, the battle behind, clicks and keys during the
+      fade, both buttons, and dying of the bleed with the enemy alive.
+    - **Screenshots** (windowed): with and without a new record, and the fade as a contact sheet.
+    - **Not checked:** a run played by hand, how the jingle feels with the fade, and the web build.
+    - **Try by hand:** die on floor 0 right after Play, then beat your record, then tie it; die of
+      bleeding with the enemy alive; click wildly as the panel comes up.
+    - **Modules:** `wimi_ui` brought to 1.11.0 (its theme and focus wiring are used here).
+    - **Built by** an Opus 5.6 agent at medium effort, reviewed by Claude.
+    - **For you to decide:** the 5 s before the panel, the words, and a sound for "New record!"
+      ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now

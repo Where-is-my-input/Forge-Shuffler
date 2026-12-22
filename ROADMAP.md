@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N15 (S) - a game over screen worth reading (after N13) (being built: Claude)
 - N16 (M) - keyboard and controller play (after N10, N14)
 
 **Tier D**
@@ -150,12 +149,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n13-floor-cleared-the-enemy-falls-the-ore-pours-in)).
 - N14. Forge effects: sparks, ticks and unlocks. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n14-forge-effects-sparks-ticks-and-unlocks)).
-- <a id="n15"></a>N15. **A game over screen worth reading (S).** Added 9 December 2026, from
-  "with more satisfying effects".
-  - The panel fades in over the battle with the floor you reached, your record, "New record!"
-    when you beat it, and what Restart keeps (your deck and ore).
-  - **Done when:** a test ends a run that beats the record and one that doesn't and reads the
-    panel; a windowed screenshot shows it.
+- N15. A game over screen worth reading. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n15-a-game-over-screen-worth-reading)).
 - <a id="n16"></a>N16. **Keyboard and controller play (M).** Added 9 December 2026: every game
   is playable on a controller, menus included (a house rule), and this one is mouse-only.
   - Left/right picks a card in the hand (it lifts and shows its preview); confirm plays it.
@@ -191,12 +186,9 @@ Bugs and gaps found while building something else, not fixed on the way.
   bleed to one more tick.
 - Found while building N6: a run sometimes ends with "2 ObjectDB instances were leaked at exit"
   (it comes and goes, also without a card lifted). Not traced.
-- Found while building N10: if a pile is open when the forge or Game Over arrives, its viewer is still
-  open, and empty, on the next floor or after Restart, until you press "close"
-  (`Player.viewingCards` is never reset). Goes with N16, which reworks the piles.
-- Found while building N12 (read in the code): if the bleed tick kills you, the enemy still lands its
-  hit in the same instant, and Game Over is signalled a second time if that leaves you at 0 HP or
-  less. Goes with N15, the game over screen.
+- Found while building N10: if a pile is open when the forge opens, its viewer is still open, and empty,
+  on the next floor, until you press "close" (`Player.viewingCards` is never reset). N15 fixed it for
+  Game Over. Goes with N16, which reworks the piles.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

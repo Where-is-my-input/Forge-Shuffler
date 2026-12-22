@@ -88,6 +88,12 @@ taken in. So save, then say so.
   - Three new sounds: a small bell for a buff, a card turning over for Regenerate, a dull knock when you
     can't pay. Do they fit?
   - Buff+ rings the bell but has no hammer (it was silent before). Should it strike too?
+- [N15](docs/roadmap-built.md#n15-a-game-over-screen-worth-reading) (the game over screen).
+  Lose a run or two and say what to change:
+  - The panel still comes 5 s after you die, as in the jam. Does that feel long, now that the battle stays
+    in view?
+  - What Restart keeps and what the main menu loses are written beside the buttons. Are the words right?
+  - "New record!" fades in with the rest. Should it have a sound or an effect of its own?
 
 **Tier D**
 
