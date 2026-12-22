@@ -230,10 +230,6 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     `exclude_filter="tests/*,tools/*,addons/wimi_test/*,addons/*/tests/*,addons/*/demo/*"` in
     `export_presets.cfg`.
   - Pictures nothing uses stay out of the build too: `Art/background.png` is one (since 22 December 2026).
-  - **Written, on the branch `n22` (22 December 2026), not on `main`:** the credits page and the filter, with
-    their tests; `credits_test`, `smoke_test` and `controller_test` pass. The extras of that day were stopped
-    there because the PC was too loaded. **Left:** look at the page on screen, make one web build after a
-    fresh import and play a floor in it, then rebase, land and raise the version.
   - **Done when:** the credits page reads and scrolls with the mouse, the keys and a controller, and one web
     build made after a fresh import plays a floor without them.
   - ✅ **Built (22 December 2026).** The credits are one text that scrolls: your names, the two CC-BY works with
@@ -241,7 +237,10 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     Up / Down, Page Up / Page Down, the D-pad and the sticks scroll it; Back stays in reach.
     - The web build leaves out the tests, the tools and the 15 pictures of `Art/` that nothing uses any more.
     - **Tests:** `tests/credits_test.gd` is new: every name and address of `CREDITS.md` is on the page, and nothing
-      the game uses is left out of the build. A floor was played in a web build made with it.
+      the game uses is left out of the build.
+    - **Checked in a browser,** on a build made from a clean copy after a fresh import: a floor, the forge and the
+      next enemy play without errors; the credits scroll with the wheel and Page Down, and Escape goes back.
+    - **Not checked:** a real controller on the credits page (the test sends its buttons and sticks).
     - **Built by** Claude Opus 5.6, medium effort.
 
 ## B. Small improvements
@@ -912,13 +911,13 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **The numbers, in the web build, in the same browser (RTX 4070), against 0.8.2:** the game's data is 10 MB
       instead of 23. A frame of battle costs 3.1 ms instead of 2.6 (at 60 a second there are 16.7).
       Pressing Play on a first visit holds the picture for 0.57 s, as before (0.58): the battle and its shaders are
-      made ready while the game loads.
+      made ready while the game loads. How much longer that makes the loading was not measured.
       The room is 1,332 triangles and three 128×128 textures; the enemies' pictures take about 3 MB of
       graphics memory instead of 197.
     - **Tests:** `tests/battle_stage_test.gd` is new (the 12 enemies stand where the numbers pop off them, the lunge
       stays in view, no big drawing is loaded, nothing is drawn behind the forge, a hit's flash shows during its
       freeze). All 20 suites pass. A floor was played in the web build.
-    - **Not checked:** the movement by eye (only still pictures), a real controller, a weaker PC or a phone.
+    - **Not checked:** the movement by eye (only stills of a recording), a real controller, a weaker PC or a phone.
     - **Try by hand:** a hit that takes 40% or more of an enemy's HP, an Orc's lunge, a kill, Restart, an open pile.
     - **For you to decide:** whether this is the look, before N20b ([QUESTIONS.md](../QUESTIONS.md), under N20).
     - **Shared:** the two shaders are in `wimi_shaders` 1.4.0 (`ps1_model`, `ps1_picture`, with a demo).
