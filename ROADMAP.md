@@ -65,8 +65,11 @@ items wait for that one to land first (they change the same code).
 
 **Tier B**
 
+- N21 (S) - five small changes from the questions
+
 **Tier C**
 
+- N20 (L) - the game in 3D, in the style of the PS1 (after N21)
 **Tier D**
 
 **Tier E**
@@ -109,6 +112,11 @@ and shake use `wimi_gameplay` and `wimi_camera` in N11, controls, menus and the 
 (why is in the notes). A standing rule from it, now in the work-queue rules: every item looks in
 the library first.
 
+**Added 22 December 2026, from the dashboard:** the game in PS1-style 3D, as N20, in Tier C: it is the
+biggest change to how the game looks since the jam, and touches every scene. With it, N21 in Tier B: the
+five small changes that came out of the questions Claude answered for you that day. N21 goes first; it is
+quick, and N20 will build on those scenes.
+
 #### A. Top priority: performance, bugs and broken controls
 - N1. Tests run, the game starts without errors, the menu gets its logo back. ✅ Built 9
   December 2026, by Codex ([notes](docs/roadmap-built.md#n1-tests-run-the-game-starts-without-errors-the-menu-gets-its-logo-back)).
@@ -137,6 +145,20 @@ the library first.
 - N9. Whose turn it is, and a How to play page. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n9-whose-turn-it-is-and-a-how-to-play-page)).
 
+- <a id="n21"></a>N21. **Five small changes from the questions (S).** Added 22 December 2026, from Claude's
+  choices in [QUESTIONS.md](QUESTIONS.md), which you asked for ("If some projects are waiting for some
+  questions, respond them to keep going and I'll review them later during play testing"). Each is easy
+  to undo if you answer otherwise.
+  - A held forge button waits 0.3 s before it repeats, then repeats every 0.09 s as today, so a slow
+    click on Buff+ or Regenerate spends one ore (N8).
+  - A new bleeding hit never shortens the bleeding you have: you keep the longer of the two (N7).
+  - The Game Over panel comes 3 s after you die, not 5 (N15).
+  - Each ore that lands on the counter ticks softly (N13).
+  - Menu buttons click softly, and Back a little lower. The forge's buttons and the cards keep their own
+    sounds only (N17).
+  - **Done when:** each is so with the mouse, the keys and a controller, and the rules and the pages that
+    describe them say it.
+
 #### C. Bigger improvements
 - N10. Cards that deal, lift, fly and shuffle. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n10-cards-that-deal-lift-fly-and-shuffle)).
@@ -152,6 +174,15 @@ the library first.
   ([notes](docs/roadmap-built.md#n15-a-game-over-screen-worth-reading)).
 - N16. Keyboard and controller play. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n16-keyboard-and-controller-play)).
+
+- <a id="n20"></a>N20. **The game in 3D, in the style of the PS1 (L).** Added 22 December 2026, from the
+  dashboard: "Rework this game's visuals, turn it into a 3D looking game with PS1 style 3D."
+  - The dungeon, the enemies, the cards on their table and the forge become a 3D scene that looks like a
+    PS1 game: low resolution, few polygons, small textures without smoothing, wobbling corners, dithered
+    colours and a dark fog.
+  - The rules, the words on screen and the controls stay as they are.
+  - **Done when:** a whole run, from the menu to Game Over, is played in 3D with that look, as fast and as
+    readable as today, in the web build too.
 
 #### D. New features (last)
 
