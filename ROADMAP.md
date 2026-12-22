@@ -65,7 +65,7 @@ items wait for that one to land first (they change the same code).
 
 **Tier B**
 
-- N21 (S) - five small changes from the questions
+- N21 (S) - five small changes from the questions (being built: Claude)
 
 **Tier C**
 
