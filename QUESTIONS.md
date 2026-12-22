@@ -77,6 +77,11 @@ taken in. So save, then say so.
     or less?
   - A blocked hit that takes your last block shatters the shield, as the break sound already plays there,
     while the words still say "Blocked". Fine, or only for hits that break the block?
+- [N13](docs/roadmap-built.md#n13-floor-cleared-the-enemy-falls-the-ore-pours-in) (floor cleared).
+  Clear a few floors and say what to change:
+  - The ore lands on the counter without a sound. Should it tick as it counts up?
+  - Regenerate and buff ore are only named in the banner, since the battle has no counter for them (the
+    forge does). Fine, or do you want to see them in battle too?
 
 **Tier D**
 

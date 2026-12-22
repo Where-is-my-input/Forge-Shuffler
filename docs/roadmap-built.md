@@ -657,6 +657,46 @@ questions still open in these notes are gathered in [QUESTIONS.md](../QUESTIONS.
     - **For you to decide:** how strong the red edge is, how far the enemy lunges, and the shield
       shattering when a blocked hit takes your last block ([QUESTIONS.md](../QUESTIONS.md)).
 
+### N13. Floor cleared: the enemy falls, the ore pours in
+
+- <a id="n13"></a>N13. **Floor cleared: the enemy falls, the ore pours in (S).** Added 9
+  December 2026, from "with more satisfying effects".
+  - The enemy fades and sinks (today it fades in 0.1 s steps and is cut off), a "Floor 3
+    cleared" banner, and the ore reward counts up into the counter with ore flying to it.
+  - **Done when:** a test kills an enemy and checks the banner, the reward and the counter
+    before the forge opens; a windowed capture looks right.
+  - ✅ **Built (21 December 2026).** As the killing card lands, the enemy flashes, leans over, sinks and
+    fades in 0.9 s, its HP bar and panel with it. One second after you played, a banner in the "Your
+    turn" look says "Floor 5 cleared" with what it gave under it, each ore with its icon: "+9 ore",
+    "+1 regenerate ore", "+1 buff ore". Up to six ores fly from where the enemy fell to the counter,
+    which jumps and counts up as they land. With no ore the banner is alone. The forge opens 3 s after
+    the click, as before.
+    - **Dying wins:** if your card kills the enemy and the bleed tick kills you in the same turn, there
+      is no floor cleared, no ore and no forge, only Game Over 5 s later (before, the forge opened at
+      3 s and Game Over came up on top of it). The banner waits for the bleed tick for this reason.
+    - The model ends the floor at 1 s, after the bleed tick, instead of at 3 s. Nothing is drawn at
+      random in between, so a seeded run plays the same.
+    - Loose ends gone: that case, and the enemy's fade-out lowering its alpha below 0.
+    - The forge, Game Over and Restart end all of it at once; a pause holds it, out of sight under the
+      menu.
+    - For later items: `FloorClear` (`Scenes/floor_clear.gd`) plays the banner and the ore, `OreFlight`
+      the icons; `BattleScene.clearEffects()` ends every effect; `tools/shot.gd --floor=<n>` works in
+      battle too.
+    - **The numbers:** 15 suites, 128 tests, 66 s; the new one takes 11 s.
+    - **Tests:** `tests/floor_clear_test.gd` (9 tests, 174 checks): the fall, the banner's floor and
+      words, the counter ending on the model's number before the forge, no ore, special ores, the same
+      random draws as a twin model on the same seed, dying in the same turn, and the forge, Game Over,
+      Restart, a pause and the main menu in the middle of it.
+    - **Screenshots** (windowed, as contact sheets): a whole floor 5 clear with all three ores, and floor
+      0 with none.
+    - **Not checked:** a run played by hand, and the web build.
+    - **Try by hand:** clear floor 2 for the special ores; press Esc while the ore flies; kill an enemy
+      while bleeding at 1 HP.
+    - **Modules:** `wimi_ui` brought to 1.9.0.
+    - **Built by** an Opus 5.6 agent at medium effort, reviewed by Claude.
+    - **For you to decide:** a sound for the ore as it lands, and where the special ores show
+      ([QUESTIONS.md](../QUESTIONS.md)).
+
 ## D. New features (last)
 
 ## E. Lower priority for now

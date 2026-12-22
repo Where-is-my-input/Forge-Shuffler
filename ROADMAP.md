@@ -66,7 +66,6 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N13 (S) - floor cleared: the enemy falls, the ore pours in (after N11) (being built: Claude)
 - N14 (M) - forge effects: sparks, ticks and unlocks (after N8)
 - N15 (S) - a game over screen worth reading (after N13)
 - N16 (M) - keyboard and controller play (after N10, N14)
@@ -148,12 +147,8 @@ the library first.
   ([notes](docs/roadmap-built.md#n11-hits-that-land-numbers-flashes-hit-stop-shake)).
 - N12. The enemy's attack you can see coming and feel. ✅ Built 21 December 2026
   ([notes](docs/roadmap-built.md#n12-the-enemys-attack-you-can-see-coming-and-feel)).
-- <a id="n13"></a>N13. **Floor cleared: the enemy falls, the ore pours in (S).** Added 9
-  December 2026, from "with more satisfying effects".
-  - The enemy fades and sinks (today it fades in 0.1 s steps and is cut off), a "Floor 3
-    cleared" banner, and the ore reward counts up into the counter with ore flying to it.
-  - **Done when:** a test kills an enemy and checks the banner, the reward and the counter
-    before the forge opens; a windowed capture looks right.
+- N13. Floor cleared: the enemy falls, the ore pours in. ✅ Built 21 December 2026
+  ([notes](docs/roadmap-built.md#n13-floor-cleared-the-enemy-falls-the-ore-pours-in)).
 - <a id="n14"></a>N14. **Forge effects: sparks, ticks and unlocks (M).** Added 9 December 2026,
   from "with more satisfying effects".
   - Each upgrade strikes: sparks fly from the card, it bounces and its number ticks up, with
@@ -197,9 +192,6 @@ Bugs and gaps found while building something else, not fixed on the way.
 - Jam quirks found while building N4 (the game still does these; N7, N8 and N11 replace some
   of the labels involved):
   - A −Bleed buff played while not bleeding counts the turns below 0.
-  - If your card kills the enemy and the bleed tick kills you in the same turn, the forge
-    opens at 3 s and Game Over appears on top of it at 5 s.
-  - The enemy's fade-out keeps lowering its alpha below 0 until it is freed.
   - `Player.createCard` is unused.
 - Found while building N5: a Samara III at attack 1 (floors 0–1) counts a roll of 0 as a
   bleeding hit (0 is above its threshold of −1). It is a miss, but `BattleRules.preview_hit`
