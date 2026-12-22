@@ -31,7 +31,7 @@ func shakeBy(strength: float) -> void:
 	shake.shake(strength)
 
 
-## Back at rest at once: something opens over the battle, or takes its place.
-## (Behind a pause it would never fade: it goes by the game's clock.)
+## Back at rest at once, the shake over: something opens over the battle, or takes its
+## place. (Left alone behind a pause, the rest of it would come after Resume.)
 func still() -> void:
 	shake.stop()

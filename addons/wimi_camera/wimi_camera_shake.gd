@@ -8,6 +8,9 @@ extends Node
 ## (offset, added on top of whatever else sets it). With no `camera` set it
 ## uses the viewport's current 3D camera, else its current 2D camera.
 ##
+## It goes by the game clock: with Engine.time_scale 0 the camera is at rest, and
+## what is left of the shake goes on once the clock runs again.
+##
 ## `strength_scale` multiplies everything: feed it a comfort setting (see
 ## WimiComfortOptions.shake in wimi_accessibility) so players can turn shake
 ## down or off.
@@ -84,6 +87,11 @@ func set_seed(value: int) -> void:
 
 func _process(delta: float) -> void:
 	if trauma <= 0.0:
+		return
+	# The clock is stopped (time_scale 0): nothing would ever fade. At rest, not
+	# at the last offset, which would leave the view crooked behind a pause menu.
+	if delta <= 0.0:
+		_apply(Vector2.ZERO)
 		return
 	trauma = move_toward(trauma, 0.0, delta * decay)
 	if trauma <= 0.0:

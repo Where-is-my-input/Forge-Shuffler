@@ -91,15 +91,10 @@ func cardLanded(played: Dictionary) -> void:
 			player.showHeal(played)
 
 
-## The game holds still for an instant as a big hit lands. WimiHitStop then puts
-## the clock back as it found it; if the battle was paused meanwhile, it stays
-## stopped.
+## The game holds still for an instant as a big hit lands. A pause or Resume
+## meanwhile has the last word on the clock (WimiHitStop leaves it alone).
 func hitStop() -> void:
-	if Engine.time_scale == 0.0:
-		return
-	await WimiHitStop.pulse(HIT_STOP_SECONDS)
-	if player.pause_menu.visible:
-		Engine.time_scale = 0
+	WimiHitStop.pulse(HIT_STOP_SECONDS)
 
 
 func enemyAction(_enemy: Enemy) -> void:

@@ -16,8 +16,14 @@ extends Camera3D
 ##
 ## Pan and zoom ease exponentially (frame-rate independent); a cut() (or
 ## frame(..., true)) snaps instead, for respawns, replays and player switches.
-## Visibility always wins over zoom easing: if a point is about to leave the
+## By default visibility wins over zoom easing: if a point is about to leave the
 ## safe rect the camera zooms out at once, up to `max_size`.
+##
+## Options, all off by default, for a calmer camera (a team on a side view, say):
+## critically damped springs instead of the exponential easing, each direction with
+## its own time; a dead zone, so small moves of the aim don't move the view; and
+## pushing the view along with a point near the edge instead of zooming out at once.
+## A game that works out its own aim and size skips frame() and calls ease_to().
 ##
 ## "Size" below is the visible height at the focus point (Camera3D.size for an
 ## orthographic camera with keep_aspect KEEP_HEIGHT).
@@ -50,6 +56,27 @@ extends Camera3D
 		if fixed and _rest_captured:
 			_apply_rest()
 
+@export_group("Easing")
+## Seconds a critically damped spring takes to catch up, about (it never
+## overshoots a still target): across the view, up and down (and in depth),
+## zooming out and zooming in. 0 = ease with follow_rate / zoom_rate instead.
+@export var pan_time: float = 0.0
+@export var rise_time: float = 0.0
+@export var zoom_out_time: float = 0.0
+@export var zoom_in_time: float = 0.0
+## How far the aim may wander, across and up or down, before the view follows:
+## world units at min_size, growing with the zoom.
+@export var dead_zone: Vector2 = Vector2.ZERO
+## Above 0, a point nearing the edge of the safe rect pushes the view along with
+## it, at most this far per frame() call, instead of zooming the camera out at
+## once. Points too far apart to fit push neither way: the zoom catches up.
+@export var edge_push: float = 0.0
+## With edge_push: how far inside the safe rect the points are kept, world units.
+@export var edge_margin: float = 0.0
+## Ease, dead zone and push go up and down along the world's up, not the view's:
+## for a side view with a slight pitch whose action stays on an upright plane.
+@export var upright: bool = false
+
 @export_group("Safe area")
 ## Screen margins, in pixels, that the points must stay clear of (HUD bars).
 @export var safe_left: float = 0.0
@@ -68,6 +95,10 @@ var focus: Vector3 = Vector3.ZERO
 ## The current framing size (visible height at the focus).
 var framing_size: float = 0.0
 
+## The aim the view eases to: the last one given, less the dead zone.
+var _held_aim: Vector3 = Vector3.ZERO
+## The springs' speeds: across, up, depth, zoom.
+var _speeds: Vector4 = Vector4.ZERO
 var _initialized: bool = false
 var _rest_captured: bool = false
 var _rest_basis: Basis = Basis.IDENTITY
@@ -95,7 +126,7 @@ func capture_rest(rest_focus: Vector3 = Vector3.ZERO) -> void:
 	_initialized = false
 
 
-## Snap (rather than ease) on the next frame() call.
+## Snap (rather than ease) on the next frame() or ease_to() call.
 func cut() -> void:
 	_initialized = false
 
@@ -117,16 +148,41 @@ func frame(target: Vector3, points: PackedVector3Array, delta: float, snap: bool
 		aim += _rest_basis.y * ((safe.get_center().y / viewport_size.y - 0.5) * desired)
 		aim -= _rest_basis.x * ((safe.get_center().x / viewport_size.x - 0.5) * desired * aspect)
 		desired = maxf(min_size, fit_size(aim, points, viewport_size, safe))
-	desired = _cap(desired)
-	if snap or not _initialized:
-		focus = aim
-		framing_size = desired
-	else:
-		focus = focus.lerp(aim, 1.0 - exp(-follow_rate * maxf(delta, 0.0)))
-		framing_size = lerpf(framing_size, desired, 1.0 - exp(-zoom_rate * maxf(delta, 0.0)))
-	# Visibility wins over zoom easing when a point escapes.
-	framing_size = _cap(maxf(framing_size, fit_size(focus, points, viewport_size, safe)))
+	ease_to(aim, desired, points, delta, snap)
+
+
+## The easing half of frame(), for a game that works out its own aim and size:
+## eases the focus to `aim` and the visible height to `wanted_size` by `delta`
+## seconds, or puts them there at once after cut() or when `snap` is true.
+## `wanted_size` is held to max_size only, `aim` to nothing; `points` are what must
+## stay visible meanwhile. Does nothing while `fixed`.
+func ease_to(aim: Vector3, wanted_size: float, points: PackedVector3Array, delta: float, snap: bool = false) -> void:
+	if fixed:
+		return
+	if not _rest_captured:
+		capture_rest()
+	var snapping := snap or not _initialized
+	var goal_size := _cap(wanted_size)
 	_initialized = true
+	if snapping:
+		focus = aim
+		framing_size = goal_size
+		_held_aim = aim
+		_speeds = Vector4.ZERO
+	else:
+		_hold_aim(aim)
+		_ease_focus(maxf(delta, 0.0))
+		_ease_size(goal_size, maxf(delta, 0.0))
+	if edge_push <= 0.0:
+		# Visibility wins over zoom easing when a point escapes.
+		var viewport_size := _viewport_size()
+		var needed := fit_size(focus, points, viewport_size, safe_rect(viewport_size))
+		if needed > framing_size:
+			framing_size = needed
+			_speeds.w = maxf(_speeds.w, 0.0)
+		framing_size = _cap(framing_size)
+	elif not snapping and delta > 0.0:
+		_push_along(points)
 	_apply()
 
 
@@ -191,6 +247,95 @@ func _apply() -> void:
 		distance = framing_size / maxf(2.0 * _tan_half_vertical(), 0.0001)
 	global_basis = _rest_basis
 	global_position = focus + _rest_basis.z * distance
+
+
+## The axes the easing works along: across, up, depth.
+func _pan_axes() -> Basis:
+	if not upright:
+		return _rest_basis
+	var across := _rest_basis.x
+	return Basis(across, Vector3.UP, across.cross(Vector3.UP))
+
+
+## Moves the held aim only by what `aim` lies outside the dead zone.
+func _hold_aim(aim: Vector3) -> void:
+	if dead_zone == Vector2.ZERO:
+		_held_aim = aim
+		return
+	var axes := _pan_axes()
+	var zone := Vector3(dead_zone.x, dead_zone.y, dead_zone.y) * (framing_size / maxf(min_size, 0.001))
+	var off := (aim - _held_aim) * axes
+	for axis in 3:
+		off[axis] -= clampf(off[axis], -zone[axis], zone[axis])
+	_held_aim += axes * off
+
+
+func _ease_focus(delta: float) -> void:
+	if pan_time <= 0.0 and rise_time <= 0.0:
+		focus = focus.lerp(_held_aim, 1.0 - exp(-follow_rate * delta))
+		return
+	var axes := _pan_axes()
+	var at := focus * axes
+	var to := _held_aim * axes
+	at.x = _ease(at.x, to.x, 0, pan_time, follow_rate, delta)
+	at.y = _ease(at.y, to.y, 1, rise_time, follow_rate, delta)
+	at.z = _ease(at.z, to.z, 2, rise_time, follow_rate, delta)
+	focus = axes * at
+
+
+func _ease_size(wanted_size: float, delta: float) -> void:
+	var time := zoom_out_time if wanted_size > framing_size else zoom_in_time
+	framing_size = _ease(framing_size, wanted_size, 3, time, zoom_rate, delta)
+
+
+## One step from `current` to `target`: a critically damped spring of `time`
+## seconds (its speed kept in _speeds[spring]), or at `rate` when time is 0.
+func _ease(current: float, target: float, spring: int, time: float, rate: float, delta: float) -> float:
+	if time <= 0.0:
+		_speeds[spring] = 0.0
+		return lerpf(current, target, 1.0 - exp(-rate * delta))
+	if delta <= 0.0:
+		return current
+	var omega := 2.0 / time
+	var x := omega * delta
+	var decay := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var gap := current - target
+	var moved := (_speeds[spring] + omega * gap) * delta
+	_speeds[spring] = (_speeds[spring] - omega * moved) * decay
+	return target + (gap + moved) * decay
+
+
+## Shifts the view (and the aim it holds) so points past the edge margin come
+## back inside it, by edge_push at most and never pushing one out opposite.
+func _push_along(points: PackedVector3Array) -> void:
+	if points.is_empty():
+		return
+	var viewport_size := _viewport_size()
+	var safe := safe_rect(viewport_size)
+	var axes := _pan_axes()
+	var slope := 2.0 * _tan_half_vertical() if projection == PROJECTION_PERSPECTIVE else 0.0
+	# The safe rect's sides as shares of the visible height from the centre.
+	var width_share := viewport_size.x / viewport_size.y
+	var low := Vector2((safe.position.x / viewport_size.x - 0.5) * width_share, 0.5 - safe.end.y / viewport_size.y)
+	var high := Vector2((safe.end.x / viewport_size.x - 0.5) * width_share, 0.5 - safe.position.y / viewport_size.y)
+	var past_low := Vector2(-INF, -INF)
+	var past_high := Vector2(-INF, -INF)
+	for point in points:
+		var at := (point - focus) * axes
+		# Like fit_size(): more is visible further off, less nearer.
+		var visible_height := maxf(framing_size - slope * at.z, 0.0)
+		var flat := Vector2(at.x, at.y)
+		past_low = past_low.max(low * visible_height + Vector2.ONE * edge_margin - flat)
+		past_high = past_high.max(flat - high * visible_height + Vector2.ONE * edge_margin)
+	var push := Vector3.ZERO
+	for axis in 2:
+		if past_high[axis] > 0.0 and past_low[axis] <= 0.0:
+			push[axis] = minf(minf(past_high[axis], -past_low[axis]), edge_push)
+		elif past_low[axis] > 0.0 and past_high[axis] <= 0.0:
+			push[axis] = -minf(minf(past_low[axis], -past_high[axis]), edge_push)
+	var shift := axes * push
+	focus += shift
+	_held_aim += shift
 
 
 func _cap(value: float) -> float:

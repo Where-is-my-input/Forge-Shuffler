@@ -20,6 +20,59 @@ func test_hit_stop_dips_and_restores() -> void:
 	check_eq(Engine.time_scale, 1.0, "restored after the last pulse")
 
 
+func test_a_pause_during_a_hit_stop_stays() -> void:
+	await frames(3)
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	Engine.time_scale = 0.0
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 0.0, "paused meanwhile: still paused after it")
+
+
+func test_resuming_during_a_hit_stop_stays() -> void:
+	await frames(3)
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	Engine.time_scale = 0.0
+	Engine.time_scale = 1.0
+	check(WimiHitStop.is_active(), "paused and resumed inside the pulse")
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 1.0, "the clock runs on")
+
+	Engine.time_scale = 0.0
+	WimiHitStop.pulse(0.05, 0.1)
+	check_eq(Engine.time_scale, 0.0, "a pulse in a paused game doesn't start it")
+	Engine.time_scale = 1.0
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 1.0, "resumed meanwhile: not frozen again")
+
+	Engine.time_scale = 0.0
+	await WimiHitStop.pulse(0.05, 0.1)
+	check_eq(Engine.time_scale, 0.0, "left alone, it is paused as before")
+
+
+func test_a_pulse_after_the_clock_changed_goes_back_to_the_new_scale() -> void:
+	await frames(3)
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	Engine.time_scale = 0.0
+	WimiHitStop.pulse(0.1, 0.1)
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 0.0, "paused between two overlapping pulses: still paused")
+
+	Engine.time_scale = 1.0
+	WimiHitStop.pulse(0.05, 0.1)
+	Engine.time_scale = 2.0
+	WimiHitStop.pulse(0.1, 0.1)
+	check_near(Engine.time_scale, 0.1, 0.0001, "the second pulse slows the new speed")
+	await _hit_stop_ends()
+	check_eq(Engine.time_scale, 2.0, "and goes back to it")
+
+
+func _hit_stop_ends() -> void:
+	check(await wait_until(func() -> bool: return not WimiHitStop.is_active(), 2.0), "the hit stop ends")
+
+
 func test_turn_scheduler_shares_turns_by_speed() -> void:
 	var turns := WimiTurnScheduler.new({"fast": 50, "slow": 20})
 	var counts := {"fast": 0, "slow": 0}

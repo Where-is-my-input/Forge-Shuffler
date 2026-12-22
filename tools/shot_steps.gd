@@ -7,9 +7,6 @@ const CARD_KIND_NAMES: Array[String] = ["attack", "heal", "magic", "block"]
 const BUFF_NAMES: Array[String] = ["block", "maxhp", "bleed"]
 ## How many seeds --kind/--variant look through.
 const SEED_SEARCH: int = 5000
-## The contact sheet: frames in a row, and the width of each.
-const SHEET_COLUMNS: int = 3
-const SHEET_FRAME_WIDTH: int = 640
 
 var _tree: SceneTree
 var _options: Dictionary = {}
@@ -110,36 +107,16 @@ func _deal_after_reshuffle(battle: BattleScene) -> void:
 
 
 ## Saves --frames frames, --every seconds of game time apart from --from on, in one picture,
-## left to right, then down.
+## left to right, then down (WimiShot's contact sheet).
 func _save_sheet(seed_value: int) -> int:
-	if WimiShot.is_headless():
-		printerr("shot: a contact sheet needs a window")
-		return 1
 	var count: int = maxi(_option("frames", "6").to_int(), 1)
 	var every: float = _option("every", "0.08").to_float()
-	var from: float = _option("from", "0").to_float()
-	var sheet: Image = null
-	var cell: Vector2i = Vector2i.ZERO
-	var clock: float = 0.0
-	for index: int in count:
-		while clock < from + every * index:
-			await _tree.process_frame
-			clock += _tree.root.get_process_delta_time()
-		await RenderingServer.frame_post_draw
-		var frame: Image = _tree.root.get_texture().get_image()
-		var crop: PackedStringArray = _option("crop", "").split("/")
-		if crop.size() == 4:
-			frame = frame.get_region(Rect2i(crop[0].to_int(), crop[1].to_int(), crop[2].to_int(), crop[3].to_int()))
-		if sheet == null:
-			cell = Vector2i(SHEET_FRAME_WIDTH, roundi(float(SHEET_FRAME_WIDTH) * frame.get_height() / frame.get_width()))
-			var rows: int = ceili(float(count) / SHEET_COLUMNS)
-			sheet = Image.create_empty(cell.x * SHEET_COLUMNS, cell.y * rows, false, frame.get_format())
-		frame.resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
-		var at: Vector2i = Vector2i(index % SHEET_COLUMNS, floori(float(index) / SHEET_COLUMNS)) * cell
-		sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, cell), at)
+	var crop: PackedStringArray = _option("crop", "").split("/")
+	var part: Rect2i = Rect2i()
+	if crop.size() == 4:
+		part = Rect2i(crop[0].to_int(), crop[1].to_int(), crop[2].to_int(), crop[3].to_int())
 	var path: String = WimiShot.out_dir("build/shots").path_join(_option("name", "shot.png"))
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var saved: Error = sheet.save_png(path)
+	var saved: Error = await WimiShot.save_sheet(_tree.root, path, count, every, _option("from", "0").to_float(), part)
 	if saved != OK:
 		printerr("shot: nothing saved for %s (%s)" % [path, error_string(saved)])
 		return 1

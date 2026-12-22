@@ -347,6 +347,27 @@ A headless run has nothing to draw, so `save()` returns `ERR_UNAVAILABLE`
 there. A capture folder inside the project gets a `.gdignore`. Look at the
 PNG: a clean log does not prove a shader compiled.
 
+An animation is checked with a contact sheet, several moments of it in one
+picture:
+
+```gdscript
+    card.play()                       # start what is to be seen, then:
+    await WimiShot.save_sheet(root, "build/shots/hit.png", 6, 0.08)
+```
+
+| | |
+|---|---|
+| `save_sheet(viewport, path, count = 6, every = 0.08, from = 0, crop = Rect2i(), columns = 3, cell_width = 640)` | `count` frames, `every` seconds of game time apart, the first one `from` seconds from now, saved as one PNG; `crop`: only that part of the view |
+| `capture(viewport, count, every, from, crop)` | those frames, as an `Array[Image]` |
+| `grid(images, columns, cell_width)` | images of one size in one picture, left to right, then down |
+| `save_image(image, path)` | a PNG, its folder made and kept out of the import |
+
+Run it with `--fixed-fps 60`, so that a slow frame doesn't skip part of the
+animation, and with a timeout: game time stands still while `time_scale` is 0,
+and the capture waits for it. Headless, `save_sheet()` returns
+`ERR_UNAVAILABLE` and `capture()` an empty array; `grid()` and `save_image()`
+work there too.
+
 ## One process per suite: run_suites.sh
 
 A game whose tests are `extends SceneTree` scripts, each its own main loop

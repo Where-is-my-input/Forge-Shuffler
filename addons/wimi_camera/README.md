@@ -124,8 +124,23 @@ camera.fixed = true   # comfort view: back to the rest pose, frame() ignored
   `bias_to_safe_center`, `fixed`, and the safe area: `safe_left/right/top/
   bottom` in pixels, each at most `safe_max_share` (0.3) of the screen.
 - `safe_rect_provider: Callable(viewport_size) -> Rect2` overrides the margins.
-- Visibility always wins over zoom easing (up to `max_size`). Pass `delta = 0`
-  while paused to hold the framing.
+- Visibility wins over zoom easing (up to `max_size`) unless `edge_push` is on.
+  Pass `delta = 0` while paused to hold the framing.
+- Easing options, all off by default (since 1.2.0; without them it frames as before):
+  - `pan_time`, `rise_time`, `zoom_out_time`, `zoom_in_time` (seconds): a critically
+    damped spring each, for across, up and down (and depth), zooming out and zooming
+    in, in place of `follow_rate` / `zoom_rate`. 0 keeps the rate.
+  - `dead_zone` (Vector2, world units at `min_size`, growing with the zoom): how far
+    the aim may wander before the view follows.
+  - `edge_push` with `edge_margin`: a point closer than `edge_margin` to the safe
+    rect's edge pushes the view along, `edge_push` world units a call at most, instead
+    of zooming out at once. Points too far apart to fit wait for the zoom, so size
+    the framing for them.
+  - `upright`: these work along the world's up instead of the view's, for a side view
+    with a slight pitch on an upright playfield.
+- `ease_to(aim, wanted_size, points, delta, snap = false)`: the easing half of
+  `frame()`, for a subclass that works out its own aim and size (felled's team camera
+  adds the ground under each climber and more room above). Only `max_size` holds them.
 - `frame(target, points, delta, snap = false)`, `cut()`, `lead(point, velocity)`,
   `safe_rect(viewport_size)`, `fit_size(center, points, viewport_size, safe)`,
   `capture_rest(rest_focus = Vector3.ZERO)`; read `focus` and `framing_size`.
@@ -183,4 +198,11 @@ Add it anywhere in the scene; with no `camera` it uses the viewport's current
   `fov_cooldown` only shake.
 - `strength_scale` (0..1) multiplies everything: wire it to a comfort setting
   (`WimiComfortOptions.shake` in wimi_accessibility).
+- With the clock stopped (`Engine.time_scale` 0) the camera is at rest, at no
+  offset, and the rest of the shake goes on when the clock does. At rest rather
+  than frozen at the last offset: behind a pause menu that would leave the view
+  crooked, in 2D perhaps with a strip past the scene's edge. An FOV kick waits
+  where it is. To drop the shake instead, call `stop()` as the game pauses. With
+  `get_tree().paused` the node isn't processed at all, so there call `stop()`,
+  or the view stays at the last offset.
 - `stop()`, `set_seed(value)`, `trauma`.

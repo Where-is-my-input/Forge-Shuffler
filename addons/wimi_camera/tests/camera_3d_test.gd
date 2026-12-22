@@ -6,6 +6,7 @@ const FLY_ACTIONS: Array[StringName] = [&"wimi_test_fly_f", &"wimi_test_fly_b", 
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
 	for action in FLY_ACTIONS:
 		if InputMap.has_action(action):
 			Input.action_release(action)
@@ -237,6 +238,55 @@ func test_shake_decays_and_scales() -> void:
 	shaker.strength_scale = 0.0
 	shaker.shake(1.0)
 	check_eq(shaker.trauma, 0.0, "strength_scale 0 turns shake off")
+
+
+func test_shake_is_still_while_the_clock_is_stopped() -> void:
+	var viewport := _viewport()
+	var camera := Camera2D.new()
+	camera.offset = Vector2(5.0, 0.0)
+	viewport.add_child(camera)
+	var shaker := WimiCameraShake.new()
+	shaker.camera = camera
+	viewport.add_child(shaker)
+	shaker.set_process(false)
+	shaker.set_seed(7)
+	shaker.shake(1.0)
+	shaker._process(0.1)
+	check(camera.offset != Vector2(5.0, 0.0), "shaking")
+	var left := shaker.trauma
+	for i in 3:
+		shaker._process(0.0)
+		check_near(camera.offset, Vector2(5.0, 0.0), 0.0001, "the clock stopped: at rest, at the camera's own offset")
+	check_eq(shaker.trauma, left, "with what is left of the shake kept")
+	shaker._process(0.1)
+	check(not camera.offset.is_equal_approx(Vector2(5.0, 0.0)), "it goes on with the clock")
+	shaker._process(1.0)
+	check_near(camera.offset, Vector2(5.0, 0.0), 0.0001, "and ends at rest")
+	shaker.shake(1.0)
+	shaker._process(0.1)
+	shaker._process(0.0)
+	shaker.stop()
+	check_near(camera.offset, Vector2(5.0, 0.0), 0.0001, "stop() with the clock stopped: at rest")
+	shaker._process(0.1)
+	check_near(camera.offset, Vector2(5.0, 0.0), 0.0001, "and nothing left to go on")
+
+
+func test_time_scale_0_stills_the_shake() -> void:
+	var viewport := _viewport()
+	var camera := Camera3D.new()
+	viewport.add_child(camera)
+	var shaker := WimiCameraShake.new()
+	shaker.camera = camera
+	shaker.decay = 0.1
+	viewport.add_child(shaker)
+	shaker.shake(1.0)
+	var shaking := func() -> bool: return Vector2(camera.h_offset, camera.v_offset) != Vector2.ZERO
+	check(await wait_until(shaking, 2.0), "shaking")
+	Engine.time_scale = 0.0
+	await frames(3)
+	check_eq(Vector2(camera.h_offset, camera.v_offset), Vector2.ZERO, "at rest while time_scale is 0")
+	Engine.time_scale = 1.0
+	check(await wait_until(shaking, 2.0), "and shaking again after")
 
 
 func test_punch_kicks_fov_and_returns() -> void:
