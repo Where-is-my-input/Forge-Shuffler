@@ -66,7 +66,7 @@ items wait for that one to land first (they change the same code).
 **Tier B**
 
 **Tier C**
-- N16 (M) - keyboard and controller play (after N10, N14)
+- N16 (M) - keyboard and controller play (after N10, N14) (being built: Claude)
 
 **Tier D**
 
